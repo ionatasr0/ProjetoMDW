@@ -19,7 +19,7 @@ func _init() -> void:
 		"Asfalto_Lasca": _rock(Vector3(0.3, 0.05, 0.22), Color(0.2, 0.2, 0.21)),
 		"Tijolo": _box(Vector3(0.24, 0.07, 0.115), Color(0.62, 0.3, 0.19), 0.06),
 		"Tijolo_Meio": _box(Vector3(0.12, 0.07, 0.115), Color(0.56, 0.27, 0.17), 0.06),
-		"Reboco_Caido": _slab(0.32, 0.035, Color(0.74, 0.68, 0.54), Color(0.55, 0.3, 0.2)),
+		"Reboco_Caido": _slab(0.32, 0.035, Color(0.64, 0.62, 0.56), Color(0.5, 0.3, 0.22)),
 		"Tabua": _box(Vector3(0.95, 0.025, 0.12), Color(0.48, 0.4, 0.31), 0.1),
 		"Papel": _paper(Color(0.86, 0.83, 0.74)),
 		"Jornal": _paper(Color(0.74, 0.72, 0.66)),
