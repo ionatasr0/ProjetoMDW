@@ -47,7 +47,7 @@ fabricação, restauração de máquinas, missões, enigmas de circuito, assenta
 - `godot --headless --path . res://tests/test_runner.tscn -- --no-smoke` → **341 passaram, 0 falharam**
   (328 anteriores + 13 novos em `test_cena_teste`).
 - Renderização real em Xvfb: GL Compatibility (Mesa llvmpipe) e Mobile/Vulkan (lavapipe) — capturas em `docs/screenshots/`.
-- GitHub Actions: ver `RELATORIO_LAB.md` (resultado do primeiro build).
+- GitHub Actions: **sucesso** — testes 341/0 no runner e os 2 APKs gerados (artefato `mdw-dev-apks-2`); renderer de cada APK conferido dentro do arquivo.
 
 ## NÃO medido
 

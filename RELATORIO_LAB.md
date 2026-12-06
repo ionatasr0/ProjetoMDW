@@ -67,7 +67,14 @@ importa, roda os testes e exporta **dois APKs** (arm64):
 
 ## 5. Estado da compilação / APK
 
-RESULTADO_CI
+- Scripts compilam sem erro (Godot 4.6.2, local e no CI).
+- **GitHub Actions — sucesso** (execuções 1 e 2 do workflow "APK de desenvolvimento" na branch `ccr-8cc94732-wp5bxw`):
+  importação ✅, testes 341/0 ✅, exportação Compatibility ✅, exportação Mobile ✅, assinatura de depuração (apksigner 35) ✅.
+- Artefato **`mdw-dev-apks-2`** (~74 MB zip) com `mdw-dev-compat.apk` (~37 MB) e `mdw-dev-mobile.apk` (~37 MB).
+- Conferido no CI, dentro dos APKs: Compatibility → `rendering_method = gl_compatibility`;
+  Mobile → `rendering_method = mobile` + `android.hardware.vulkan.level/version` no manifesto.
+- Não consegui baixar o artefato no container (armazenamento do GitHub bloqueado pelo proxy) — conferência feita no próprio CI.
+- Somente arm64-v8a; APKs de **depuração** (não servem para loja).
 
 ## 6. Próxima ação concreta
 
