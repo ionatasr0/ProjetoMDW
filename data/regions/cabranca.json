@@ -1,0 +1,142 @@
+{
+  "name": "Cabrança",
+  "desc": "O centro urbano: igreja, praça, hospital e o Instituto Maré, onde tudo começou.",
+  "size": [120, 120],
+  "ground": "#6c6a5e",
+  "ambient_temp": 25,
+  "map_pos": [0.5, 0.17],
+  "music": "tension",
+  "ambience": {"wind": 0.6},
+  "zones": [
+    {"rect": [-10, -8, 10, 8], "color": "#8a9a5a", "kind": "grass"},
+    {"rect": [-60, -60, 60, 60], "color": "#6c6a5e", "kind": "concrete"}
+  ],
+  "water": [],
+  "roads": [
+    {"from": [0, 60], "to": [0, 12], "width": 8},
+    {"from": [-58, 12], "to": [58, 12], "width": 7},
+    {"from": [-58, -12], "to": [58, -12], "width": 7},
+    {"from": [-14, 12], "to": [-14, -58], "width": 6},
+    {"from": [14, 12], "to": [14, -58], "width": 6}
+  ],
+  "buildings": [
+    {"id": "igreja", "pos": [0, -2], "size": [8, 12], "height": 6.0, "color": "#e8dcc0", "roof": "#8a4a32", "door": "s", "style": "church", "name": "Igreja Matriz", "solid": true},
+    {"id": "instituto_mare", "pos": [34, -30], "size": [20, 14], "height": 5.5, "color": "#d0d8dc", "roof": "#3a4a54", "door": "w", "style": "institute", "name": "Instituto Maré", "lock": "porta_instituto"},
+    {"id": "hospital", "pos": [-34, -30], "size": [18, 12], "height": 5.0, "color": "#e0e4e0", "roof": "#5a6a6a", "door": "e", "style": "hospital", "name": "Hospital Santa Luzia"},
+    {"id": "biblioteca", "pos": [32, 30], "size": [14, 10], "height": 4.2, "color": "#c9a882", "roof": "#5e3426", "door": "w", "style": "shop", "name": "Biblioteca Municipal"},
+    {"id": "predio1", "pos": [-34, 28], "size": [10, 10], "height": 7.0, "color": "#a8a090", "roof": "#4a4a4a", "door": "e", "style": "shop", "ruined": true},
+    {"id": "predio2", "pos": [-36, 0], "size": [10, 8], "height": 6.5, "color": "#b8a898", "roof": "#4a4a4a", "door": "e", "style": "shop", "solid": true},
+    {"id": "predio3", "pos": [36, 0], "size": [10, 8], "height": 6.0, "color": "#9aa8b0", "roof": "#4a4a4a", "door": "w", "style": "shop", "solid": true}
+  ],
+  "props": [
+    {"type": "radio_tower", "pos": [-44, 46], "rot": 0},
+    {"type": "radio_kiosk", "pos": [9, 6], "rot": 0},
+    {"type": "bench", "pos": [-6, 8], "rot": 0},
+    {"type": "bench", "pos": [6, -8], "rot": 180},
+    {"type": "lamp_post", "pos": [-8, 10]},
+    {"type": "lamp_post", "pos": [8, 10]},
+    {"type": "car", "pos": [-20, 12], "rot": 90, "color": "#2a2a6a"},
+    {"type": "car", "pos": [22, -12], "rot": 270, "color": "#8a8a8a"},
+    {"type": "bus", "pos": [-4, 30], "rot": 5},
+    {"type": "rubble", "pos": [-34, 28]},
+    {"type": "rubble", "pos": [20, 20]},
+    {"type": "barricade", "pos": [22, -30], "size": [1, 10]},
+    {"type": "sign", "pos": [20, -20], "text": "INSTITUTO MARÉ — QUARENTENA"},
+    {"type": "vent", "pos": [24.5, -36], "rot": 0}
+  ],
+  "scatter": [
+    {"type": "tree", "count": 12, "rect": [-10, -8, 10, 8], "seed": 31},
+    {"type": "tree", "count": 10, "rect": [-58, 40, 58, 58], "seed": 32},
+    {"type": "rubble", "count": 12, "rect": [-58, -58, 58, 58], "seed": 33},
+    {"type": "bush", "count": 24, "rect": [-58, -58, 58, 58], "seed": 34}
+  ],
+  "pois": [
+    {"id": "cabranca_praca", "pos": [0, 6], "radius": 10, "name": "Praça da Matriz"},
+    {"id": "instituto_mare", "pos": [34, -30], "radius": 12, "name": "Instituto Maré"},
+    {"id": "hospital_santa_luzia", "pos": [-34, -30], "radius": 7, "name": "Hospital Santa Luzia"},
+    {"id": "torre_cabranca", "pos": [-44, 46], "radius": 8, "name": "Torre de transmissão"},
+    {"id": "biblioteca", "pos": [32, 30], "radius": 6, "name": "Biblioteca Municipal"}
+  ],
+  "pickups": [
+    {"id": "bp1", "item": "sucata", "qty": 4, "pos": [-20, 20]},
+    {"id": "bp2", "item": "vidro", "qty": 3, "pos": [20, 24]},
+    {"id": "bp3", "item": "cimento", "qty": 1, "pos": [-30, 22]},
+    {"id": "bp4", "item": "facao", "qty": 1, "pos": [-12, -30]},
+    {"id": "bp5", "item": "amostra_silente", "qty": 1, "pos": [16, -44]}
+  ],
+  "containers": [
+    {"id": "hosp_armario1", "name": "Armário de medicamentos", "kind": "locker", "pos": [-40, -27], "loot": {"antisseptico": 1, "bandagem": 3, "analgesico": 1}},
+    {"id": "hosp_armario2", "name": "Armário da enfermaria", "kind": "locker", "pos": [-30, -34], "loot": {"comprimido_iodo": 3, "tecido": 4, "alcool": 2}},
+    {"id": "inst_armario", "name": "Armário do laboratório", "kind": "locker", "pos": [40, -34], "loot": {"chip_memoria": 1, "circuito": 2, "capacitor": 2, "vidro": 2}},
+    {"id": "inst_mesa", "name": "Mesa de pesquisa", "kind": "cabinet", "pos": [30, -26], "loot": {"fio_cobre": 3, "combustivel": 1, "roupa_protecao": 1}},
+    {"id": "biblioteca_estante", "name": "Estante", "kind": "cabinet", "pos": [36, 33], "loot": {"luminaria": 1, "celular_quebrado": 1}},
+    {"id": "torre_caixa", "name": "Caixa elétrica", "kind": "crate", "pos": [-40, 44], "loot": {"antena": 1, "fio_cobre": 2}},
+    {"id": "predio1_caixa", "name": "Escombros", "kind": "crate", "pos": [-32, 26], "loot": {"painel_solar": 1, "cabo_eletrico": 2}}
+  ],
+  "documents": [
+    {"id": "prontuario_hospital", "pos": [-37, -33]},
+    {"id": "memorando_mare_1", "pos": [28, -33]},
+    {"id": "memorando_mare_2", "pos": [42, -25]},
+    {"id": "relatorio_nb7", "pos": [38, -35]},
+    {"id": "diario_helena", "pos": [42, -33]},
+    {"id": "tese_contrassinal", "pos": [33, -35]},
+    {"id": "manual_energia_solar", "pos": [28, 28]},
+    {"id": "apostila_computacao", "pos": [30, 33]},
+    {"id": "livro_construcao", "pos": [36, 27]}
+  ],
+  "terminals": [
+    {"pos": [26, -24], "puzzle": "circuito_instituto", "label": "Quadro de distribuição"},
+    {"pos": [40, -29], "puzzle": "sequencia_servidor", "label": "Console do servidor", "requires_flag": "energia_instituto", "requires_text": "Sem energia."},
+    {"pos": [-42, -33], "puzzle": "cofre_hospital", "label": "Cofre da ala B"},
+    {"pos": [-41, 44], "puzzle": "circuito_torre", "label": "Painel da torre"}
+  ],
+  "machines": [
+    {"id": "gerador_instituto", "pos": [27, -35]},
+    {"id": "servidor_mare", "pos": [42, -29]},
+    {"id": "autoclave_hospital", "pos": [-28, -26]},
+    {"id": "antena_torre", "pos": [-44, 42]}
+  ],
+  "workstations": [
+    {"station": "laboratorio", "pos": [34, -26], "label": "Laboratório B", "requires_flag": "energia_instituto", "requires_text": "O laboratório está sem energia."}
+  ],
+  "doors": [
+    {"id": "porta_instituto", "building": "instituto_mare", "lock": "orion", "hint": "Trancada por dentro. Talvez algo pequeno passe pelo duto de ventilação."}
+  ],
+  "ducts": [
+    {"pos": [24.5, -36], "door": "porta_instituto", "label": "Duto de ventilação"}
+  ],
+  "beds": [
+    {"pos": [-26, -34], "label": "Leito do hospital"}
+  ],
+  "water_sources": [
+    {"pos": [-2, 4], "label": "Chafariz da praça"}
+  ],
+  "resource_nodes": [
+    {"id": "rn_b_sucata", "type": "scrap", "pos": [-24, 40], "yield": {"sucata": 3, "vidro": 1}, "regrow_days": 3},
+    {"id": "rn_b_ervas", "type": "herbs", "pos": [4, -4], "yield": {"planta_medicinal": 2}, "regrow_days": 2}
+  ],
+  "contamination": [
+    {"pos": [34, -46], "radius": 10, "rate": 22, "label": "Tanques de contenção rompidos"}
+  ],
+  "npcs": [
+    {"id": "isabela", "pos": [8, 4]},
+    {"id": "marta", "pos": [-30, -28]}
+  ],
+  "enemies": [
+    {"id": "be1", "type": "silente", "pos": [-10, 24], "patrol": [[-10, 24], [10, 24]]},
+    {"id": "be2", "type": "silente", "pos": [20, 14], "patrol": [[20, 14], [30, 18]]},
+    {"id": "be3", "type": "brutamontes", "pos": [16, -40], "patrol": [[16, -40], [20, -50]]},
+    {"id": "be4", "type": "drone", "pos": [30, -16], "patrol": [[30, -16], [44, -16], [44, -44]]},
+    {"id": "be5", "type": "drone", "pos": [-20, -16], "patrol": [[-20, -16], [-44, -16]]},
+    {"id": "be6", "type": "corredor", "pos": [-30, 10], "patrol": [[-30, 10], [-44, 14]]},
+    {"id": "be7", "type": "silente", "pos": [-36, -44], "patrol": [[-36, -44], [-24, -44]]},
+    {"id": "be8", "type": "brutamontes", "pos": [-30, 46], "night_only": true, "patrol": [[-30, 46], [-20, 40]]},
+    {"id": "be9", "type": "drone", "pos": [-40, 34], "patrol": [[-40, 34], [-30, 40]]},
+    {"id": "be10", "type": "silente", "pos": [44, 40], "patrol": [[44, 40], [24, 44]]}
+  ],
+  "vehicles": [],
+  "exits": [
+    {"to": "trapiche", "pos": [0, 57], "size": [10, 5], "spawn": "from_cabranca", "label": "Avenida → Passagem do Trapiche"}
+  ],
+  "spawns": {"default": [0, 46], "from_trapiche": [0, 46]}
+}

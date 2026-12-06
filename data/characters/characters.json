@@ -1,0 +1,67 @@
+{
+  "caio": {
+    "name": "Caio", "role": "Protagonista", "kind": "human", "start_unlocked": true,
+    "desc": "Cresceu no Pontal da Lagoa entre redes de pesca e livros emprestados da escola. Sobreviveu sozinho por dois anos. Curioso, teimoso e mais esperançoso do que admite.",
+    "personality": "Determinado, curioso, protetor.",
+    "strengths": "Versátil; aprende rápido.", "limits": "Nenhuma especialização forte.",
+    "stats": {"max_health": 100, "max_stamina": 100, "speed": 4.4, "melee": 1.0, "ranged": 1.0, "repair": 1.0, "craft_speed": 1.0, "stealth": 1.0, "carry": 35},
+    "ability": {"id": "instinto", "name": "Instinto", "desc": "Revela recursos e ameaças próximos por alguns segundos.", "cooldown": 35},
+    "appearance": {"skin": "#8d5a3b", "hair_color": "#1d1410", "hair_style": "curly_short", "headband": true, "top": "hoodie", "top_color": "#3a302c", "shirt_color": "#c8a77e", "pants_color": "#6b5a3c", "boots_color": "#5a3a22", "backpack": "#b8873a", "height": 1.0, "build": 1.0},
+    "outfits": [
+      {"name": "Moletom escuro", "top": "hoodie", "top_color": "#3a302c", "insulation": 0.5},
+      {"name": "Jaqueta de campo", "top": "jacket", "top_color": "#5a5630", "insulation": 0.7},
+      {"name": "Casaco de lã", "top": "coat", "top_color": "#2c2c2e", "insulation": 0.9}
+    ]
+  },
+  "orion": {
+    "name": "Orion", "role": "Inteligência artificial", "kind": "orion", "start_unlocked": false,
+    "desc": "IA educacional criada no Instituto Maré para preservar o conhecimento humano. Memória fragmentada, curiosidade intacta. Voa, analisa, ensina — e às vezes faz piadas ruins.",
+    "personality": "Curioso, gentil, levemente ansioso, muito honesto.",
+    "strengths": "Análise, mapas, alcance de locais inacessíveis.", "limits": "Bateria limitada; não carrega itens pesados; não combate.",
+    "stats": {"max_health": 60, "speed": 6.0},
+    "ability": {"id": "controle_direto", "name": "Controle direto", "desc": "Assuma o controle do Orion para explorar dutos e alturas.", "cooldown": 5},
+    "appearance": {}
+  },
+  "livia": {
+    "name": "Lívia", "role": "Especialista em combate", "kind": "human", "start_unlocked": false,
+    "desc": "Ex-salva-vidas e boxeadora amadora. Organizou a defesa dos pescadores do Cais Velho. Direta, leal e com pouca paciência para desculpas.",
+    "personality": "Corajosa, prática, protetora.",
+    "strengths": "Dano corpo a corpo, vida e defesa altas.", "limits": "Fabricação lenta; pouca afinidade com tecnologia.",
+    "stats": {"max_health": 130, "max_stamina": 120, "speed": 4.5, "melee": 1.45, "ranged": 1.1, "repair": 0.8, "craft_speed": 0.8, "stealth": 0.9, "carry": 40},
+    "ability": {"id": "investida", "name": "Investida", "desc": "Avança e derruba inimigos à frente, atordoando-os.", "cooldown": 14},
+    "appearance": {"skin": "#a8714f", "hair_color": "#2a1a12", "hair_style": "wavy_medium", "headband": false, "top": "jacket", "top_color": "#3b2d2f", "shirt_color": "#8c2f2a", "pants_color": "#b08a5a", "boots_color": "#4e3322", "satchel": "#6b4a2e", "height": 0.98, "build": 0.95},
+    "outfits": [
+      {"name": "Jaqueta jeans", "top": "jacket", "top_color": "#3b2d2f", "insulation": 0.6},
+      {"name": "Regata de treino", "top": "shirt", "top_color": "#8c2f2a", "insulation": 0.1},
+      {"name": "Corta-vento", "top": "hoodie", "top_color": "#2f4f5f", "insulation": 0.6}
+    ]
+  },
+  "ravi": {
+    "name": "Ravi", "role": "Jovem inventor", "kind": "human", "start_unlocked": false,
+    "desc": "Treze anos, sobreviveu escondido na farmácia do Trapiche montando engenhocas com o que achava. Fala rápido, pensa mais rápido ainda.",
+    "personality": "Brilhante, ansioso, engraçado.",
+    "strengths": "Fabricação rápida; engenhocas; furtivo.", "limits": "Pouca vida e força; carrega menos.",
+    "stats": {"max_health": 75, "max_stamina": 90, "speed": 4.6, "melee": 0.7, "ranged": 1.0, "repair": 1.2, "craft_speed": 1.6, "stealth": 1.4, "carry": 25},
+    "ability": {"id": "engenhoca", "name": "Engenhoca barulhenta", "desc": "Lança um chamariz que atrai inimigos por 10 segundos.", "cooldown": 25},
+    "appearance": {"skin": "#6e4530", "hair_color": "#120c08", "hair_style": "curly_kid", "headband": false, "top": "sweater", "top_color": "#d19a2a", "shirt_color": "#d19a2a", "pants_color": "#3e3430", "boots_color": "#8a7a6a", "satchel": "#4a6b5a", "height": 0.8, "build": 0.85},
+    "outfits": [
+      {"name": "Suéter mostarda", "top": "sweater", "top_color": "#d19a2a", "insulation": 0.6},
+      {"name": "Camiseta de ciências", "top": "shirt", "top_color": "#3b6e8f", "insulation": 0.1},
+      {"name": "Jaqueta grande demais", "top": "jacket", "top_color": "#4a4f3a", "insulation": 0.7}
+    ]
+  },
+  "aurelio": {
+    "name": "Seu Aurélio", "role": "Tecnologia e mecânica", "kind": "human", "start_unlocked": false,
+    "desc": "Mecânico naval do estaleiro do Cais Velho por trinta anos. Conserta qualquer coisa com arame, paciência e um café forte. (Nome provisório — aguardando confirmação da IN LABS.)",
+    "personality": "Calmo, sábio, ranzinza de brincadeira.",
+    "strengths": "Reparo, veículos, máquinas.", "limits": "Mais lento; pouco fôlego.",
+    "stats": {"max_health": 110, "max_stamina": 80, "speed": 3.9, "melee": 1.1, "ranged": 0.9, "repair": 1.7, "craft_speed": 1.2, "stealth": 0.8, "carry": 45},
+    "ability": {"id": "reparo_campo", "name": "Reparo de campo", "desc": "Restaura parte da durabilidade das armas e do veículo próximo.", "cooldown": 45},
+    "appearance": {"skin": "#7a4e35", "hair_color": "#4a4440", "hair_style": "short_gray", "beard": "#6a6460", "glasses": true, "headband": false, "top": "overalls", "top_color": "#4a3a2a", "shirt_color": "#4f6178", "pants_color": "#4a3a2a", "boots_color": "#4a3020", "height": 1.04, "build": 1.15},
+    "outfits": [
+      {"name": "Macacão de oficina", "top": "overalls", "top_color": "#4a3a2a", "insulation": 0.5},
+      {"name": "Camisa xadrez", "top": "shirt", "top_color": "#6b2f2f", "insulation": 0.3},
+      {"name": "Japona de marinheiro", "top": "coat", "top_color": "#1f2a3a", "insulation": 0.9}
+    ]
+  }
+}

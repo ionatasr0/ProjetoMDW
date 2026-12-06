@@ -1,0 +1,135 @@
+{
+  "chapters": [
+    {"id": 1, "title": "O despertar", "desc": "Sobreviver sozinho no Pontal da Lagoa e descobrir o que havia na van do Instituto Maré."},
+    {"id": 2, "title": "O conhecimento perdido", "desc": "Recuperar saberes esquecidos e devolver energia e movimento ao Pontal."},
+    {"id": 3, "title": "Os sobreviventes", "desc": "Encontrar outras pessoas — e convencê-las de que vale a pena recomeçar juntos."},
+    {"id": 4, "title": "A reconstrução", "desc": "Transformar um galpão abandonado em uma comunidade funcional."},
+    {"id": 5, "title": "A origem", "desc": "Investigar o Instituto Maré e a verdade sobre o NB-7."},
+    {"id": 6, "title": "A cura", "desc": "Desenvolver o Contrassinal e decidir o que fazer com ele."},
+    {"id": 7, "title": "Um novo mundo", "desc": "Transmitir a esperança — e viver com as escolhas feitas."}
+  ],
+  "quests": {
+    "c1_despertar": {"chapter": 1, "type": "main", "title": "O despertar", "desc": "Dois anos de silêncio. Hoje algo mudou: uma van do Instituto Maré está tombada perto da praia.", "objectives": [
+        {"type": "read", "target": "bilhete_caio", "text": "Ler o bilhete na geladeira de casa"},
+        {"type": "reach", "target": "van_mare", "text": "Investigar a van tombada perto da praia"},
+        {"type": "read", "target": "relatorio_van_mare", "text": "Ler o relatório dentro da van"},
+        {"type": "repair", "target": "orion_case", "text": "Instalar uma bateria na maleta (procure em carros abandonados)", "seq": true}
+      ], "rewards": {"xp": 60}, "next": ["c1_orion"]},
+    "c1_orion": {"chapter": 1, "type": "main", "title": "Orion", "desc": "Uma pequena IA voadora, curiosa e de memória fragmentada. Ela pode analisar o mundo e ensinar.", "orion_start": "Me mostre as coisas ao redor! Toque no meu botão de análise perto de um objeto.", "objectives": [
+        {"type": "scan", "target": "any", "count": 3, "text": "Analisar objetos com o Orion"},
+        {"type": "read", "target": "manual_primeiros_socorros", "text": "Encontrar o manual de primeiros socorros (casa de Caio)"},
+        {"type": "learn", "target": "primeiros_socorros", "text": "Estudar 'Primeiros socorros' no tablet do Orion"},
+        {"type": "craft", "target": "bandagem", "text": "Fabricar bandagens"}
+      ], "rewards": {"xp": 60, "items": {"barra_cereal": 1}}, "next": ["c1_abrigo", "s_agua"]},
+    "c1_abrigo": {"chapter": 1, "type": "main", "title": "Um lugar seguro", "desc": "O galpão de pesca do Pontal pode virar um abrigo de verdade.", "on_start": {"flags": ["assentamento_pontal"]}, "orion_start": "O galpão perto da lagoa é grande e tem estrutura. Pode ser o começo de algo.", "objectives": [
+        {"type": "reach", "target": "galpao_pontal", "text": "Ir até o galpão do Pontal"},
+        {"type": "build", "target": "fogueira_comunitaria", "text": "Construir a fogueira comunitária (canteiro de obras no galpão)"},
+        {"type": "rest", "target": "any", "text": "Descansar em uma cama"}
+      ], "rewards": {"xp": 80, "fragments": {"construcao": 1, "engenharia": 1}}, "next": ["c2_gerador", "c2_trapiche"]},
+    "c2_gerador": {"chapter": 2, "type": "main", "title": "Luz no galpão", "desc": "O gerador do galpão está mudo. Faltam peças e conhecimento.", "orion_start": "Um gerador! Diagnostique comigo. Vamos precisar de peças do Trapiche.", "objectives": [
+        {"type": "learn", "target": "eletricidade_basica", "text": "Estudar 'Eletricidade básica'"},
+        {"type": "scan", "target": "gerador_galpao", "text": "Diagnosticar o gerador com o Orion"},
+        {"type": "puzzle", "target": "isolante_gerador", "text": "Isolar a fiação exposta"},
+        {"type": "repair", "target": "gerador_galpao", "text": "Restaurar o gerador (vela, fios e combustível)"}
+      ], "rewards": {"xp": 120, "fragments": {"energia": 1}}, "next": ["c2_rodas", "s_bomba"]},
+    "c2_trapiche": {"chapter": 2, "type": "main", "title": "A Passagem do Trapiche", "desc": "Posto, oficina e farmácia — se ainda restar algo.", "objectives": [
+        {"type": "region", "target": "trapiche", "text": "Seguir pela via costeira até o Trapiche"},
+        {"type": "reach", "target": "trapiche_farmacia", "text": "Entrar na farmácia"},
+        {"type": "puzzle", "target": "teclado_farmacia", "text": "Abrir o cofre da farmácia"}
+      ], "rewards": {"xp": 90, "fragments": {"medicina": 1}}, "next": ["c3_ravi"]},
+    "c2_rodas": {"chapter": 2, "type": "main", "title": "Rodas de novo", "desc": "A caminhonete na oficina do Trapiche pode encurtar distâncias e carregar materiais.", "orion_start": "Aquela caminhonete na oficina... bateria, pneu e vela. E combustível do posto.", "objectives": [
+        {"type": "learn", "target": "mecanica_basica", "text": "Estudar 'Mecânica básica'"},
+        {"type": "vehicle", "target": "caminhonete", "text": "Consertar e dirigir a caminhonete"}
+      ], "rewards": {"xp": 120, "fragments": {"mecanica": 1}}, "next": ["c3_cais"]},
+    "c3_ravi": {"chapter": 3, "type": "main", "title": "O inventor escondido", "desc": "Alguém andou montando armadilhas engenhosas na farmácia.", "objectives": [
+        {"type": "talk", "target": "ravi", "text": "Encontrar quem está escondido na farmácia"},
+        {"type": "deliver", "target": "enlatado", "npc": "ravi", "count": 2, "text": "Levar 2 latas de comida para Ravi"},
+        {"type": "recruit", "target": "ravi", "text": "Convidar Ravi para o Pontal"}
+      ], "rewards": {"xp": 120, "fragments": {"eletronica": 1}}, "next": []},
+    "c3_cais": {"chapter": 3, "type": "main", "title": "Vozes no Cais", "desc": "O diário de bordo fala de pescadores organizados no Cais Velho.", "objectives": [
+        {"type": "region", "target": "cais", "text": "Chegar ao Cais Velho"},
+        {"type": "talk", "target": "neide", "text": "Falar com quem comanda o mercado"},
+        {"type": "kill", "target": "any", "count": 4, "text": "Ajudar a defender o mercado", "seq": true},
+        {"type": "recruit", "target": "livia", "text": "Ganhar a confiança de Lívia"}
+      ], "rewards": {"xp": 160, "reputation": {"cais": 20}}, "next": ["c3_aurelio"]},
+    "c3_aurelio": {"chapter": 3, "type": "main", "title": "O mecânico do estaleiro", "desc": "Seu Aurélio conserta qualquer coisa — menos o rádio da capitania, sem as peças certas.", "objectives": [
+        {"type": "talk", "target": "aurelio", "text": "Falar com Seu Aurélio no estaleiro"},
+        {"type": "learn", "target": "ondas_radio", "text": "Estudar 'Ondas de rádio'"},
+        {"type": "repair", "target": "radio_cais", "text": "Restaurar o rádio da capitania"},
+        {"type": "recruit", "target": "aurelio", "text": "Convidar Seu Aurélio para o Pontal"}
+      ], "rewards": {"xp": 200, "reputation": {"cais": 20}, "fragments": {"fisica": 1}}, "next": ["c4_reconstrucao"]},
+    "c4_reconstrucao": {"chapter": 4, "type": "main", "title": "Raízes", "desc": "Gente nova precisa de teto, comida e água.", "orion_start": "Hora de transformar abrigo em lar. Abra a aba Assentamento no meu tablet.", "objectives": [
+        {"type": "build", "target": "abrigo", "text": "Construir o abrigo reforçado"},
+        {"type": "build", "target": "horta", "text": "Construir a horta"},
+        {"type": "build", "target": "purificador", "text": "Construir o purificador de água"},
+        {"type": "population", "target": "pontal", "count": 4, "text": "Alcançar 4 moradores no Pontal"}
+      ], "rewards": {"xp": 220, "fragments": {"engenharia": 1, "agricultura": 1}}, "next": ["c4_energia"]},
+    "c4_energia": {"chapter": 4, "type": "main", "title": "Energia limpa", "desc": "O gerador não dura para sempre. O Sol, sim.", "objectives": [
+        {"type": "build", "target": "oficina", "text": "Construir a oficina"},
+        {"type": "learn", "target": "energia_solar", "text": "Estudar 'Energia solar'"},
+        {"type": "build", "target": "usina_solar", "text": "Construir a usina solar"},
+        {"type": "settlement", "target": "seguranca", "settlement": "pontal", "count": 25, "text": "Elevar a segurança do Pontal a 25"}
+      ], "rewards": {"xp": 260, "fragments": {"energia": 1}}, "next": ["c5_cabranca"]},
+    "c5_cabranca": {"chapter": 5, "type": "main", "title": "Rumo a Cabrança", "desc": "As respostas estão no Instituto Maré.", "orion_start": "Eu... lembro de corredores brancos. O Instituto. Vamos.", "objectives": [
+        {"type": "region", "target": "cabranca", "text": "Chegar ao centro de Cabrança"},
+        {"type": "talk", "target": "isabela", "text": "Encontrar a voz que transmite da praça"},
+        {"type": "reach", "target": "instituto_mare", "text": "Chegar ao Instituto Maré"}
+      ], "rewards": {"xp": 200}, "next": ["c5_instituto", "c5_hospital"]},
+    "c5_instituto": {"chapter": 5, "type": "main", "title": "A origem", "desc": "Religar o Instituto e ler o que ficou nos servidores.", "objectives": [
+        {"type": "puzzle", "target": "circuito_instituto", "text": "Religar o quadro de distribuição"},
+        {"type": "repair", "target": "gerador_instituto", "text": "Restaurar o gerador do Instituto"},
+        {"type": "puzzle", "target": "sequencia_servidor", "text": "Descobrir a senha do servidor"},
+        {"type": "repair", "target": "servidor_mare", "text": "Reativar o servidor do Projeto Maré"},
+        {"type": "read", "target": "relatorio_nb7", "text": "Ler o relatório confidencial do NB-7"},
+        {"type": "read", "target": "diario_helena", "text": "Ler o diário da Dra. Helena"}
+      ], "rewards": {"xp": 320, "fragments": {"biologia": 2}}, "next": ["c6_cura"]},
+    "c5_hospital": {"chapter": 5, "type": "secondary", "title": "Ala B", "desc": "O Hospital Santa Luzia guardava amostras e prontuários.", "objectives": [
+        {"type": "reach", "target": "hospital_santa_luzia", "text": "Entrar no Hospital Santa Luzia"},
+        {"type": "read", "target": "prontuario_hospital", "text": "Encontrar o prontuário do paciente 0412"},
+        {"type": "puzzle", "target": "cofre_hospital", "text": "Abrir o cofre da ala B"}
+      ], "rewards": {"xp": 200, "fragments": {"medicina": 2}}, "next": ["s_marta"]},
+    "c6_cura": {"chapter": 6, "type": "main", "title": "A cura", "desc": "Soro + sinal. A fórmula de Helena precisa ser completada.", "orion_start": "Precisamos de amostras, de um laboratório e de muito estudo. Eu acredito na gente.", "objectives": [
+        {"type": "learn", "target": "imunologia", "text": "Estudar 'Imunologia'"},
+        {"type": "collect", "target": "amostra_silente", "count": 3, "text": "Reunir amostras de Silentes"},
+        {"type": "craft", "target": "soro_experimental", "text": "Produzir o soro experimental (laboratório)"},
+        {"type": "learn", "target": "contrassinal", "text": "Estudar 'Contrassinal'"},
+        {"type": "craft", "target": "vacina_contrassinal", "text": "Produzir o Contrassinal"}
+      ], "on_complete": {"flags": ["contrassinal_pronto"]}, "rewards": {"xp": 400}, "next": ["c6_escolha"]},
+    "c6_escolha": {"chapter": 6, "type": "main", "title": "O peso da cura", "desc": "Isabela tem uma pergunta difícil: para quem transmitir primeiro?", "objectives": [
+        {"type": "talk", "target": "isabela", "text": "Conversar com Isabela sobre a transmissão"},
+        {"type": "flag", "target": "escolha_feita", "text": "Tomar uma decisão"}
+      ], "rewards": {"xp": 150}, "next": ["c7_transmissao"]},
+    "c7_transmissao": {"chapter": 7, "type": "main", "title": "Um novo mundo", "desc": "A torre de Cabrança pode levar o Contrassinal a toda a costa.", "orion_start": "Última etapa. Helena, estamos quase lá.", "objectives": [
+        {"type": "puzzle", "target": "circuito_torre", "text": "Reconectar o painel da torre"},
+        {"type": "repair", "target": "antena_torre", "text": "Restaurar a torre de transmissão"},
+        {"type": "population", "target": "pontal", "count": 6, "text": "Ter ao menos 6 moradores no Pontal"}
+      ], "rewards": {"xp": 600}, "ending": "auto", "next": []},
+    "s_agua": {"chapter": 1, "type": "secondary", "title": "Água limpa", "desc": "Beber da lagoa é arriscado. Aprenda a purificar.", "objectives": [
+        {"type": "learn", "target": "filtragem_agua", "text": "Estudar 'Filtragem de água'"},
+        {"type": "craft", "target": "filtro_carvao", "text": "Fabricar um filtro de carvão"},
+        {"type": "craft", "target": "agua_limpa", "count": 2, "text": "Purificar água"}
+      ], "rewards": {"xp": 70, "items": {"garrafa_vazia": 2}}, "next": []},
+    "s_pescador": {"chapter": 3, "type": "secondary", "title": "A rede do João", "desc": "João precisa de corda para remendar a rede.", "objectives": [
+        {"type": "deliver", "target": "corda", "npc": "joao", "count": 2, "text": "Levar 2 cordas para João"},
+        {"type": "recruit", "target": "joao", "text": "Convidar João para o Pontal"}
+      ], "rewards": {"xp": 80, "items": {"peixe_assado": 3}, "reputation": {"cais": 10}}, "next": []},
+    "s_drones": {"chapter": 3, "type": "secondary", "title": "Olhos no céu", "desc": "Drones de quarentena patrulham o Cais e Cabrança.", "objectives": [
+        {"type": "scan", "target": "drone", "text": "Analisar um drone de vigilância"},
+        {"type": "kill", "target": "drone", "count": 2, "text": "Derrubar ou desativar 2 drones"}
+      ], "rewards": {"xp": 120, "fragments": {"computacao": 2}, "items": {"chip_memoria": 1}}, "next": []},
+    "s_marta": {"chapter": 5, "type": "secondary", "title": "A enfermeira", "desc": "Marta mantém um posto de cuidados no hospital — sem esterilização.", "objectives": [
+        {"type": "talk", "target": "marta", "text": "Falar com a enfermeira Marta"},
+        {"type": "repair", "target": "autoclave_hospital", "text": "Restaurar a autoclave"},
+        {"type": "recruit", "target": "marta", "text": "Convidar Marta para o Pontal"}
+      ], "rewards": {"xp": 160, "items": {"kit_medico": 2}}, "next": []},
+    "s_tonho": {"chapter": 2, "type": "secondary", "title": "Sementes do Tonho", "desc": "Um agricultor no Trapiche guarda sementes crioulas.", "objectives": [
+        {"type": "talk", "target": "tonho", "text": "Falar com Tonho"},
+        {"type": "deliver", "target": "agua_limpa", "npc": "tonho", "count": 2, "text": "Levar 2 garrafas de água limpa"},
+        {"type": "recruit", "target": "tonho", "text": "Convidar Tonho para o Pontal"}
+      ], "rewards": {"xp": 90, "items": {"sementes": 6}}, "next": []},
+    "s_bomba": {"chapter": 2, "type": "secondary", "title": "Água do poço", "desc": "A bomba do poço artesiano do Pontal depende do gerador.", "objectives": [
+        {"type": "learn", "target": "hidraulica", "text": "Estudar 'Hidráulica'"},
+        {"type": "repair", "target": "bomba_poco", "text": "Restaurar a bomba do poço"}
+      ], "rewards": {"xp": 120, "fragments": {"engenharia": 1}}, "next": []}
+  }
+}

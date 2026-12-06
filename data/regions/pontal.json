@@ -1,0 +1,149 @@
+{
+  "name": "Pontal da Lagoa",
+  "desc": "Ponta de areia entre a Lagoa Mundaú e o Atlântico. Casas de pescadores, coqueiros e silêncio.",
+  "size": [120, 120],
+  "ground": "#6f7a45",
+  "contamination_base": 0,
+  "ambient_temp": 27,
+  "map_pos": [0.23, 0.78],
+  "music": "calm",
+  "ambience": {"sea": 0.7, "wind": 0.35},
+  "zones": [
+    {"rect": [-36, 24, 60, 40], "color": "#d9c08a", "kind": "sand"},
+    {"rect": [-40, -60, -34, 60], "color": "#5b6a3a", "kind": "mud"},
+    {"rect": [-26, -36, -6, -16], "color": "#7d6e52", "kind": "dirt"}
+  ],
+  "water": [
+    {"rect": [-60, -60, -38, 60], "kind": "lagoon"},
+    {"rect": [-60, 40, 60, 60], "kind": "sea"}
+  ],
+  "roads": [
+    {"from": [-30, 18], "to": [38, 18], "width": 6},
+    {"from": [38, 18], "to": [56, -52], "width": 6},
+    {"from": [-15, 18], "to": [-15, -20], "width": 4},
+    {"from": [-15, -20], "to": [-24, -20], "width": 4}
+  ],
+  "buildings": [
+    {"id": "casa_caio", "pos": [-15, 5], "size": [9, 8], "height": 3.0, "color": "#c9b79a", "roof": "#8a4a32", "door": "s", "style": "house", "name": "Casa de Caio"},
+    {"id": "casa_vizinha1", "pos": [2, 4], "size": [8, 7], "height": 2.9, "color": "#b4c2b0", "roof": "#7a3d2a", "door": "s", "style": "house"},
+    {"id": "casa_vizinha2", "pos": [16, 3], "size": [7, 7], "height": 2.8, "color": "#d6c27a", "roof": "#6e3a28", "door": "s", "style": "house"},
+    {"id": "casa_vizinha3", "pos": [-2, -12], "size": [8, 7], "height": 2.9, "color": "#a9b8c9", "roof": "#7d4430", "door": "e", "style": "house"},
+    {"id": "casa_vizinha4", "pos": [14, -16], "size": [9, 7], "height": 3.0, "color": "#c99a8a", "roof": "#5e3426", "door": "w", "style": "house", "ruined": true},
+    {"id": "galpao_pontal", "pos": [-25, -27], "size": [16, 12], "height": 4.5, "color": "#8d8a7d", "roof": "#5d6266", "door": "e", "style": "shed", "name": "Galpão de pesca"},
+    {"id": "escola", "pos": [30, -30], "size": [14, 9], "height": 3.4, "color": "#d9d0b0", "roof": "#7a4632", "door": "w", "style": "shop", "name": "Escola Estadual do Pontal"}
+  ],
+  "ramps": [
+    {"pos": [5, 23.5], "size": [10, 3], "height": 0.6, "rot": 0},
+    {"pos": [25, 23.5], "size": [8, 3], "height": 0.6, "rot": 0}
+  ],
+  "props": [
+    {"type": "van", "pos": [20, 32], "rot": 70},
+    {"type": "car", "pos": [30, 14], "rot": 10, "color": "#3a5f8a"},
+    {"type": "car", "pos": [4, 14.5], "rot": -5, "color": "#8a8a7a"},
+    {"type": "boat", "pos": [-8, 33], "rot": 30},
+    {"type": "boat", "pos": [-37, -8], "rot": 90},
+    {"type": "pier", "pos": [-41, -20], "size": [8, 3]},
+    {"type": "bench", "pos": [8, 22], "rot": 0},
+    {"type": "lamp_post", "pos": [-5, 21]},
+    {"type": "lamp_post", "pos": [15, 21]},
+    {"type": "lamp_post", "pos": [-18, -15], "flag": "energia_galpao"},
+    {"type": "fence", "pos": [-15, 10.5], "size": [12, 0.2]},
+    {"type": "barrel", "pos": [-20, -21]},
+    {"type": "barrel", "pos": [-19, -22]},
+    {"type": "crate", "pos": [-31, -22]},
+    {"type": "rubble", "pos": [14, -16]},
+    {"type": "sign", "pos": [50, -40], "text": "TRAPICHE ↑"},
+    {"type": "rock", "pos": [40, 38]},
+    {"type": "rock", "pos": [-30, 38]}
+  ],
+  "scatter": [
+    {"type": "palm", "count": 26, "rect": [-34, 24, 58, 38], "seed": 1},
+    {"type": "palm", "count": 10, "rect": [-34, -55, 40, 20], "seed": 2},
+    {"type": "mangrove", "count": 24, "rect": [-40, -60, -34, 60], "seed": 3},
+    {"type": "bush", "count": 40, "rect": [-34, -58, 58, 22], "seed": 4},
+    {"type": "rock", "count": 10, "rect": [-34, -58, 58, 22], "seed": 5}
+  ],
+  "pois": [
+    {"id": "casa_caio", "pos": [-15, 5], "radius": 5, "name": "Casa de Caio"},
+    {"id": "pontal_praia", "pos": [8, 32], "radius": 9, "name": "Praia do Pontal"},
+    {"id": "van_mare", "pos": [20, 31], "radius": 6, "name": "Van do Instituto Maré"},
+    {"id": "galpao_pontal", "pos": [-25, -27], "radius": 9, "name": "Galpão de pesca"},
+    {"id": "escola_pontal", "pos": [30, -30], "radius": 7, "name": "Escola Estadual"}
+  ],
+  "pickups": [
+    {"id": "pp1", "item": "sucata", "qty": 3, "pos": [8, 18]},
+    {"id": "pp2", "item": "coco", "qty": 2, "pos": [12, 28]},
+    {"id": "pp3", "item": "madeira", "qty": 4, "pos": [-8, -4]},
+    {"id": "pp4", "item": "tecido", "qty": 3, "pos": [3, -10]},
+    {"id": "pp5", "item": "corda", "qty": 1, "pos": [-38, -20]},
+    {"id": "pp6", "item": "pedra", "qty": 10, "pos": [38, 34]},
+    {"id": "pp7", "item": "madeira", "qty": 4, "pos": [-20, -36]},
+    {"id": "pp8", "item": "pregos", "qty": 8, "pos": [-28, -31]},
+    {"id": "pp9", "item": "agua_suja", "qty": 1, "pos": [-33, 2]},
+    {"id": "pp10", "item": "remo", "qty": 1, "pos": [-6, 31]},
+    {"id": "pp11", "item": "carvao", "qty": 3, "pos": [-11, 12]},
+    {"id": "pp12", "item": "madeira", "qty": 3, "pos": [20, -6]},
+    {"id": "pp13", "item": "sucata", "qty": 3, "pos": [16, -18]}
+  ],
+  "containers": [
+    {"id": "geladeira_caio", "name": "Geladeira", "kind": "fridge", "pos": [-18.5, 2], "loot": {"agua_garrafa": 1, "enlatado": 1}},
+    {"id": "armario_caio", "name": "Guarda-roupa", "kind": "cabinet", "pos": [-11.5, 2], "loot": {"tecido": 3, "moletom": 1, "isqueiro": 1}},
+    {"id": "carro_azul", "name": "Carro abandonado", "kind": "car", "pos": [30, 16], "loot": {"bateria": 1, "sucata": 2, "borracha": 1}},
+    {"id": "carro_cinza", "name": "Carro abandonado", "kind": "car", "pos": [4, 16.5], "loot": {"borracha": 2, "plastico": 2, "barra_cereal": 1}},
+    {"id": "casa1_armario", "name": "Armário", "kind": "cabinet", "pos": [4.5, 2], "loot": {"enlatado": 1, "planta_medicinal": 2, "garrafa_vazia": 1}},
+    {"id": "casa2_caixa", "name": "Caixote", "kind": "crate", "pos": [16, 1], "loot": {"cabo_eletrico": 1, "luminaria": 1}},
+    {"id": "casa3_armario", "name": "Armário", "kind": "cabinet", "pos": [-4.5, -14], "loot": {"radio_portatil": 1, "sementes": 2, "alcool": 1}},
+    {"id": "escola_armario", "name": "Armário de ciências", "kind": "locker", "pos": [34, -33], "loot": {"vidro": 2, "fio_cobre": 2, "capacitor": 1, "alcool": 1}},
+    {"id": "galpao_caixa", "name": "Caixa de ferramentas", "kind": "crate", "pos": [-29, -24], "loot": {"chave_inglesa": 1, "pregos": 6, "corda": 1}}
+  ],
+  "documents": [
+    {"id": "bilhete_caio", "pos": [-18.8, 3.2]},
+    {"id": "manual_primeiros_socorros", "pos": [-12, 7.5]},
+    {"id": "relatorio_van_mare", "pos": [18.5, 30.5]},
+    {"id": "caderno_pescador", "pos": [2, -14]},
+    {"id": "cartaz_defesa_civil", "pos": [-5, 18.8]},
+    {"id": "livro_fisica_escolar", "pos": [26, -31]},
+    {"id": "manual_gerador", "pos": [-31, -31]}
+  ],
+  "machines": [
+    {"id": "orion_case", "pos": [21.2, 30.2]},
+    {"id": "gerador_galpao", "pos": [-30.5, -29]},
+    {"id": "bomba_poco", "pos": [-12, -38]}
+  ],
+  "workstations": [
+    {"station": "fogueira", "pos": [-12, 12.5], "label": "Churrasqueira do quintal"}
+  ],
+  "beds": [
+    {"pos": [-17.5, 7.6], "label": "Sua cama"},
+    {"pos": [-20, -31], "label": "Rede de dormir", "flag": "assentamento_pontal"}
+  ],
+  "water_sources": [
+    {"pos": [-35, -2], "label": "Margem da lagoa"},
+    {"pos": [-35, 12], "label": "Margem da lagoa"}
+  ],
+  "resource_nodes": [
+    {"id": "rn_coco1", "type": "palm", "pos": [22, 26], "yield": {"coco": 1}, "regrow_days": 1},
+    {"id": "rn_coco2", "type": "palm", "pos": [-20, 30], "yield": {"coco": 1}, "regrow_days": 1},
+    {"id": "rn_sucata1", "type": "scrap", "pos": [36, 8], "yield": {"sucata": 2, "pregos": 2}, "regrow_days": 3},
+    {"id": "rn_madeira1", "type": "wood", "pos": [-30, 10], "yield": {"madeira": 3}, "regrow_days": 2},
+    {"id": "rn_ervas1", "type": "herbs", "pos": [-28, -8], "yield": {"planta_medicinal": 2}, "regrow_days": 2},
+    {"id": "rn_caju", "type": "tree", "pos": [10, -28], "yield": {"caju": 2}, "regrow_days": 1}
+  ],
+  "npcs": [],
+  "settlement_npc_spots": [[-20, -22], [-16, -32], [-28, -20], [-12, -26], [-22, -36], [-10, -32], [-32, -34], [-6, -24]],
+  "enemies": [
+    {"id": "pe1", "type": "silente", "pos": [40, -20], "patrol": [[40, -20], [30, -10], [44, -30]]},
+    {"id": "pe2", "type": "silente", "pos": [46, -40], "patrol": [[46, -40], [36, -44]]},
+    {"id": "pe3", "type": "corredor", "pos": [28, 26], "night_only": true, "patrol": [[28, 26], [0, 26], [-20, 26]]},
+    {"id": "pe4", "type": "silente", "pos": [18, -30], "night_only": true, "patrol": [[18, -30], [0, -26]]}
+  ],
+  "vehicles": [
+    {"id": "v_bicicleta", "type": "bicicleta", "pos": [-9, 9], "rot": 90}
+  ],
+  "build_site": {"settlement": "pontal", "name": "Galpão do Pontal", "pos": [-14, -28], "slots": [[-14, -22], [-8, -22], [-8, -30], [-14, -36], [-20, -40], [-6, -38], [-2, -30], [-2, -22], [-26, -42], [-32, -42], [-1, -44], [-8, -46], [-16, -46], [-24, -48], [-30, -14], [-36, -30], [4, -36]]},
+  "storage": {"pos": [-27, -23], "settlement": "pontal"},
+  "exits": [
+    {"to": "trapiche", "pos": [55, -54], "size": [12, 6], "spawn": "from_pontal", "label": "Via costeira → Passagem do Trapiche"}
+  ],
+  "spawns": {"default": [-14, 4.5], "from_trapiche": [48, -44]}
+}

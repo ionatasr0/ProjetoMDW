@@ -1,0 +1,5 @@
+{
+  "explorador": {"name": "Explorador", "desc": "Foco na história e no conhecimento. Sobrevivência branda; nenhum item perdido ao cair.", "survival": {"hunger": 0.5, "thirst": 0.5, "energy": 0.5, "temperature": 0.5, "infection": 0.4, "contamination": 0.5}, "enemy_damage": 0.6, "enemy_health": 0.75, "loot": 1.4, "death_penalty": "none", "start_items": {"agua_garrafa": 2, "barra_cereal": 2, "bandagem": 2}},
+  "sobrevivente": {"name": "Sobrevivente", "desc": "A experiência pensada para MDW. Ao cair, metade da mochila fica no local.", "survival": {"hunger": 1.0, "thirst": 1.0, "energy": 1.0, "temperature": 1.0, "infection": 1.0, "contamination": 1.0}, "enemy_damage": 1.0, "enemy_health": 1.0, "loot": 1.0, "death_penalty": "drop_some", "start_items": {"agua_garrafa": 1, "barra_cereal": 1}},
+  "implacavel": {"name": "Implacável", "desc": "Recursos escassos e inimigos letais. Ao cair, toda a mochila fica no local.", "survival": {"hunger": 1.4, "thirst": 1.4, "energy": 1.3, "temperature": 1.4, "infection": 1.5, "contamination": 1.4}, "enemy_damage": 1.45, "enemy_health": 1.3, "loot": 0.7, "death_penalty": "drop_all", "start_items": {"agua_garrafa": 1}}
+}

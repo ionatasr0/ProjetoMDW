@@ -1,0 +1,4 @@
+{
+  "bicicleta": {"name": "Bicicleta", "desc": "Silenciosa e sem combustível.", "category": "bicicleta", "max_speed": 9.0, "accel": 6.0, "turn": 2.6, "fuel_capacity": 0, "fuel_per_km": 0, "durability": 80, "trunk_weight": 0, "trunk_slots": 0, "components": {}, "noise": 0.1, "color": "#2f6f8f", "size": [0.6, 1.1, 1.7], "seats": 1},
+  "caminhonete": {"name": "Caminhonete", "desc": "Picape de cabine simples. Carrega muita coisa.", "category": "caminhonete", "max_speed": 17.0, "accel": 7.0, "turn": 1.9, "fuel_capacity": 40, "fuel_per_km": 1.4, "durability": 200, "trunk_weight": 60, "trunk_slots": 16, "components": {"bateria": 1, "pneu": 1, "vela_ignicao": 1}, "knowledge": ["mecanica_basica"], "noise": 0.8, "color": "#8a3b2b", "size": [2.0, 1.7, 4.6], "seats": 2}
+}

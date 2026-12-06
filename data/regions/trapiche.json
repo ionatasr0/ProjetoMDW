@@ -1,0 +1,130 @@
+{
+  "name": "Passagem do Trapiche",
+  "desc": "Entroncamento da via costeira. Posto, oficina, farmácia e um ônibus que nunca chegou ao destino.",
+  "size": [120, 120],
+  "ground": "#77784a",
+  "ambient_temp": 28,
+  "map_pos": [0.51, 0.47],
+  "music": "tension",
+  "ambience": {"sea": 0.35, "wind": 0.5},
+  "zones": [
+    {"rect": [30, 36, 60, 60], "color": "#d9c08a", "kind": "sand"},
+    {"rect": [-48, 14, -24, 36], "color": "#6a5a3a", "kind": "dirt"}
+  ],
+  "water": [
+    {"rect": [44, 44, 60, 60], "kind": "sea"}
+  ],
+  "roads": [
+    {"from": [-58, 58], "to": [0, 6], "width": 8},
+    {"from": [0, 6], "to": [58, -58], "width": 8},
+    {"from": [0, 6], "to": [0, -60], "width": 7}
+  ],
+  "buildings": [
+    {"id": "posto_loja", "pos": [24, 4], "size": [10, 7], "height": 3.2, "color": "#d8d4c8", "roof": "#b03a2a", "door": "w", "style": "shop", "name": "Loja de conveniência"},
+    {"id": "oficina_trapiche", "pos": [-22, -12], "size": [14, 12], "height": 4.2, "color": "#8a8578", "roof": "#4f5559", "door": "e", "style": "warehouse", "name": "Oficina do Trapiche"},
+    {"id": "farmacia", "pos": [26, -26], "size": [10, 8], "height": 3.2, "color": "#c9dbc4", "roof": "#3f6b4a", "door": "w", "style": "shop", "name": "Farmácia Trapiche"},
+    {"id": "casa_t1", "pos": [-28, 26], "size": [8, 7], "height": 2.8, "color": "#c9a97a", "roof": "#6e3a28", "door": "n", "style": "house", "name": "Sítio do Tonho"},
+    {"id": "casa_t2", "pos": [-34, -38], "size": [8, 7], "height": 2.9, "color": "#b9b9c9", "roof": "#7a3d2a", "door": "e", "style": "house", "ruined": true},
+    {"id": "casa_t3", "pos": [-12, -40], "size": [7, 7], "height": 2.8, "color": "#d6c0a0", "roof": "#5e3426", "door": "e", "style": "house"}
+  ],
+  "props": [
+    {"type": "gas_canopy", "pos": [12, 12], "rot": 45},
+    {"type": "bus", "pos": [-8, 26], "rot": 40},
+    {"type": "car", "pos": [34, 16], "rot": 80, "color": "#a32a22"},
+    {"type": "car", "pos": [6, -14], "rot": 30, "color": "#5a5a5a"},
+    {"type": "car", "pos": [-30, 44], "rot": -40, "color": "#2a4a3a"},
+    {"type": "truck_tanker", "pos": [40, 30], "rot": 20},
+    {"type": "fence", "pos": [-28, 31], "size": [14, 0.2]},
+    {"type": "fence", "pos": [-35, 26], "size": [0.2, 10]},
+    {"type": "lamp_post", "pos": [6, 0]},
+    {"type": "lamp_post", "pos": [-6, 12]},
+    {"type": "sign", "pos": [4, -30], "text": "CABRANÇA ↑"},
+    {"type": "sign", "pos": [40, -36], "text": "CAIS VELHO →"},
+    {"type": "barrel", "pos": [-14, -8]},
+    {"type": "barrel", "pos": [-14, -6]},
+    {"type": "crate", "pos": [30, -20]},
+    {"type": "rubble", "pos": [-34, -38]}
+  ],
+  "scatter": [
+    {"type": "tree", "count": 18, "rect": [-58, -58, -20, 10], "seed": 11},
+    {"type": "palm", "count": 12, "rect": [20, 26, 56, 56], "seed": 12},
+    {"type": "bush", "count": 40, "rect": [-58, -58, 58, 58], "seed": 13},
+    {"type": "rock", "count": 8, "rect": [-58, -58, 58, 58], "seed": 14}
+  ],
+  "pois": [
+    {"id": "trapiche_posto", "pos": [16, 10], "radius": 9, "name": "Posto do Trapiche"},
+    {"id": "trapiche_farmacia", "pos": [26, -26], "radius": 4, "name": "Farmácia Trapiche"},
+    {"id": "trapiche_oficina", "pos": [-22, -12], "radius": 6, "name": "Oficina do Trapiche"}
+  ],
+  "pickups": [
+    {"id": "tp1", "item": "sucata", "qty": 4, "pos": [8, -10]},
+    {"id": "tp2", "item": "borracha", "qty": 2, "pos": [-16, -18]},
+    {"id": "tp3", "item": "pneu", "qty": 1, "pos": [-26, -6]},
+    {"id": "tp4", "item": "pedra", "qty": 12, "pos": [-40, 10]},
+    {"id": "tp5", "item": "oleo", "qty": 2, "pos": [22, 6]},
+    {"id": "tp6", "item": "plastico", "qty": 3, "pos": [-4, 30]},
+    {"id": "tp7", "item": "tubo_pvc", "qty": 2, "pos": [-12, -44]},
+    {"id": "tp8", "item": "faca", "qty": 1, "pos": [-10, 22]}
+  ],
+  "containers": [
+    {"id": "carro_vermelho", "name": "Carro vermelho", "kind": "car", "pos": [34, 18], "loot": {"bateria": 1, "sucata": 2}},
+    {"id": "posto_galao", "name": "Depósito do posto", "kind": "locker", "pos": [27, 6], "loot": {"combustivel": 2, "oleo": 1}},
+    {"id": "posto_prateleira", "name": "Prateleira", "kind": "cabinet", "pos": [21, 2], "loot": {"enlatado": 2, "agua_garrafa": 2, "barra_cereal": 2}},
+    {"id": "oficina_caixa", "name": "Caixa de ferramentas", "kind": "crate", "pos": [-27, -16], "loot": {"vela_ignicao": 2, "chave_inglesa": 1, "alicate": 1, "engrenagem": 1}},
+    {"id": "oficina_armario", "name": "Armário da oficina", "kind": "locker", "pos": [-17, -16], "loot": {"fio_cobre": 2, "cabo_eletrico": 1, "kit_reparo": 1}},
+    {"id": "farmacia_balcao", "name": "Balcão", "kind": "cabinet", "pos": [24, -23], "loot": {"bandagem": 2, "alcool": 1, "planta_medicinal": 2}},
+    {"id": "onibus_bagageiro", "name": "Bagageiro do ônibus", "kind": "car", "pos": [-6, 28], "loot": {"tecido": 4, "celular_quebrado": 2, "mascara_simples": 1, "jaqueta_couro": 1}},
+    {"id": "casa_t3_armario", "name": "Armário", "kind": "cabinet", "pos": [-14, -42], "loot": {"ventilador_velho": 1, "enlatado": 1}},
+    {"id": "casa_t2_caixa", "name": "Caixote", "kind": "crate", "pos": [-36, -40], "loot": {"municao_pistola": 6, "pistola": 1}}
+  ],
+  "documents": [
+    {"id": "bilhete_farmaceutico", "pos": [28, -29]},
+    {"id": "receituario_farmacia", "pos": [22, -28]},
+    {"id": "manual_oficina", "pos": [-15, -9]},
+    {"id": "mapa_rodoviario", "pos": [20, 6]},
+    {"id": "revista_eletronica", "pos": [-12, -38]},
+    {"id": "cartilha_agricola", "pos": [-26, 24]}
+  ],
+  "terminals": [
+    {"pos": [30, -28], "puzzle": "teclado_farmacia", "label": "Cofre da farmácia"}
+  ],
+  "machines": [
+    {"id": "bomba_combustivel", "pos": [12, 12]}
+  ],
+  "workstations": [
+    {"station": "bancada", "pos": [-28, -9], "label": "Bancada da oficina"}
+  ],
+  "beds": [],
+  "water_sources": [],
+  "resource_nodes": [
+    {"id": "rn_t_sucata", "type": "scrap", "pos": [-2, 20], "yield": {"sucata": 2, "borracha": 1}, "regrow_days": 3},
+    {"id": "rn_t_madeira", "type": "wood", "pos": [-44, -20], "yield": {"madeira": 3}, "regrow_days": 2},
+    {"id": "rn_t_ervas", "type": "herbs", "pos": [-40, 20], "yield": {"planta_medicinal": 2}, "regrow_days": 2},
+    {"id": "rn_t_coco", "type": "palm", "pos": [36, 44], "yield": {"coco": 1}, "regrow_days": 1}
+  ],
+  "contamination": [
+    {"pos": [40, 30], "radius": 8, "rate": 18, "label": "Vazamento químico do caminhão-tanque"}
+  ],
+  "npcs": [
+    {"id": "ravi", "pos": [28, -24]},
+    {"id": "tonho", "pos": [-28, 22]}
+  ],
+  "enemies": [
+    {"id": "te1", "type": "corredor", "pos": [10, 30], "patrol": [[10, 30], [20, 20]]},
+    {"id": "te2", "type": "corredor", "pos": [-20, 40], "patrol": [[-20, 40], [-10, 34]]},
+    {"id": "te3", "type": "silente", "pos": [14, -20], "patrol": [[14, -20], [6, -30], [18, -36]]},
+    {"id": "te4", "type": "saqueador", "pos": [-6, 20], "patrol": [[-6, 20], [-14, 24]]},
+    {"id": "te5", "type": "silente", "pos": [40, -40], "patrol": [[40, -40], [30, -46]]},
+    {"id": "te6", "type": "saqueador", "pos": [-34, -30], "patrol": [[-34, -30], [-24, -34]]},
+    {"id": "te7", "type": "silente", "pos": [0, -48], "night_only": true, "patrol": [[0, -48], [0, -30]]}
+  ],
+  "vehicles": [
+    {"id": "v_caminhonete", "type": "caminhonete", "pos": [-22, -12], "rot": 90, "broken": true}
+  ],
+  "exits": [
+    {"to": "pontal", "pos": [-56, 56], "size": [8, 8], "spawn": "from_trapiche", "label": "Via costeira → Pontal da Lagoa"},
+    {"to": "cais", "pos": [56, -56], "size": [8, 8], "spawn": "from_trapiche", "label": "Via costeira → Cais Velho"},
+    {"to": "cabranca", "pos": [0, -57], "size": [10, 5], "spawn": "from_trapiche", "label": "Avenida → Cabrança"}
+  ],
+  "spawns": {"default": [-46, 46], "from_pontal": [-46, 46], "from_cais": [46, -46], "from_cabranca": [0, -47]}
+}

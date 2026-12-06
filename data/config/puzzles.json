@@ -1,0 +1,24 @@
+{
+  "isolante_gerador": {"type": "material", "title": "Fiação exposta do gerador", "question": "Os fios do gerador estão descascados. Qual material você usa para isolá-los antes de dar partida?", "options": [
+      {"text": "Fita de cobre", "correct": false, "feedback": "Cobre é condutor — isso causaria um curto-circuito!"},
+      {"text": "Tira de borracha de câmara de pneu", "correct": true, "feedback": "Borracha é um ótimo isolante elétrico. Fiação protegida!"},
+      {"text": "Papel-alumínio", "correct": false, "feedback": "Alumínio conduz eletricidade. Perigoso!"},
+      {"text": "Pano molhado", "correct": false, "feedback": "Água com sais conduz corrente. Nunca!"}
+    ], "hints": ["Pense: quais materiais deixam a corrente passar?", "Metais conduzem. Precisamos do oposto.", "O que existe dentro de um pneu de bicicleta?"], "flag": "puzzle_isolante_gerador", "area": "eletronica"},
+  "teclado_farmacia": {"type": "keypad", "title": "Cofre da farmácia", "question": "Cofre de medicamentos controlados. Digite a senha de 4 dígitos.", "code": "1987", "hints": ["O farmacêutico deixou bilhetes por todo lado.", "A senha é um ano.", "A placa da entrada diz quando a farmácia abriu."], "flag": "cofre_farmacia_aberto", "area": "computacao", "reward": {"antibiotico": 1, "analgesico": 2, "antisseptico": 1}},
+  "cofre_hospital": {"type": "keypad", "title": "Cofre da ala B", "question": "Cofre de amostras do isolamento. Senha de 4 dígitos.", "code": "0712", "hints": ["O prontuário do paciente 0412 fala do cofre.", "A senha é uma data de admissão.", "Leia o final do prontuário."], "flag": "cofre_hospital_aberto", "area": "medicina", "reward": {"amostra_silente": 2, "kit_medico": 1, "antibiotico": 1}},
+  "sequencia_servidor": {"type": "keypad", "title": "Login do servidor Maré", "question": "SENHA? 1, 1, 2, 3, 5, 8, __", "code": "13", "hints": ["Há uma nota colada no servidor.", "Cada número é a soma dos dois anteriores.", "5 + 8 = ?"], "flag": "puzzle_sequencia_servidor", "area": "computacao"},
+  "circuito_instituto": {"type": "circuit", "title": "Quadro de distribuição", "question": "Gire os segmentos para levar energia da fonte (F) até o disjuntor geral (D).", "grid": [
+      ["S", "I", "L", "E"],
+      ["E", "L", "I", "X"],
+      ["L", "T", "L", "L"],
+      ["E", "I", "E", "D"]
+    ], "path": [[0,0],[0,1],[0,2],[1,2],[2,2],[2,3],[3,3]], "hints": ["A energia precisa de um caminho contínuo.", "Comece pela fonte, no canto superior esquerdo.", "Desça pela terceira coluna e depois vá para a direita."], "flag": "puzzle_circuito_instituto", "area": "eletronica", "seed": 7},
+  "circuito_torre": {"type": "circuit", "title": "Painel da torre", "question": "Reconecte o painel solar (F) ao transmissor (D).", "grid": [
+      ["S", "L", "E", "L", "E"],
+      ["E", "I", "L", "I", "L"],
+      ["L", "L", "T", "L", "I"],
+      ["I", "E", "I", "E", "I"],
+      ["L", "I", "L", "I", "D"]
+    ], "path": [[0,0],[0,1],[1,1],[2,1],[2,2],[1,2],[1,3],[1,4],[2,4],[3,4],[4,4]], "hints": ["O caminho serpenteia.", "Passe pelo centro do painel.", "A última descida é pela coluna da direita."], "flag": "puzzle_circuito_torre", "area": "energia", "seed": 11}
+}

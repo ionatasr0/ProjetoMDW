@@ -1,0 +1,100 @@
+{
+  "d_ravi": {"nodes": {
+    "start": {"speaker": "Ravi", "text": "PARADO! Tem uma armadilha de lata bem aí no seu pé! ...Peraí. Você fala? Você FALA! E isso aí voando é... um robô?!", "choices": [
+      {"text": "Calma. Meu nome é Caio. Esse é o Orion.", "next": "apresenta", "cond": [{"type": "not_flag", "id": "ravi_conheceu"}]},
+      {"text": "Trouxe a comida que você pediu.", "next": "comida", "cond": [{"type": "flag", "id": "ravi_conheceu"}, {"type": "item", "id": "enlatado", "qty": 2}, {"type": "not_flag", "id": "ravi_alimentado"}]},
+      {"text": "Vem com a gente para o Pontal?", "next": "convite", "cond": [{"type": "flag", "id": "ravi_alimentado"}, {"type": "not_recruited", "id": "ravi"}]},
+      {"text": "Até mais, Ravi.", "next": "end"}
+    ]},
+    "apresenta": {"speaker": "Ravi", "text": "Ravi. Treze anos, inventor, sobrevivente profissional. Esse robô é da Maré? Eu SEMPRE quis desmontar um! ...Brincadeira. Mais ou menos. Olha, faz três dias que só como bolacha de água e sal. Se você me arrumar duas latas de comida, eu te conto onde tem uma bateria boa.", "effects": [{"type": "set_flag", "id": "ravi_conheceu"}], "choices": [
+      {"text": "Combinado. Vou procurar.", "next": "end"},
+      {"text": "Orion, o que acha?", "next": "orion"}
+    ]},
+    "orion": {"speaker": "Orion", "text": "Ele montou um alarme com latas, linha de pesca e um sino de bicicleta. Isso é engenharia de verdade. Gosto dele.", "choices": [{"text": "Vou trazer a comida, Ravi.", "next": "end"}]},
+    "comida": {"speaker": "Ravi", "text": "FEIJOADA! Você é meu herói oficial. Tá, a bateria: tem uma no porta-malas do carro vermelho atrás do posto. E... posso dizer uma coisa? Eu tô cansado de ficar sozinho.", "effects": [{"type": "take_item", "id": "enlatado", "qty": 2}, {"type": "set_flag", "id": "ravi_alimentado"}, {"type": "xp", "amount": 30}], "choices": [
+      {"text": "Vem com a gente para o Pontal.", "next": "convite"}
+    ]},
+    "convite": {"speaker": "Ravi", "text": "Sério?! Tem oficina? Eu posso fazer uma oficina! Eu levo meu ferro de solda e minhas peças. Orion, você me ensina eletrônica de verdade?", "effects": [{"type": "recruit", "id": "ravi"}, {"type": "reputation", "community": "pontal", "amount": 10}], "choices": [
+      {"text": "Bem-vindo à equipe, Ravi.", "next": "end"}
+    ]}
+  }},
+  "d_neide": {"nodes": {
+    "start": {"speaker": "Dona Neide", "text": "Mais um forasteiro. E com um bichinho de lata voando. Aqui no Cais a gente não dá nada de graça, meu filho — mas troca de tudo.", "choices": [
+      {"text": "Quero negociar.", "next": "trocar"},
+      {"text": "Vocês precisam de ajuda?", "next": "ajuda", "cond": [{"type": "quest_active", "id": "c3_cais"}, {"type": "not_flag", "id": "defesa_cais"}]},
+      {"text": "Aqueles drones atiram em vocês?", "next": "drones", "cond": [{"type": "not_quest", "id": "s_drones"}]},
+      {"text": "Tem algum pescador precisando de algo?", "next": "joao", "cond": [{"type": "not_quest", "id": "s_pescador"}]},
+      {"text": "Até logo, Dona Neide.", "next": "end"}
+    ]},
+    "trocar": {"speaker": "Dona Neide", "text": "Vamos ver o que você tem nessa mochila.", "effects": [{"type": "trade", "id": "neide"}], "choices": []},
+    "ajuda": {"speaker": "Dona Neide", "text": "Toda noite os Silentes descem pela rua do mercado. A Lívia segura sozinha, mas não vai aguentar pra sempre. Se você ajudar ela a limpar a rua, conversamos sobre o seu tal Pontal.", "effects": [{"type": "set_flag", "id": "defesa_cais"}, {"type": "orion", "text": "Silentes vindo pela rua do mercado. Vamos com calma — use o terreno.", "mood": "alert"}], "choices": [{"text": "Pode contar comigo.", "next": "end"}]},
+    "drones": {"speaker": "Dona Neide", "text": "Os voadores do Instituto? Atiram em tudo que mexe. Derruba dois deles pra mim e eu te pago em peixe — e o seu robozinho aprende alguma coisa, aposto.", "effects": [{"type": "start_quest", "id": "s_drones"}], "choices": [{"text": "Deixa comigo.", "next": "end"}]},
+    "joao": {"speaker": "Dona Neide", "text": "O João tá com a rede rasgada lá no píer. Sem rede, sem peixe. Leva umas cordas pra ele.", "effects": [{"type": "start_quest", "id": "s_pescador"}], "choices": [{"text": "Vou falar com ele.", "next": "end"}]}
+  }},
+  "d_livia": {"nodes": {
+    "start": {"speaker": "Lívia", "text": "Se for saqueador, dá meia-volta. Se for gente, fala logo o que quer.", "choices": [
+      {"text": "Ajudamos a defender o mercado.", "next": "confianca", "cond": [{"type": "flag", "id": "defesa_cais"}, {"type": "not_recruited", "id": "livia"}, {"type": "quest_active", "id": "c3_cais"}]},
+      {"text": "Estamos reconstruindo o Pontal. Precisamos de alguém como você.", "next": "ainda_nao", "cond": [{"type": "not_recruited", "id": "livia"}]},
+      {"text": "Tudo tranquilo por aqui?", "next": "rotina"}
+    ]},
+    "ainda_nao": {"speaker": "Lívia", "text": "Todo mundo tem um plano até levar uma mordida. Me mostra que você segura a barra primeiro — a rua do mercado tá cheia deles.", "choices": [{"text": "Justo.", "next": "end"}]},
+    "confianca": {"speaker": "Lívia", "text": "...Você não correu. E o robô avisou de cada um antes de chegar. Tá bom. O Cais fica com a Neide e o pessoal; eu vou com vocês. Alguém precisa ensinar esse pessoal do Pontal a se defender.", "effects": [{"type": "recruit", "id": "livia"}, {"type": "reputation", "community": "cais", "amount": 15}], "choices": [{"text": "Bem-vinda, Lívia.", "next": "end"}]},
+    "rotina": {"speaker": "Lívia", "text": "Tranquilo nunca tá. Mas hoje tá melhor que ontem. Isso já é muita coisa.", "choices": [{"text": "É sim.", "next": "end"}]}
+  }},
+  "d_aurelio": {"nodes": {
+    "start": {"speaker": "Seu Aurélio", "text": "Hm. Um computador voador. No meu tempo computador ficava em cima da mesa e olhe lá. Que é que vocês querem com um velho no estaleiro?", "choices": [
+      {"text": "Ouvimos dizer que o senhor conserta qualquer coisa.", "next": "radio", "cond": [{"type": "not_flag", "id": "aurelio_radio"}]},
+      {"text": "O rádio da capitania está funcionando!", "next": "convite", "cond": [{"type": "machine", "id": "radio_cais"}, {"type": "not_recruited", "id": "aurelio"}]},
+      {"text": "Até mais, Seu Aurélio.", "next": "end"}
+    ]},
+    "radio": {"speaker": "Seu Aurélio", "text": "Qualquer coisa que tenha peça. O rádio da capitania, por exemplo: precisa de antena nova, uma placa e bateria. E de alguém que entenda de onda de rádio — que eu entendo de motor. Consegue isso, menino, e a gente conversa sobre esse tal Pontal.", "effects": [{"type": "set_flag", "id": "aurelio_radio"}, {"type": "orion", "text": "Rádios portáteis quebrados têm antenas e placas. Vale desmontar alguns!", "mood": "curious"}], "choices": [{"text": "Vou providenciar.", "next": "end"}]},
+    "convite": {"speaker": "Seu Aurélio", "text": "Ouvi o chiado daqui. Faz dois anos que esse rádio não fala... Tá bom, tá bom. Eu vou pro Pontal. Mas o café quem faz sou eu — e a caminhonete passa por revisão toda semana.", "effects": [{"type": "recruit", "id": "aurelio"}, {"type": "reputation", "community": "cais", "amount": 10}, {"type": "give_item", "id": "kit_reparo", "qty": 2}], "choices": [{"text": "Fechado, Seu Aurélio.", "next": "end"}]}
+  }},
+  "d_joao": {"nodes": {
+    "start": {"speaker": "João Pescador", "text": "Rede rasgada é fome na certa. Tem corda aí?", "choices": [
+      {"text": "Trouxe as cordas.", "next": "entrega", "cond": [{"type": "item", "id": "corda", "qty": 2}, {"type": "quest_active", "id": "s_pescador"}]},
+      {"text": "Quer vir para o Pontal? Lá tem lagoa e mar.", "next": "convite", "cond": [{"type": "flag", "id": "joao_ajudado"}, {"type": "not_recruited", "id": "joao"}]},
+      {"text": "Vou procurar.", "next": "end"}
+    ]},
+    "entrega": {"speaker": "João Pescador", "text": "Deus lhe pague! Com isso remendo a rede até amanhã.", "effects": [{"type": "set_flag", "id": "joao_ajudado"}], "choices": [{"text": "E se você viesse pescar no Pontal?", "next": "convite"}]},
+    "convite": {"speaker": "João Pescador", "text": "Lagoa e mar no mesmo lugar? Já tô arrumando o barco.", "effects": [{"type": "recruit", "id": "joao"}], "choices": [{"text": "Te espero lá.", "next": "end"}]}
+  }},
+  "d_tonho": {"nodes": {
+    "start": {"speaker": "Tonho da Roça", "text": "Opa. Calma aí que eu não sou Silente, não. Só tô com sede que nem um cacto.", "choices": [
+      {"text": "Precisa de alguma coisa?", "next": "pedido", "cond": [{"type": "not_quest", "id": "s_tonho"}]},
+      {"text": "Trouxe água limpa.", "next": "agua", "cond": [{"type": "quest_active", "id": "s_tonho"}, {"type": "item", "id": "agua_limpa", "qty": 2}]},
+      {"text": "Vem plantar no Pontal?", "next": "convite", "cond": [{"type": "flag", "id": "tonho_ajudado"}, {"type": "not_recruited", "id": "tonho"}]},
+      {"text": "Até logo.", "next": "end"}
+    ]},
+    "pedido": {"speaker": "Tonho da Roça", "text": "Água limpa, duas garrafas. Em troca eu divido minhas sementes crioulas. Guardo elas desde antes de tudo isso.", "effects": [{"type": "start_quest", "id": "s_tonho"}], "choices": [{"text": "Fechado.", "next": "end"}]},
+    "agua": {"speaker": "Tonho da Roça", "text": "Ahh, que beleza. Promessa é dívida.", "effects": [{"type": "set_flag", "id": "tonho_ajudado"}], "choices": [{"text": "Que tal plantar no Pontal?", "next": "convite"}]},
+    "convite": {"speaker": "Tonho da Roça", "text": "Terra boa perto da lagoa... Tô dentro. Ninguém vai passar fome enquanto eu tiver enxada.", "effects": [{"type": "recruit", "id": "tonho"}], "choices": [{"text": "Bem-vindo, Tonho.", "next": "end"}]}
+  }},
+  "d_marta": {"nodes": {
+    "start": {"speaker": "Enfermeira Marta", "text": "Se estiver ferido, senta. Se estiver doente, máscara. Se estiver bem, me ajuda.", "choices": [
+      {"text": "Do que você precisa?", "next": "autoclave", "cond": [{"type": "not_flag", "id": "hospital_ativo"}]},
+      {"text": "A autoclave voltou a funcionar.", "next": "convite", "cond": [{"type": "flag", "id": "hospital_ativo"}, {"type": "not_recruited", "id": "marta"}]},
+      {"text": "Pode me tratar?", "next": "tratar"},
+      {"text": "Até mais.", "next": "end"}
+    ]},
+    "autoclave": {"speaker": "Enfermeira Marta", "text": "Sem esterilizar instrumentos, cada curativo é uma aposta. A autoclave da ala A precisa de uma placa e fios novos.", "choices": [{"text": "Vou ver o que dá pra fazer.", "next": "end"}]},
+    "tratar": {"speaker": "Enfermeira Marta", "text": "Deixa eu ver isso... pronto. Não abuse da sorte.", "effects": [{"type": "heal", "amount": 40}], "choices": [{"text": "Obrigado, Marta.", "next": "end"}]},
+    "convite": {"speaker": "Enfermeira Marta", "text": "Vocês têm uma comunidade inteira e nenhuma enfermaria? Isso eu não aceito. Eu vou.", "effects": [{"type": "recruit", "id": "marta"}], "choices": [{"text": "Vai fazer toda a diferença.", "next": "end"}]}
+  }},
+  "d_isabela": {"nodes": {
+    "start": {"speaker": "Isabela", "text": "...Rádio Cabrança, frequência livre, transmitindo para quem ainda escuta. — Ah! Gente de verdade! Eu passo o dia falando com o vazio. Vocês ouviram meu programa?", "choices": [
+      {"text": "Ouvimos. E viemos pelo Instituto Maré.", "next": "instituto", "cond": [{"type": "not_flag", "id": "isabela_conheceu"}]},
+      {"text": "O Contrassinal está pronto. Para onde transmitimos primeiro?", "next": "escolha", "cond": [{"type": "quest_active", "id": "c6_escolha"}, {"type": "not_flag", "id": "escolha_feita"}]},
+      {"text": "Venha para o Pontal, Isabela.", "next": "convite", "cond": [{"type": "flag", "id": "isabela_conheceu"}, {"type": "not_recruited", "id": "isabela"}]},
+      {"text": "Até mais.", "next": "end"}
+    ]},
+    "instituto": {"speaker": "Isabela", "text": "O Maré... As luzes de lá apagaram no primeiro mês. Os drones guardam o prédio até hoje. Se querem entrar, a energia vem do quadro no térreo. Eu monitoro as frequências — se precisarem de uma voz no rádio, contem comigo.", "effects": [{"type": "set_flag", "id": "isabela_conheceu"}], "choices": [{"text": "Obrigado, Isabela.", "next": "end"}]},
+    "escolha": {"speaker": "Isabela", "text": "A torre tem energia para uma transmissão longa. Podemos abrir a frequência para TODA a costa — e também ensinar a fórmula, para outras comunidades fabricarem. Ou transmitir só para o Pontal e o Cais, e guardar a fórmula até termos certeza de que ninguém vai usá-la para controlar os outros. Os dois caminhos têm riscos.", "choices": [
+      {"text": "Compartilhar com todos. Conhecimento é de todo mundo.", "next": "compartilhar"},
+      {"text": "Proteger o Pontal e o Cais primeiro. Depois, com calma.", "next": "reservar"}
+    ]},
+    "compartilhar": {"speaker": "Isabela", "text": "Então a gente fala pra costa inteira. Que venham os que quiserem aprender.", "effects": [{"type": "set_flag", "id": "escolha_compartilhar"}, {"type": "set_flag", "id": "escolha_feita"}, {"type": "reputation", "community": "cabranca", "amount": 30}], "choices": [{"text": "Vamos até a torre.", "next": "end"}]},
+    "reservar": {"speaker": "Isabela", "text": "Entendo. Cuidar de quem está perto. Só não vamos esquecer de quem está longe.", "effects": [{"type": "set_flag", "id": "escolha_reservar"}, {"type": "set_flag", "id": "escolha_feita"}, {"type": "reputation", "community": "pontal", "amount": 30}], "choices": [{"text": "Vamos até a torre.", "next": "end"}]},
+    "convite": {"speaker": "Isabela", "text": "Um lugar com gente pra conversar de verdade? Levo meu transmissor e minhas fitas.", "effects": [{"type": "recruit", "id": "isabela"}], "choices": [{"text": "Bem-vinda.", "next": "end"}]}
+  }}
+}
