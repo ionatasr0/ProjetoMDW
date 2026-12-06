@@ -84,6 +84,13 @@ func _process(delta: float) -> void:
 	_apply()
 
 
+## Pula direto para o alvo (ao entrar/sair de um interior), sem deslizar.
+func snap() -> void:
+	if target:
+		_focus = target.global_position
+	_apply()
+
+
 func _apply() -> void:
 	var yaw: float = deg_to_rad(yaw_deg)
 	var pitch: float = deg_to_rad(pitch_deg)

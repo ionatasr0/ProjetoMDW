@@ -1,66 +1,58 @@
 # RELATÓRIO DE LAB — MDW
 
-**Sessão:** 2026-12-06 (LAB 03 — Orion) · **Branch:** `ccr-8cc94732-wp5bxw` · **Parada:** LAB 03 concluído (regra de parada).
+**Sessão:** 2026-12-06 (pós-LAB 03: estilo, Caio humanizado e nova primeira missão) · **Branch:** `ccr-8cc94732-wp5bxw`
+**Parada:** pedido do proprietário concluído; limite de contexto próximo. Builds com `[skip ci]` (proprietário pediu sem APK por enquanto).
 
 ## 1. O que foi implementado
 
-**Cérebro local do Orion** (`scripts/orion/orion_brain.gd`, RefCounted, sem internet):
-- Análise de itens, máquinas e alvos do mundo (`data/knowledge/scan_targets.json`, 7 novos): na primeira vez registra a
-  descoberta e dá fragmentos da área; alvo com documento lê o documento. Cada análise gasta 4% de bateria.
-- Humor → expressão da tela (repouso, feliz, curioso, preocupado, alerta, confuso, processando, triste).
-- Falas por regras com intervalo mínimo (`orion_lines.json`, 7 gatilhos novos) e checagem a cada 3 s (não a cada quadro):
-  bateria baixa, saúde, sede, fome, noite, ocioso.
-- Dicas progressivas de enigmas; depois da última, só encorajamento (nunca a resposta). Menos dicas = mais conhecimento.
-- Comunicação (`ask`): ambiente, missão, bateria. **Gancho de IA opcional** (`responder: Callable`) — se vazio, usa o local.
-- Monitoramento ambiental e de riscos (`environment_report`). Estado (bateria, humor, dicas) salvo em `Game.orion`.
+**Estilo / cidade abandonada**
+- `shaders/baked_lit.gdshader`: desgaste por tipo de superfície com máscara sem emenda (`assets/materials/decay_mask.png`):
+  asfalto rachado com buracos, bordas quebradas e mato; faixa apagada; calçada com pedras arrancadas e musgo; paredes com
+  escorrido, sujeira na base e reboco caído mostrando tijolo; telhado com musgo e telhas faltando. Luz "pintada" (sombra fria, luz quente).
+- Cor de cinema no `Environment` (fílmico, brilho, contraste). Poças d'água só dentro dos buracos (`shaders/puddle.gdshader`).
+- Calçada de paralelepípedos e ferrugem repintadas por script (`tools/textures/repaint_texturas.py`).
+- Entulho original (17 peças, `assets/models/props/entulho.glb`, `tools/godot/build_entulho.gd`) espalhado com MultiMesh
+  (`scripts/world/debris_scatter.gd`): ~560 peças na rua + montes de escombros nas fachadas; determinístico; longe dos objetivos.
+- Sombreamento estilizado (`shaders/stylized_lit.gdshader`, `scripts/world/stylize.gd`) no Caio, Orion e objetos.
+- HUD: painéis com sombra e borda, barras em cápsula com número dentro, hotbar arredondada, lista da missão limitada a 5 linhas,
+  avisos sem cobrir as barras, botões do Orion reposicionados.
 
-**No mundo** (`scripts/orion/orion_controller.gd`, `scannable.gd`):
-- 13 alvos na cena de teste: as 5 caixas (item), o gerador (máquina), carro, placa, trepadeira, poste, calçada,
-  quadro de força e um **caderno na marquise que só o Orion alcança**.
-- Botão **ANALISAR** (tecla Q): o Orion voa até o alvo, mostra "processando" e fala a análise + risco.
-- **Controle direto** (botão PILOTAR / tecla G): joystick e câmera passam para o Orion; SUBIR/DESCER;
-  desliza nas paredes (raio de colisão); limite de sinal de 20 m; gasta 1,2%/s de bateria e devolve o controle a 0%.
+**Caio v2 (humanizado)** — `tools/godot/build_caio.gd` gera um corpo novo sobre o esqueleto e as animações do Caio v1
+(`tools/godot/base/caio_base.glb`): tronco e membros com pesos suaves nas juntas, mãos com polegar, rosto (olhos, sobrancelhas,
+nariz, boca, orelhas, queixo), cabelo cacheado curto, faixa preta fina, moletom escuro aberto com camiseta bege, mochila ocre, jeans e tênis.
 
-**Interface** (estética âmbar própria, desenhada por código):
-- **Tablet** (`scripts/ui/orion_tablet.gd`, botão Orion/Conhecimento ou Tab): Missões, **Conhecimento** (árvore por área com
-  linhas de requisito e botão Estudar), Descobertas, Documentos, Receitas, **Mapa** (jogador, Orion, objetivo, alvos
-  analisados/não analisados), Orion (estado, monitoramento, perguntas). Pausa o jogo enquanto aberto.
-- **Enigmas** (`scripts/ui/puzzle_panel.gd`): circuito (toque gira as peças, energia acende), material e teclado, com
-  "Dica do Orion".
-
-**Missão ampliada** (`missao_mercado.gd`):
-- Antes de dar partida no gerador: enigma **isolante_gerador** (fios descascados → borracha).
-- Depois do gerador: novo enigma **circuito_postes** no quadro ao lado do painel acende os postes da rua.
-- O caderno da marquise (`caderno_eletricista`) conta como ligar o quadro e dá uma pista da história.
+**Nova primeira missão: "Entrar no Mercado Público"** (`lab_mercado`, mesmo id):
+1. Encontrar o robô perdido (sem bateria — o Caio leva o Orion nas costas).
+2. Achar um pé de cabra (item novo `pe_de_cabra`).
+3. Forçar a porta emperrada → entra no **interior do Mercado Público** (`assets/models/interiores/mercado_interior.glb`,
+   `tools/godot/build_mercado_interior.gd`: ladrilho hidráulico, barrado azul, reboco caído, colunas, bancas, prateleira, caixotes,
+   viga caída, tomada; colisões `-colonly`; entulho próprio). Entrar/sair pela porta (câmera pula junto).
+4. Coletar componentes (2 dentro, 3 fora) → 5. reparar e ligar o gerador (enigma do isolante) →
+6. **ligar o Orion na tomada** (carrega e acorda) → 7. Orion analisa o quadro de força → 8. luzes acesas →
+9. **escolher o lugar do assentamento** (janela de escolha; só o Mercado Público disponível por ora) → assentamento criado.
+Quadro dos postes (circuito) continua como opcional.
 
 ## 2. Testado de verdade
-
-- `timeout 400 godot --headless --path . res://tests/test_runner.tscn -- --no-smoke` → **442 passaram, 0 falharam**
-  (antes: 370). Novas suítes: `test_orion_brain` (análise, bateria, dicas, recompensa, falas, gancho de IA, save) e
-  `test_orion_cena` (análise na cena, tablet em todas as abas, estudar pela árvore, pilotar até a marquise e ler o caderno,
-  limite de sinal, teclado com dica). `test_missao_mercado` agora passa pelo isolante e pelo circuito dos postes.
-- Capturas reais (Xvfb, GL Compatibility/llvmpipe) em `docs/screenshots/lab03_*.png`: HUD com análise do carro,
-  tablet (conhecimento, descobertas, mapa) e enigma de circuito com dica.
+- `timeout 500 godot --headless --path . res://tests/test_runner.tscn -- --no-smoke` → **457 passaram, 0 falharam**
+  (`test_missao_mercado` reescrito para o fluxo novo, `test_abandono_visual` novo).
+- Capturas reais (Xvfb, GL Compatibility/llvmpipe): `docs/screenshots/estilo_*`, `caio_v2*.png`, `mercado_interior.png`.
 
 ## 3. Não testado
-
-- **Desempenho no Galaxy M34**: não medido. O FPS das capturas (≈12) é renderização por CPU — não vale.
-- Controle direto **sem captura de tela** (testado só pela lógica); toque real nos botões SUBIR/DESCER não testado em celular.
-- Leitura do texto do tablet em tela pequena de celular.
+- Renderer Mobile/Vulkan com os shaders novos (a captura via lavapipe foi interrompida).
+- Desempenho no Galaxy M34 (nenhum APK gerado nesta sessão, a pedido).
+- Toque real nos botões novos no celular.
 
 ## 4. Erros / limitações conhecidos
-
-- Caderno da marquise é uma caixa simples (TEMPORÁRIO, no `ASSET_MANIFEST.md`).
-- Falas "ocioso" do `orion_lines.json` citam um lugar real (Lagoa Mundaú) — conferir com a regra da cidade fictícia.
-- O tablet pausa o jogo inteiro (inclusive o relógio): decisão de projeto, pode mudar.
-- Triângulo escuro grande à esquerda do HUD (indicador de objetivo fora da tela, anterior a este LAB) — rever no polimento.
+- Colunas do interior saíram claras (deviam ser ferro verde) — revisar cor/luz.
+- Interior sem iluminação própria assada (usa o sol + 3 luzes pontuais quando a energia volta).
+- Os GLBs gerados no Godot renomeiam ossos (`upper_arm_L`); nenhum código depende dos nomes.
+- Se `build_cena_teste.py` (Blender) for rodado de novo, rodar `tools/textures/repaint_texturas.py` depois.
+- Falas "ocioso" do Orion citam lugar real (Lagoa Mundaú) — decidir com o proprietário.
 
 ## 5. Compilação / APK
-
-Push dispara o workflow `APK de desenvolvimento` (dois APKs). Resultado não conferido no momento deste relatório.
+Commits com `[skip ci]`: nenhum APK gerado (pedido do proprietário). Último APK: LAB 03 (sucesso).
 
 ## 6. Próxima ação concreta
-
-1. Instalar o APK no M34: testar ANALISAR, PILOTAR (subir até o caderno), o tablet e os dois enigmas; anotar FPS.
-2. Ajustar tamanho dos botões/texto do tablet conforme o celular.
-3. Só com ordem do proprietário: **LAB 04 — Combate**.
+1. Proprietário decide quando gerar APK de novo para testar no M34.
+2. Ajustar cor das colunas e iluminação do interior.
+3. Próximos passos pedidos: inimigos, armas, itens e construção (LAB 04 Combate / LAB 05 Fabricação) — só com ordem.

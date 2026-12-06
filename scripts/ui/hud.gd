@@ -245,7 +245,7 @@ func _build_orion() -> void:
 	_scan_btn = RoundButton.new()
 	_scan_btn.text = "ANALISAR"
 	_scan_btn.accent = Color(1.0, 0.72, 0.25)
-	_place_br(_scan_btn, Vector2(-400, -330), 104)
+	_place_br(_scan_btn, Vector2(-122, -266), 98)
 	_scan_btn.pressed.connect(func() -> void:
 		if orion_ctl:
 			orion_ctl.scan())
@@ -258,10 +258,10 @@ func _build_orion() -> void:
 			orion_ctl.toggle_control())
 	_up_btn = RoundButton.new()
 	_up_btn.text = "SUBIR"
-	_place_br(_up_btn, Vector2(-118, -384), 84)
+	_place_br(_up_btn, Vector2(-118, -470), 84)
 	_down_btn = RoundButton.new()
 	_down_btn.text = "DESCER"
-	_place_br(_down_btn, Vector2(-118, -292), 84)
+	_place_br(_down_btn, Vector2(-118, -378), 84)
 	for e: Array in [[_up_btn, 1.0], [_down_btn, -1.0]]:
 		var b: RoundButton = e[0]
 		var v: float = e[1]
@@ -275,10 +275,10 @@ func _build_orion() -> void:
 	_orion_info = _label("", 16, Color(1.0, 0.72, 0.25))
 	_orion_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_orion_info.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	_orion_info.offset_left = -840
-	_orion_info.offset_right = -410
-	_orion_info.offset_top = -292
-	_orion_info.offset_bottom = -268
+	_orion_info.offset_left = -640
+	_orion_info.offset_right = -24
+	_orion_info.offset_top = -322
+	_orion_info.offset_bottom = -298
 	add_child(_orion_info)
 	tablet = OrionTablet.new()
 	tablet.name = "TabletOrion"
@@ -298,6 +298,7 @@ func attach_orion(ctl: OrionController) -> void:
 		_ctrl_btn.text = "VOLTAR" if on else "PILOTAR"
 		_up_btn.visible = on
 		_down_btn.visible = on
+		_quest_title.get_parent().get_parent().visible = not on   # lista da missão some enquanto pilota
 		_ctrl_btn.queue_redraw())
 
 
@@ -305,6 +306,60 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("tablet") and tablet and not tablet.visible and Game.get_flag("orion_ativo"):
 		tablet.open("missoes")
 		get_viewport().set_input_as_handled()
+
+
+## Janela de escolha (ex.: onde fundar o assentamento). options: [{label, desc, enabled}].
+## Chama on_pick(índice) quando o jogador escolhe uma opção habilitada.
+var choice_panel: Control = null
+
+
+func show_choice(title: String, text: String, options: Array, on_pick: Callable) -> void:
+	if choice_panel:
+		choice_panel.queue_free()
+	var bg := ColorRect.new()
+	bg.color = Color(0, 0, 0, 0.5)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(bg)
+	choice_panel = bg
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", _panel(Color(0.08, 0.065, 0.05, 0.96), 16))
+	pc.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	pc.offset_left = -330
+	pc.offset_right = 330
+	pc.offset_top = -210
+	pc.offset_bottom = 210
+	bg.add_child(pc)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	pc.add_child(vb)
+	vb.add_child(_label(title, 26, GOLD))
+	var tl := _label(text, 18)
+	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vb.add_child(tl)
+	for i in options.size():
+		var o: Dictionary = options[i]
+		var b := Button.new()
+		b.text = "%s\n%s" % [str(o.get("label", "")), str(o.get("desc", ""))]
+		b.disabled = not bool(o.get("enabled", true))
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(0, 64)
+		b.add_theme_font_size_override("font_size", 18)
+		b.add_theme_stylebox_override("normal", _panel(Color(0.14, 0.11, 0.08, 0.95), 12))
+		b.add_theme_stylebox_override("hover", _panel(Color(0.22, 0.17, 0.1, 0.95), 12))
+		b.add_theme_stylebox_override("disabled", _panel(Color(0.1, 0.09, 0.08, 0.7), 12))
+		b.pressed.connect(func() -> void:
+			bg.queue_free()
+			choice_panel = null
+			on_pick.call(i))
+		vb.add_child(b)
+	var cancel := Button.new()
+	cancel.text = "Agora não"
+	cancel.focus_mode = Control.FOCUS_NONE
+	cancel.pressed.connect(func() -> void:
+		bg.queue_free()
+		choice_panel = null)
+	vb.add_child(cancel)
 
 
 func open_puzzle(pid: String) -> PuzzlePanel:
@@ -485,6 +540,14 @@ func refresh_quest() -> void:
 			rows[-1][0] = "Coletar componentes"
 		else:
 			rows.append([str(o.get("text", "")), cur, need, str(o.get("type", "")) == "collect"])
+	# no celular a lista não pode crescer sem fim: mostra o último feito + os próximos 4
+	var first := rows.size()
+	for k in rows.size():
+		if int(rows[k][1]) < int(rows[k][2]):
+			first = k
+			break
+	var start := clampi(first - 1, 0, maxi(0, rows.size() - 5))
+	rows = rows.slice(start, start + 5)
 	for rw: Array in rows:
 		var cur: int = rw[1]
 		var need: int = rw[2]

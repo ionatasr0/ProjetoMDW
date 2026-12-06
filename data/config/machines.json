@@ -1,269 +1,269 @@
 {
- "orion_case": {
-  "name": "Maleta de pesquisa danificada",
-  "desc": "Uma maleta do Instituto Maré dentro da van. Há algo pequeno e redondo lá dentro, desligado.",
-  "area": "eletronica",
-  "components": {
-   "bateria": 1
+  "orion_case": {
+    "name": "Maleta de pesquisa danificada",
+    "desc": "Uma maleta do Instituto Maré dentro da van. Há algo pequeno e redondo lá dentro, desligado.",
+    "area": "eletronica",
+    "components": {
+      "bateria": 1
+    },
+    "knowledge": [],
+    "tools": [],
+    "no_diagnosis": true,
+    "flags": [
+      "orion_ativo"
+    ],
+    "xp": 50,
+    "knowledge_reward": {
+      "computacao": 1
+    },
+    "visual": "maleta"
   },
-  "knowledge": [],
-  "tools": [],
-  "no_diagnosis": true,
-  "flags": [
-   "orion_ativo"
-  ],
-  "xp": 50,
-  "knowledge_reward": {
-   "computacao": 1
+  "gerador_galpao": {
+    "name": "Gerador do galpão",
+    "desc": "Gerador a gasolina. Fiação exposta e sem vela.",
+    "area": "eletronica",
+    "components": {
+      "vela_ignicao": 1,
+      "fio_cobre": 2,
+      "combustivel": 1
+    },
+    "knowledge": [
+      "eletricidade_basica"
+    ],
+    "tools": [
+      "chave_inglesa"
+    ],
+    "requires_flags": [
+      "puzzle_isolante_gerador"
+    ],
+    "requires_flags_text": "A fiação exposta precisa ser isolada (enigma do Orion).",
+    "flags": [
+      "energia_galpao"
+    ],
+    "settlement": "pontal",
+    "effects": {
+      "energia": 20,
+      "tecnologia": 5
+    },
+    "xp": 60,
+    "knowledge_reward": {
+      "eletronica": 1,
+      "energia": 1
+    },
+    "visual": "gerador"
   },
-  "visual": "maleta"
- },
- "gerador_galpao": {
-  "name": "Gerador do galpão",
-  "desc": "Gerador a gasolina. Fiação exposta e sem vela.",
-  "area": "eletronica",
-  "components": {
-   "vela_ignicao": 1,
-   "fio_cobre": 2,
-   "combustivel": 1
+  "bomba_poco": {
+    "name": "Bomba do poço",
+    "desc": "Bomba elétrica do poço artesiano do Pontal.",
+    "area": "mecanica",
+    "components": {
+      "motor_pequeno": 1,
+      "tubo_pvc": 2
+    },
+    "knowledge": [
+      "hidraulica"
+    ],
+    "tools": [
+      "chave_inglesa"
+    ],
+    "requires_flags": [
+      "energia_galpao"
+    ],
+    "requires_flags_text": "A bomba precisa de energia do gerador do galpão.",
+    "flags": [
+      "agua_poco"
+    ],
+    "settlement": "pontal",
+    "effects": {
+      "agua": 25,
+      "water_per_day": 6
+    },
+    "xp": 50,
+    "knowledge_reward": {
+      "engenharia": 1
+    },
+    "visual": "bomba"
   },
-  "knowledge": [
-   "eletricidade_basica"
-  ],
-  "tools": [
-   "chave_inglesa"
-  ],
-  "requires_flags": [
-   "puzzle_isolante_gerador"
-  ],
-  "requires_flags_text": "A fiação exposta precisa ser isolada (enigma do Orion).",
-  "flags": [
-   "energia_galpao"
-  ],
-  "settlement": "pontal",
-  "effects": {
-   "energia": 20,
-   "tecnologia": 5
+  "bomba_combustivel": {
+    "name": "Bomba do posto",
+    "desc": "Bomba de combustível sem energia.",
+    "area": "eletronica",
+    "components": {
+      "bateria": 1,
+      "fio_cobre": 1
+    },
+    "knowledge": [
+      "eletricidade_basica"
+    ],
+    "tools": [],
+    "flags": [
+      "posto_ativo"
+    ],
+    "xp": 40,
+    "knowledge_reward": {
+      "energia": 1
+    },
+    "visual": "bomba_posto"
   },
-  "xp": 60,
-  "knowledge_reward": {
-   "eletronica": 1,
-   "energia": 1
+  "radio_cais": {
+    "name": "Rádio do Cais",
+    "desc": "Transmissor da capitania, mudo há dois anos.",
+    "area": "fisica",
+    "components": {
+      "antena": 1,
+      "circuito": 1,
+      "bateria": 1
+    },
+    "knowledge": [
+      "ondas_radio"
+    ],
+    "tools": [
+      "alicate"
+    ],
+    "flags": [
+      "radio_cais"
+    ],
+    "settlement": "pontal",
+    "effects": {
+      "tecnologia": 10,
+      "seguranca": 5
+    },
+    "xp": 80,
+    "knowledge_reward": {
+      "fisica": 1,
+      "eletronica": 1
+    },
+    "visual": "radio"
   },
-  "visual": "gerador"
- },
- "bomba_poco": {
-  "name": "Bomba do poço",
-  "desc": "Bomba elétrica do poço artesiano do Pontal.",
-  "area": "mecanica",
-  "components": {
-   "motor_pequeno": 1,
-   "tubo_pvc": 2
+  "autoclave_hospital": {
+    "name": "Autoclave do hospital",
+    "desc": "Esterilizador a vapor do Hospital Santa Luzia.",
+    "area": "medicina",
+    "components": {
+      "circuito": 1,
+      "fio_cobre": 2
+    },
+    "knowledge": [
+      "primeiros_socorros",
+      "eletricidade_basica"
+    ],
+    "tools": [],
+    "flags": [
+      "hospital_ativo"
+    ],
+    "settlement": "pontal",
+    "effects": {
+      "saude": 15
+    },
+    "xp": 60,
+    "knowledge_reward": {
+      "medicina": 2
+    },
+    "visual": "autoclave"
   },
-  "knowledge": [
-   "hidraulica"
-  ],
-  "tools": [
-   "chave_inglesa"
-  ],
-  "requires_flags": [
-   "energia_galpao"
-  ],
-  "requires_flags_text": "A bomba precisa de energia do gerador do galpão.",
-  "flags": [
-   "agua_poco"
-  ],
-  "settlement": "pontal",
-  "effects": {
-   "agua": 25,
-   "water_per_day": 6
+  "gerador_instituto": {
+    "name": "Gerador do Instituto Maré",
+    "desc": "Gerador de emergência do Instituto.",
+    "area": "eletronica",
+    "components": {
+      "circuito": 2,
+      "fio_cobre": 3,
+      "combustivel": 1
+    },
+    "knowledge": [
+      "circuitos"
+    ],
+    "tools": [
+      "chave_inglesa"
+    ],
+    "requires_flags": [
+      "puzzle_circuito_instituto"
+    ],
+    "requires_flags_text": "O quadro de distribuição precisa ser religado (enigma de circuito).",
+    "flags": [
+      "energia_instituto"
+    ],
+    "xp": 90,
+    "knowledge_reward": {
+      "energia": 2
+    },
+    "visual": "gerador"
   },
-  "xp": 50,
-  "knowledge_reward": {
-   "engenharia": 1
+  "servidor_mare": {
+    "name": "Servidor do Projeto Maré",
+    "desc": "Rack de servidores com memória corrompida.",
+    "area": "computacao",
+    "components": {
+      "chip_memoria": 1
+    },
+    "knowledge": [
+      "computacao_basica"
+    ],
+    "tools": [],
+    "requires_flags": [
+      "energia_instituto",
+      "puzzle_sequencia_servidor"
+    ],
+    "requires_flags_text": "Sem energia ou sem a senha de acesso do servidor.",
+    "flags": [
+      "servidor_mare"
+    ],
+    "xp": 100,
+    "knowledge_reward": {
+      "biologia": 3,
+      "computacao": 2
+    },
+    "visual": "servidor"
   },
-  "visual": "bomba"
- },
- "bomba_combustivel": {
-  "name": "Bomba do posto",
-  "desc": "Bomba de combustível sem energia.",
-  "area": "eletronica",
-  "components": {
-   "bateria": 1,
-   "fio_cobre": 1
+  "antena_torre": {
+    "name": "Torre de transmissão",
+    "desc": "A antena mais alta de Cabrança.",
+    "area": "fisica",
+    "components": {
+      "antena": 1,
+      "circuito": 2,
+      "painel_solar": 1
+    },
+    "knowledge": [
+      "ondas_radio"
+    ],
+    "tools": [
+      "alicate"
+    ],
+    "requires_flags": [
+      "contrassinal_pronto"
+    ],
+    "requires_flags_text": "Ainda não há o que transmitir. Prepare o Contrassinal.",
+    "flags": [
+      "torre_ativa"
+    ],
+    "xp": 150,
+    "knowledge_reward": {
+      "fisica": 2
+    },
+    "visual": "torre_radio"
   },
-  "knowledge": [
-   "eletricidade_basica"
-  ],
-  "tools": [],
-  "flags": [
-   "posto_ativo"
-  ],
-  "xp": 40,
-  "knowledge_reward": {
-   "energia": 1
-  },
-  "visual": "bomba_posto"
- },
- "radio_cais": {
-  "name": "Rádio do Cais",
-  "desc": "Transmissor da capitania, mudo há dois anos.",
-  "area": "fisica",
-  "components": {
-   "antena": 1,
-   "circuito": 1,
-   "bateria": 1
-  },
-  "knowledge": [
-   "ondas_radio"
-  ],
-  "tools": [
-   "alicate"
-  ],
-  "flags": [
-   "radio_cais"
-  ],
-  "settlement": "pontal",
-  "effects": {
-   "tecnologia": 10,
-   "seguranca": 5
-  },
-  "xp": 80,
-  "knowledge_reward": {
-   "fisica": 1,
-   "eletronica": 1
-  },
-  "visual": "radio"
- },
- "autoclave_hospital": {
-  "name": "Autoclave do hospital",
-  "desc": "Esterilizador a vapor do Hospital Santa Luzia.",
-  "area": "medicina",
-  "components": {
-   "circuito": 1,
-   "fio_cobre": 2
-  },
-  "knowledge": [
-   "primeiros_socorros",
-   "eletricidade_basica"
-  ],
-  "tools": [],
-  "flags": [
-   "hospital_ativo"
-  ],
-  "settlement": "pontal",
-  "effects": {
-   "saude": 15
-  },
-  "xp": 60,
-  "knowledge_reward": {
-   "medicina": 2
-  },
-  "visual": "autoclave"
- },
- "gerador_instituto": {
-  "name": "Gerador do Instituto Maré",
-  "desc": "Gerador de emergência do Instituto.",
-  "area": "eletronica",
-  "components": {
-   "circuito": 2,
-   "fio_cobre": 3,
-   "combustivel": 1
-  },
-  "knowledge": [
-   "circuitos"
-  ],
-  "tools": [
-   "chave_inglesa"
-  ],
-  "requires_flags": [
-   "puzzle_circuito_instituto"
-  ],
-  "requires_flags_text": "O quadro de distribuição precisa ser religado (enigma de circuito).",
-  "flags": [
-   "energia_instituto"
-  ],
-  "xp": 90,
-  "knowledge_reward": {
-   "energia": 2
-  },
-  "visual": "gerador"
- },
- "servidor_mare": {
-  "name": "Servidor do Projeto Maré",
-  "desc": "Rack de servidores com memória corrompida.",
-  "area": "computacao",
-  "components": {
-   "chip_memoria": 1
-  },
-  "knowledge": [
-   "computacao_basica"
-  ],
-  "tools": [],
-  "requires_flags": [
-   "energia_instituto",
-   "puzzle_sequencia_servidor"
-  ],
-  "requires_flags_text": "Sem energia ou sem a senha de acesso do servidor.",
-  "flags": [
-   "servidor_mare"
-  ],
-  "xp": 100,
-  "knowledge_reward": {
-   "biologia": 3,
-   "computacao": 2
-  },
-  "visual": "servidor"
- },
- "antena_torre": {
-  "name": "Torre de transmissão",
-  "desc": "A antena mais alta de Cabrança.",
-  "area": "fisica",
-  "components": {
-   "antena": 1,
-   "circuito": 2,
-   "painel_solar": 1
-  },
-  "knowledge": [
-   "ondas_radio"
-  ],
-  "tools": [
-   "alicate"
-  ],
-  "requires_flags": [
-   "contrassinal_pronto"
-  ],
-  "requires_flags_text": "Ainda não há o que transmitir. Prepare o Contrassinal.",
-  "flags": [
-   "torre_ativa"
-  ],
-  "xp": 150,
-  "knowledge_reward": {
-   "fisica": 2
-  },
-  "visual": "torre_radio"
- },
- "gerador_mercado": {
-  "name": "Gerador do Mercado Público",
-  "desc": "Gerador portátil a gasolina ao lado do mercado. Sem vela, fiação podre e tanque seco.",
-  "area": "eletronica",
-  "components": {
-   "vela_ignicao": 1,
-   "fio_cobre": 2,
-   "combustivel": 1
-  },
-  "knowledge": [],
-  "tools": [
-   "chave_inglesa"
-  ],
-  "flags": [
-   "energia_mercado"
-  ],
-  "xp": 60,
-  "knowledge_reward": {
-   "eletronica": 1,
-   "energia": 1
-  },
-  "visual": "gerador"
- }
+  "gerador_mercado": {
+    "name": "Gerador do Mercado Público",
+    "desc": "Gerador a gasolina nos fundos do Mercado Público. Sem vela, fiação podre e tanque seco.",
+    "area": "eletronica",
+    "components": {
+      "vela_ignicao": 1,
+      "fio_cobre": 2,
+      "combustivel": 1
+    },
+    "knowledge": [],
+    "tools": [
+      "chave_inglesa"
+    ],
+    "flags": [
+      "energia_mercado"
+    ],
+    "xp": 60,
+    "knowledge_reward": {
+      "eletronica": 1,
+      "energia": 1
+    },
+    "visual": "gerador"
+  }
 }

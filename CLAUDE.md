@@ -23,6 +23,9 @@ LAB 01b: câmera da referência + janela de visão, HUD (`scripts/ui/hud.gd`), m
 LAB 03 (Orion) concluído: análise (`scripts/orion/`), tablet e enigmas (`scripts/ui/orion_tablet.gd`, `puzzle_panel.gd`),
 controle direto. Numeração do proprietário: LAB 00 Auditoria, 01 Fundação, 02 Exploração, 03 Orion, 04 Combate,
 05 Fabricação, 06 Expansão, 07 Reconstrução, 08 Campanha, 09 Polimento, 10 Distribuição. Próximo: LAB 04 (só com ordem).
+Pós-LAB 03: estilo abandonado (desgaste no `baked_lit`, entulho, poças), Caio v2 (`tools/godot/build_caio.gd`), missão
+"Entrar no Mercado Público" com interior (`MissaoMercado.INTERIOR` em y = -50) e escolha de assentamento.
+**Proprietário pediu: sem APK por enquanto → commits com `[skip ci]`.** Assets por script no Godot: `tools/godot/*.gd`.
 
 ## DIREÇÃO DE ARTE OFICIAL (obrigatória)
 

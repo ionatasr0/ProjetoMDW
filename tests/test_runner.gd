@@ -473,7 +473,7 @@ func test_cena_teste() -> void:
 	await get_tree().physics_frame
 	await get_tree().process_frame
 	mission.interact()
-	check(Game.get_flag("orion_ativo"), "religar o Orion")
+	check(Game.get_flag("orion_encontrado") and not Game.get_flag("orion_ativo"), "pegar o Orion sem bateria")
 	for i in 120:
 		await get_tree().process_frame
 	var orion: Node3D = scene.get_node("Orion")
@@ -502,76 +502,87 @@ func test_missao_mercado() -> void:
 		await get_tree().physics_frame
 	var mission: MissaoMercado = scene.get_node("Missao")
 	var player: PlayerController = scene.get_node("Jogador")
+	var orion: OrionFollower = scene.get_node("Orion")
+	var hud: GameHUD = scene.get_node("UI/HUD")
 	check(Game.quests.is_active("lab_mercado"), "missão iniciada")
+	eq(str(DB.quests["lab_mercado"]["title"]), "Entrar no Mercado Público", "primeira missão: entrar no mercado")
 	var go := func(pos: Vector3) -> void:
-		player.global_position = Vector3(pos.x + 0.6, 0.3, pos.z + 0.4)
-	go.call(MissaoMercado.ORION_REST)
-	await get_tree().physics_frame
-	await get_tree().process_frame
-	mission.interact()
-	check(Game.quests.objective_done("lab_mercado", 0), "objetivo: encontrar Orion")
-	# analisar antes das peças não diagnostica
-	go.call(Vector3(MissaoMercado.PANEL_POS.x, 0, MissaoMercado.PANEL_POS.z + 0.6))
-	await get_tree().physics_frame
-	await get_tree().process_frame
-	mission.interact()
-	check(not MachineRepair.is_diagnosed("gerador_mercado"), "painel exige as peças antes")
-	for pid: String in MissaoMercado.PICKUPS:
-		go.call(MissaoMercado.PICKUPS[pid]["pos"])
+		player.global_position = Vector3(pos.x + 0.4, pos.y + 0.3, pos.z + 0.3)
+	var use := func(pos: Vector3) -> void:
+		go.call(pos)
 		await get_tree().physics_frame
 		await get_tree().process_frame
 		mission.interact()
+	# 1. robô sem bateria: o Caio leva nas costas
+	await use.call(MissaoMercado.ORION_REST)
+	check(Game.get_flag("orion_encontrado") and not orion.awake, "robô encontrado, ainda desligado")
+	check(mission.is_carrying_orion(), "Caio carrega o Orion")
+	await get_tree().process_frame
+	check(orion.global_position.distance_to(player.global_position) < 2.0, "Orion vai junto com o Caio")
+	# 2. porta emperrada sem e com pé de cabra
+	await use.call(MissaoMercado.DOOR_OUT)
+	check(not Game.get_flag("mercado_aberto"), "porta não abre sem ferramenta")
+	await use.call(MissaoMercado.PICKUPS["pk_pe_cabra"]["pos"])
+	check(Game.inventory.has("pe_de_cabra"), "achou o pé de cabra")
+	await use.call(MissaoMercado.DOOR_OUT)
+	await get_tree().create_timer(1.3).timeout
+	check(Game.get_flag("mercado_aberto") and Game.quests.objective_done("lab_mercado", 2), "porta forçada")
+	check(MissaoMercado.is_inside(player.global_position), "entrou no Mercado Público")
+	# 3. peças (dentro e fora) — salva no meio
+	for pid: String in MissaoMercado.PICKUPS:
+		await use.call(MissaoMercado.PICKUPS[pid]["pos"])
 	eq(Game.inventory.count("fio_cobre"), 2, "coletou 2 fios")
-	for i in 5:
+	for i in 7:
 		check(Game.quests.objective_done("lab_mercado", i), "objetivo %d concluído" % i)
-	# salva no meio da missão e confere o carregamento depois
 	mission.save_game()
 	check(SaveManager.has_save(MissaoMercado.SAVE_SLOT), "save gravado")
-	go.call(Vector3(MissaoMercado.PANEL_POS.x, 0, MissaoMercado.PANEL_POS.z + 0.6))
-	await get_tree().physics_frame
-	await get_tree().process_frame
-	mission.interact()
-	await get_tree().create_timer(3.0).timeout
-	check(MachineRepair.is_diagnosed("gerador_mercado"), "Orion diagnosticou pelo painel")
-	check(Game.quests.objective_done("lab_mercado", 5), "objetivo: análise do painel")
-	go.call(MissaoMercado.GEN_POS + Vector3(0, 0, 1.0))
-	await get_tree().physics_frame
-	await get_tree().process_frame
-	mission.interact()
-	var hud: GameHUD = scene.get_node("UI/HUD")
+	# 4. gerador com enigma do isolante
+	await use.call(MissaoMercado.GEN_POS + Vector3(0, 0, 1.0))
 	check(hud.puzzle.is_open() and hud.puzzle.puzzle_id == MissaoMercado.INSULATION_PUZZLE, "enigma do isolante antes da partida")
-	check(not Game.is_machine_repaired("gerador_mercado"), "gerador não liga sem isolar os fios")
 	check(not hud.puzzle.choose(0), "material condutor é recusado")
 	check(hud.puzzle.choose(1), "borracha isola")
 	await get_tree().create_timer(2.8).timeout
 	check(Game.is_machine_repaired("gerador_mercado"), "gerador reparado")
-	check(Game.get_flag("luzes_mercado"), "luzes acesas")
-	check(Game.quests.is_completed("lab_mercado"), "missão concluída")
+	check(not Game.get_flag("luzes_mercado"), "luzes ainda apagadas (falta o Orion)")
+	# 5. Orion na tomada
+	await use.call(MissaoMercado._floor_of(MissaoMercado.SOCKET_POS) + Vector3(0, 0, 0.7))
+	await get_tree().create_timer(2.8).timeout
+	check(Game.get_flag("orion_ativo") and orion.awake, "Orion carregou na tomada e acordou")
+	# 6. quadro de força acende as luzes
+	await use.call(MissaoMercado._floor_of(MissaoMercado.PANEL_POS) + Vector3(0, 0, 0.7))
+	await get_tree().create_timer(3.0).timeout
+	check(Game.get_flag("painel_analisado") and Game.get_flag("luzes_mercado"), "Orion religa as luzes")
 	var luz := scene.get_node("Cenario").find_child("LUZ_Mercado", true, false) as Node3D
 	check(luz != null and luz.visible, "malha das luzes do mercado visível")
-	var postes := scene.get_node("Cenario").find_child("LUZ_Postes", true, false) as Node3D
-	check(postes != null and not postes.visible, "postes apagados antes do quadro")
-	go.call(Vector3(MissaoMercado.PANEL_POS.x, 0, MissaoMercado.PANEL_POS.z + 0.6))
-	await get_tree().physics_frame
-	await get_tree().process_frame
-	mission.interact()
+	# postes (opcional)
+	await use.call(MissaoMercado._floor_of(MissaoMercado.PANEL_POS) + Vector3(-0.9, 0, 0.7))
 	check(hud.puzzle.is_open() and hud.puzzle.puzzle_id == MissaoMercado.POSTS_PUZZLE, "quadro dos postes abre o circuito")
 	hud.puzzle.solve_circuit_for_test()
-	check(hud.puzzle.solved and Game.get_flag("postes_ligados"), "circuito dos postes resolvido")
 	await get_tree().create_timer(1.3).timeout
+	var postes := scene.get_node("Cenario").find_child("LUZ_Postes", true, false) as Node3D
 	check(postes.visible, "postes acesos depois do circuito")
+	# 7. escolher o assentamento
+	await use.call(MissaoMercado.SETTLE_POS)
+	check(hud.choice_panel != null, "janela de escolha do assentamento")
+	mission.found_settlement()
+	check(Game.settlement.has("mercado_publico"), "assentamento fundado no Mercado Público")
+	check(Game.quests.is_completed("lab_mercado"), "missão concluída")
+	# sair do mercado
+	await use.call(MissaoMercado.EXIT_SPOT)
+	check(not MissaoMercado.is_inside(player.global_position), "saiu para a rua")
 	scene.queue_free()
 	await get_tree().process_frame
-	# carregar: volta ao estado salvo (peças coletadas, gerador ainda quebrado)
+	# carregar: volta ao estado salvo (peças coletadas, Orion nas costas, gerador quebrado)
 	check(SaveManager.load_game(MissaoMercado.SAVE_SLOT), "carrega save")
 	var s2: Node = (load("res://scenes/test/cena_teste.tscn") as PackedScene).instantiate()
 	get_tree().root.add_child(s2)
 	for i in 5:
 		await get_tree().physics_frame
-	check(Game.get_flag("orion_ativo") and (s2.get_node("Orion") as OrionFollower).awake, "Orion ativo após carregar")
+	var m2: MissaoMercado = s2.get_node("Missao")
+	check(m2.is_carrying_orion() and not (s2.get_node("Orion") as OrionFollower).awake, "Orion nas costas após carregar")
+	check(Game.get_flag("mercado_aberto"), "porta continua aberta após carregar")
 	eq(Game.inventory.count("fio_cobre"), 2, "inventário restaurado")
 	check(not Game.is_machine_repaired("gerador_mercado"), "gerador volta ao estado do save")
-	check(Game.quests.is_active("lab_mercado") and Game.quests.objective_done("lab_mercado", 4), "progresso da missão restaurado")
 	var hidden := true
 	for pid: String in MissaoMercado.PICKUPS:
 		hidden = hidden and not (s2.get_node("Missao/" + pid) as Node3D).visible
@@ -650,9 +661,9 @@ func test_orion_cena() -> void:
 	ctl.scan_time = 0.1
 	check(get_tree().get_nodes_in_group(Scannable.GROUP).size() >= 13, "alvos de análise na cena")
 	eq(str((await ctl.scan()).get("reason", "")), "indisponivel", "Orion desligado não analisa")
-	player.global_position = MissaoMercado.ORION_REST + Vector3(0.8, 0.2, 0)
-	await get_tree().physics_frame
-	mission.interact()
+	Game.set_flag("orion_encontrado")
+	Game.set_flag("orion_ativo")
+	mission.apply_state()
 	check(ctl.is_awake(), "Orion religado")
 	# análise do carro velho
 	player.global_position = Vector3(5.6, 0.3, 3.8)

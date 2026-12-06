@@ -38,6 +38,13 @@ func _ready() -> void:
 			var xz: PackedStringArray = a.substr(5).split(",")
 			(scene.get_node("Jogador") as Node3D).global_position = Vector3(float(xz[0]), 0.3, float(xz[1]))
 			await get_tree().create_timer(0.6).timeout
+	if OS.get_cmdline_user_args().has("--interior"):
+		for f: String in ["orion_encontrado", "orion_ativo", "mercado_aberto", "luzes_mercado"]:
+			Game.set_flag(f)
+		var ms: MissaoMercado = scene.get_node("Missao")
+		ms.apply_state()
+		ms.teleport(MissaoMercado.INTERIOR + Vector3(0.5, 0.05, 1.5))
+		await get_tree().create_timer(0.8).timeout
 	var tab := ""
 	var pz := ""
 	for a: String in OS.get_cmdline_user_args():

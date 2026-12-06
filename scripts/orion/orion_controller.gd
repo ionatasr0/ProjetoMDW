@@ -64,6 +64,8 @@ func nearest_target(in_control: bool) -> Scannable:
 		var s := n as Scannable
 		if s == null or not s.is_visible_in_tree():
 			continue
+		if absf(s.global_position.y - player.global_position.y) > 8.0:
+			continue  # dentro x fora do mercado (o interior fica em outra altura)
 		var d: float
 		if in_control:
 			d = s.global_position.distance_to(orion.global_position)

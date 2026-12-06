@@ -4,6 +4,11 @@ _Atualizado em 2026-12-06 — LAB 03 (Orion) concluído; ver RELATORIO_LAB.md._
 
 ## Etapa atual
 
+**Pós-LAB 03 (2026-12-06)**: estilo de cidade abandonada, Caio v2 humanizado e nova primeira missão
+"Entrar no Mercado Público" (robô sem bateria, pé de cabra, interior, tomada, assentamento). Testes **457/0**. Sem APK (pedido).
+Detalhes em RELATORIO_LAB.md. Anterior:
+
+
 **LAB 03 — Orion: CONCLUÍDO** (o proprietário indicou que o projeto está no LAB 03; o LAB 01b cobriu
 interações, coleta, inventário e salvamento da exploração na cena de teste — regiões reais ainda não existem).
 Testes: **442/0**. APK: gerado pelo GitHub Actions no push (resultado a conferir). FPS do M34 desta versão **não medido**.
