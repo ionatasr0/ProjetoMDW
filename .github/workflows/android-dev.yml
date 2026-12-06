@@ -107,6 +107,18 @@ jobs:
           git checkout project.godot export_presets.cfg
           ls -la build
 
+      - name: Conferir renderer dentro de cada APK
+        run: |
+          for f in compat mobile; do
+            echo "== mdw-dev-$f.apk"
+            unzip -l build/mdw-dev-$f.apk | grep -E "project.binary|\.pck" || true
+            unzip -p build/mdw-dev-$f.apk assets/project.binary | strings | grep -A1 "rendering_method" || true
+            unzip -p build/mdw-dev-$f.apk AndroidManifest.xml | strings -e l | grep -iE "vulkan|com\.inlabs" || true
+          done
+          if cmp -s build/mdw-dev-compat.apk build/mdw-dev-mobile.apk; then echo "ERRO: APKs idênticos"; exit 1; fi
+          unzip -p build/mdw-dev-mobile.apk assets/project.binary | strings | grep -q '^mobile' || { echo "ERRO: APK Mobile sem renderer mobile"; exit 1; }
+          echo "APKs diferentes e renderer Mobile presente."
+
       - name: Publicar APKs
         uses: actions/upload-artifact@v4
         with:

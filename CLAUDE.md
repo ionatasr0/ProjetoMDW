@@ -16,8 +16,24 @@ Proprietário trabalha principalmente pelo celular: builds devem sair do GitHub 
 ## Estado atual
 
 Ver `DEVELOPMENT_STATUS.md` (fonte da verdade) e `RELATORIO_LAB.md`.
-Resumo: LAB 00 concluído; LAB 01 iniciado (só MeshKit e shaders); camada lógica dos sistemas pronta e testada.
-**O jogo ainda não abre** (falta `scenes/menus/boot.tscn`).
+Resumo: LAB 00 concluído; LAB 01 com **cena de teste jogável** (`scenes/test/cena_teste.tscn`, cena principal),
+GLBs originais, sombras assadas, joystick, Orion seguindo, painel de FPS; workflow de APK (2 renderers).
+Camada lógica dos sistemas pronta e testada. Sem menus/HUD de jogo ainda.
+
+## DIREÇÃO DE ARTE OFICIAL (obrigatória)
+
+- **3D estilizado pintado à mão (hand-painted)**, cores quentes, sol tropical, cidade colonial nordestina
+  **FICTÍCIA** abandonada (nada de nomes/brasões reais), vegetação tomando os prédios. Substitui pixelado/low-poly chapado.
+- **Câmera isométrica média** (perspectiva FOV ~38°, pitch ~42°, distância ~19 m — `scripts/player/camera_rig.gd`).
+- Visual final = **modelos GLB** estilizados, CC0 ou originais, sempre registrados em `ASSET_MANIFEST.md`.
+  `MeshKit`/rig procedural em código **não** é visual final: só placeholder marcado como TEMPORÁRIO.
+- Assets originais atuais são gerados em Blender por script (`tools/blender/*.py`, bpy 5.3) → `assets/models/**.glb`.
+- Cenário estático: iluminação **pré-calculada** (lightmap do Cycles, prefixo `BK_`) + shader `baked_lit`;
+  vegetação `VG_` com shader `foliage`; colisões `*-colonly`; personagens com luz direcional sem sombra + sombra-mancha.
+- **Orion**: caixa retrô voadora (monitor antigo) com tela de rosto laranja (`orion_face.gdshader` na malha `Tela`).
+  **Sem rodas, sem braços, sem pernas.**
+- Celular de referência: Samsung Galaxy M34 (Exynos 1280, Mali-G68, Vulkan). Meta 30 FPS estáveis;
+  escala 3D padrão 0.75. Dois APKs: Compatibility e Mobile.
 
 ## Stack
 
@@ -41,7 +57,18 @@ scripts/save        SaveManager
 scripts/audio       Synth, AudioManager
 shaders/            world, water, orion_face
 data/               items, recipes, knowledge, quests, characters, dialogues, regions, config
-tests/              test_runner.gd/.tscn
+scripts/player      PartySystem, PlayerController, CameraRig
+scripts/npc         DialogueRunner, OrionFollower
+scripts/world       BlobShadow
+scripts/ui          VirtualJoystick, PerfPanel
+scripts/test_scene  cena_teste.gd (raiz da cena de teste)
+scenes/test         cena_teste.tscn (cena principal atual)
+assets/models       GLBs originais (cena_teste/, personagens/) + lightmaps
+assets/textures     texturas pintadas fonte (.gdignore; embutidas nos GLB)
+tools/blender       autoria dos assets (mdw_paint, mdw_bl, build_cena_teste, build_personagens)
+.github/workflows   android-dev.yml (APKs Compatibility + Mobile)
+docs/screenshots    capturas reais (Xvfb) — .gdignore
+tests/              test_runner.gd/.tscn, screenshot.gd/.tscn
 assets/concept      artes conceituais do proprietário (.gdignore — fora do APK)
 assets/ui           derivados usados no jogo (mapa costeiro, retrato do Orion)
 ```
@@ -53,20 +80,27 @@ assets/ui           derivados usados no jogo (mapa costeiro, retrato do Orion)
 curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.6.2-stable/Godot_v4.6.2-stable_linux.x86_64.zip
 # importar
 godot --headless --path . --import
-# testes (smoke do mundo desativado até game_world.tscn existir)
-timeout 120 godot --headless --path . res://tests/test_runner.tscn -- --no-smoke
+# testes (smoke do mundo antigo desativado até game_world.tscn existir; a cena de teste é testada sempre)
+timeout 180 godot --headless --path . res://tests/test_runner.tscn -- --no-smoke
+# screenshot real (GL Compatibility via Mesa) / renderer Mobile via lavapipe
+xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720 res://tests/screenshot.tscn -- --out=/tmp/s.png [--walk=1] [--dist=6]
+VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a godot --path . --rendering-method mobile --rendering-driver vulkan res://tests/screenshot.tscn -- --out=/tmp/vk.png
+# regenerar assets (Blender como módulo Python 3.13): pip install bpy==5.3.0 numpy pillow
+python tools/blender/build_cena_teste.py ; python tools/blender/build_personagens.py
 ```
+APK: GitHub Actions `APK de desenvolvimento` → artefato `mdw-dev-apks-N` (mdw-dev-compat.apk, mdw-dev-mobile.apk).
 Sempre use `timeout`: se um script falhar ao carregar, o executor não chama `quit()` e trava.
 
 ## Convenções
 
 - Sistemas de jogo = `RefCounted` sem dependência de cena; comunicação por `Events`.
 - Nada de lógica duplicada por item: tudo vem dos dados.
-- Arte e áudio provisórios devem ser originais e registrados em `ASSET_MANIFEST.md` (ainda a criar).
-- Branch de desenvolvimento desta série de sessões: `ccr-7585f0b1-sgjwjh`.
+- Arte e áudio provisórios devem ser originais (ou CC0) e registrados em `ASSET_MANIFEST.md`.
+- Branch de desenvolvimento: a indicada pelo ambiente a cada sessão (última: `ccr-8cc94732-wp5bxw`; anterior: `ccr-7585f0b1-sgjwjh`).
 - Commits terminam com as linhas de coautoria indicadas pelo ambiente; não citar ID de modelo em arquivos.
 
 ## Limitações do ambiente de nuvem
 
 - `dl.google.com` bloqueado → sem Android SDK local; APK somente via GitHub Actions.
-- Xvfb + Mesa disponíveis para screenshots do jogo renderizado.
+- Xvfb + Mesa (GLES3) e lavapipe (Vulkan) disponíveis para screenshots — **não** medem desempenho de celular.
+- Só GitHub e registros de pacotes (PyPI/npm) acessíveis: sites de assets CC0 (Kenney, Poly Haven, Quaternius) bloqueados.

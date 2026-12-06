@@ -1,93 +1,71 @@
 # DEVELOPMENT_STATUS — My Days After World (MDW)
 
-_Atualizado em 2026-12-06 — sessão interrompida por ordem de parada do proprietário._
+_Atualizado em 2026-12-06 — sessão encerrada ao concluir o item 5 da ordem do proprietário (cena de teste + 2 APKs)._
 
 ## Etapa atual
 
-**LAB 01 — Fundação: INICIADO, NÃO CONCLUÍDO.**
-O LAB 00 está concluído e a camada lógica de vários sistemas (planejada para LAB 02–08) foi adiantada e testada.
-**O jogo ainda NÃO abre**: não existe cena principal, mundo 3D, jogador nem interface.
+**LAB 01 — Fundação: cena de teste jogável entregue.** O jogo agora abre direto na cena de teste
+(`scenes/test/cena_teste.tscn` é a `run/main_scene`). Ainda não há menus, HUD de jogo nem regiões reais.
+
+## Direção de arte oficial (nova)
+
+3D estilizado pintado à mão, cores quentes, sol tropical, cidade colonial nordestina **fictícia** abandonada,
+vegetação tomando os prédios, câmera isométrica média. Visual final por **GLB** (CC0 ou original, no
+`ASSET_MANIFEST.md`); malha por código só como placeholder temporário. Orion = caixa retrô voadora com tela
+de rosto laranja, sem rodas/braços/pernas. Detalhes em `CLAUDE.md`.
 
 ## Engine e ambiente
 
-- Godot **4.6.2-stable**, GDScript tipado, renderer **GL Compatibility**, orientação paisagem.
-- Projeto na raiz do repositório (`project.godot`).
-- Validação local: Godot 4.6.2 headless (Linux). Xvfb + Mesa disponíveis para screenshots (ainda não usados).
-- Android SDK **indisponível localmente** (`dl.google.com` bloqueado pelo proxy) → APK só via GitHub Actions (ainda não configurado).
+- Godot **4.6.2-stable**, GDScript tipado. Renderer padrão **GL Compatibility**; segundo APK com **Mobile (Vulkan)**.
+- Assets autorados com **Blender 5.3 como módulo Python** (`bpy` do PyPI) — scripts em `tools/blender/`.
+- Android SDK indisponível localmente → APK gerado no **GitHub Actions** (`.github/workflows/android-dev.yml`).
+- Sites de assets CC0 (Kenney, Poly Haven, Quaternius, OpenGameArt) **bloqueados** pelo proxy → todos os assets são originais.
 
-## Sistemas concluídos (lógica + testes automatizados)
+## Cena de teste (LAB 01)
 
-| Sistema | Arquivo | Testado |
+| Item | Implementação | Estado |
 |---|---|---|
-| Barramento de eventos | `scripts/core/events.gd` | indiretamente |
-| Banco de dados JSON + validação referencial | `scripts/core/database.gd` | sim |
-| Configurações persistentes | `scripts/core/settings.gd` | não (sem UI) |
-| Mapa de entrada (teclado/controle) | `scripts/core/input_setup.gd` | não |
-| Troca de cenas com fade | `scripts/core/scene_router.gd` | não |
-| Áudio sintetizado por categorias + pools | `scripts/audio/*.gd` | só carrega sem erro |
-| Sessão de jogo (estado da campanha) | `scripts/core/game.gd` | sim |
-| Inventário (peso, pilhas, durabilidade, transferência) | `scripts/inventory/inventory.gd` | sim |
-| Sobrevivência (fome, sede, energia, temperatura, sangramento, infecção, contaminação, dificuldade) | `scripts/survival/survival.gd` | sim |
-| Conhecimento (11 áreas, fragmentos, descobertas) | `scripts/knowledge/knowledge_system.gd` | sim |
-| Fabricação, desmontagem, reparo de equipamento | `scripts/crafting/crafting.gd` | sim |
-| Restauração de máquinas | `scripts/crafting/machine_repair.gd` | sim |
-| Missões orientadas a dados | `scripts/quests/quest_system.gd` | sim |
-| Lógica do enigma de circuito | `scripts/quests/circuit_logic.gd` | sim |
-| Assentamentos (indicadores, simulação diária) | `scripts/reconstruction/settlement_system.gd` | sim |
-| Grupo (nível, XP, atributos, troca de personagem) | `scripts/player/party_system.gd` | sim |
-| Diálogos ramificados (condições/efeitos) | `scripts/npc/dialogue_runner.gd` | sim |
-| Salvamento (slots, checksum, escrita atômica, backup, migração) | `scripts/save/save_manager.gd` | sim |
+| Rua + 2 prédios coloniais (barrado azul, telhado de barro, pilastras, cimalha, janelas com folhas de madeira) | `rua_colonial.glb` | renderizado ✅ |
+| Coqueiros (7), mato (230 tufos), trepadeiras nas fachadas | GLB + `foliage.gdshader` (vento, some perto da câmera) | renderizado ✅ |
+| Carro enferrujado, barreiras de concreto, cone, postes, entulho | GLB | renderizado ✅ |
+| Luz de tarde com **sombras pré-calculadas** | lightmaps Cycles (`BK_*.png`) + `baked_lit.gdshader`; sem mapa de sombras em tempo real | renderizado ✅ |
+| Névoa leve | `Environment` fog exponencial (densidade 0.0075, cor quente) | renderizado ✅ |
+| Protagonista (Caio) controlável | `PlayerController` + `caio.glb` (Idle/Walk/Run) + joystick virtual + botão CORRER + teclado | testado ✅ |
+| Orion seguindo | `OrionFollower` + `orion.glb` + rosto `orion_face.gdshader` (piscar, olhar) | testado ✅ |
+| Câmera isométrica média | `CameraRig` (zoom por roda/teclas) | renderizado ✅ |
+| Painel FPS / tempo de frame | `PerfPanel`: FPS, média/pior/p99 ms, CPU ms, draw calls, triângulos, renderer, GPU, escala 3D −/+, limite FPS 30/60/livre | renderizado ✅ |
+| Escala 3D ajustável, padrão 0.75 | `Viewport.scaling_3d_scale` (bilinear); `Settings.render_scale` = 0.75 | testado ✅ |
 
-## Conteúdo em dados (`data/`) — validado por teste de integridade
+## Sistemas (lógica + testes) — inalterados nesta sessão
 
-~80 itens, 41 receitas, 32 nós de conhecimento, 17 estruturas, 9 máquinas, 2 veículos,
-5 personagens, 8 NPCs, 5 tipos de inimigo, 27 documentos, 6 enigmas, 7 capítulos / 24 missões,
-8 diálogos, falas do Orion e 4 regiões (Pontal da Lagoa, Passagem do Trapiche, Cais Velho, Cabrança).
+Eventos, DB JSON, configurações, entrada, áudio sintetizado, sessão, inventário, sobrevivência, conhecimento,
+fabricação, restauração de máquinas, missões, enigmas de circuito, assentamentos, grupo, diálogos, salvamento.
+Única mudança: `Settings.DEFAULTS.render_scale` 0.85 → **0.75** (pedido do proprietário).
 
-## Parcialmente implementado (escrito, NÃO testado, NÃO integrado)
+## Testes realizados (de verdade)
 
-- `scripts/core/mesh_kit.gd` — construtor de malhas combinadas com cor por vértice.
-- `shaders/world.gdshader`, `shaders/water.gdshader`, `shaders/orion_face.gdshader` (rosto do Orion com 8 expressões).
-  Nenhum foi renderizado ainda; a ordem de vértices (winding) do MeshKit não foi verificada visualmente.
+- `godot --headless --path . res://tests/test_runner.tscn -- --no-smoke` → **341 passaram, 0 falharam**
+  (328 anteriores + 13 novos em `test_cena_teste`).
+- Renderização real em Xvfb: GL Compatibility (Mesa llvmpipe) e Mobile/Vulkan (lavapipe) — capturas em `docs/screenshots/`.
+- GitHub Actions: ver `RELATORIO_LAB.md` (resultado do primeiro build).
 
-## Pendente (LAB 01 em diante)
+## NÃO medido
 
-- Cena principal (`scenes/menus/boot.tscn` é referenciada em `project.godot` mas **não existe**).
-- Rig humano procedural, controlador do jogador, câmera isométrica, controles de toque.
-- Construtor de regiões (`RegionBuilder`), mundo (`game_world.tscn`), colisões, interações.
-- Orion 3D, inimigos/IA, combate, veículos, ambiente (dia/noite, clima).
-- Toda a interface (menus, HUD, tablet do Orion, inventário, fabricação...).
-- GitHub Actions, `export_presets.cfg`, APK/AAB.
-- Documentos: GAME_DESIGN.md, ARCHITECTURE.md, ROADMAP.md, ASSET_MANIFEST.md, TEST_REPORT.md, KNOWN_ISSUES.md, CHANGELOG.md.
-
-## Decisões técnicas
-
-- Conteúdo 100% em JSON; lógica nunca duplica definições.
-- Sistemas como `RefCounted` comunicando via `Events` → testáveis sem cena.
-- Arte provisória **original** procedural (malhas combinadas, 1 draw call por peça) até existirem GLB definitivos.
-- Áudio provisório sintetizado em tempo de execução (sem arquivos de terceiros).
-- Artes conceituais do proprietário em `assets/concept/` (com `.gdignore`, fora do APK); derivados em `assets/ui/`.
-- Personagens: Caio (protagonista), Orion, Lívia (combate), Ravi (inventor), "Seu Aurélio" (tecnologia/mecânica — **nome provisório**; Isabela virou NPC radialista). Aguarda confirmação do proprietário.
+- **Desempenho no Galaxy M34**: nenhum número real. O painel mostra ~30 FPS no container, mas é renderização por
+  CPU (llvmpipe) com limite de 30 FPS — **não vale como medição de celular**.
 
 ## Bugs / riscos conhecidos
 
-- Projeto não executa como jogo (falta cena principal).
-- `test_world_smoke` existe no executor mas depende de `game_world.tscn` (inexistente) → rodar sempre com `-- --no-smoke` por enquanto.
-- Aviso "ObjectDB instances leaked at exit" ao fim dos testes (inofensivo, não investigado).
-
-## Testes realizados
-
-`godot --headless --path . res://tests/test_runner.tscn -- --no-smoke` → **328 passaram, 0 falharam** (Godot 4.6.2, Linux).
-
-## Arquivos modificados nesta sessão
-
-Todo o repositório (estava vazio): `project.godot`, `icon.png`, `.gitignore`, `.gitattributes`,
-`scripts/**`, `data/**`, `shaders/**`, `tests/**`, `assets/concept/**`, `assets/ui/**`, documentos na raiz.
+- Arte é "provisório v0": personagens sem textura pintada (só cores por material), proporções simples, animação
+  feita por chaves (sem captura); prédios em caixas sem ornamentos curvos.
+- Lightmaps usam smart-UV: algumas costuras/bordas podem aparecer de perto; resolução 1024–2048.
+- `test_world_smoke` antigo continua desativado (depende de `game_world.tscn`, inexistente).
+- Aviso "ObjectDB instances leaked at exit" ao fim dos testes (inofensivo).
+- `scenes/menus/boot.tscn` não existe; a cena principal foi apontada para a cena de teste.
 
 ## Próxima ação concreta
 
-1. Escrever `scripts/characters/human_rig.gd` (rig procedural) e `scripts/player/player_controller.gd` + `camera_rig.gd`.
-2. Escrever `scripts/world/region_builder.gd` e `scenes/world/game_world.tscn` carregando `pontal`.
-3. Criar `scenes/menus/boot.tscn` mínimo → abrir direto no mundo.
-4. Renderizar com Xvfb e conferir visual (winding do MeshKit, shaders).
-5. Habilitar `test_world_smoke` e então fechar o LAB 01.
+1. Instalar os dois APKs no Galaxy M34 e anotar FPS/tempo de frame do painel em escala 0.75 e 1.0 (Compatibility × Mobile).
+2. Decidir o renderer padrão com base nesses números.
+3. Refinar arte v0 → v1: textura pintada nos personagens, ornamentos coloniais (frontões, arcos), mais variedade de props.
+4. Construir regiões reais (`RegionBuilder` a partir de `data/regions/*.json`) com o mesmo pipeline de GLB + bake.
