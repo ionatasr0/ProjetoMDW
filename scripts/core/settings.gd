@@ -5,7 +5,7 @@ const PATH := "user://settings.cfg"
 
 const QUALITY_PRESETS := {
 	"baixa": {"render_scale": 0.7, "shadows": false, "vegetation": 0.4, "view_distance": 55.0, "particles": 0.4},
-	"media": {"render_scale": 0.85, "shadows": true, "vegetation": 0.7, "view_distance": 75.0, "particles": 0.7},
+	"media": {"render_scale": 0.75, "shadows": true, "vegetation": 0.7, "view_distance": 75.0, "particles": 0.7},
 	"alta": {"render_scale": 1.0, "shadows": true, "vegetation": 1.0, "view_distance": 100.0, "particles": 1.0},
 }
 
@@ -13,7 +13,7 @@ var data: Dictionary = {}
 
 const DEFAULTS := {
 	"quality": "media",
-	"render_scale": 0.85,
+	"render_scale": 0.75,
 	"shadows": true,
 	"vegetation": 0.7,
 	"view_distance": 75.0,

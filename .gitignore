@@ -10,3 +10,4 @@ build/
 *.jks
 export_credentials.cfg
 .DS_Store
+__pycache__/

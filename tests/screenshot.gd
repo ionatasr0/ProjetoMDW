@@ -1,0 +1,34 @@
+extends Node
+## Captura de tela da cena de teste (uso local com Xvfb; não vai no APK).
+## godot --path . res://tests/screenshot.tscn -- --out=/caminho.png [--walk=1.5] [--size=1280x720]
+
+func _ready() -> void:
+	var out := "user://shot.png"
+	var walk := 0.0
+	var dist := 0.0
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out = a.substr(6)
+		elif a.begins_with("--walk="):
+			walk = float(a.substr(7))
+		elif a.begins_with("--dist="):
+			dist = float(a.substr(7))
+	var scene: Node = (load("res://scenes/test/cena_teste.tscn") as PackedScene).instantiate()
+	add_child(scene)
+	if dist > 0.0:
+		var cam: CameraRig = scene.get_node("Camera")
+		cam.min_distance = 2.0
+		cam.distance = dist
+		cam.look_height = 1.1
+	await get_tree().create_timer(0.5).timeout
+	if walk > 0.0:
+		var joy: VirtualJoystick = scene.get_node("UI/Joystick")
+		joy._center = Vector2(150, 500)
+		joy._move(Vector2(150 + joy.radius * 0.7, 500 - joy.radius * 0.3))
+		await get_tree().create_timer(walk).timeout
+		joy._reset()
+	await get_tree().create_timer(1.6).timeout
+	var img := get_viewport().get_texture().get_image()
+	img.save_png(out)
+	print("screenshot: ", out)
+	get_tree().quit()

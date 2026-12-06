@@ -1,0 +1,115 @@
+# MDW — APK de desenvolvimento (Android) gerado no GitHub Actions.
+# Gera DOIS APKs de depuração a partir do mesmo projeto:
+#   mdw-dev-compat.apk  → renderer Compatibility (OpenGL ES 3)
+#   mdw-dev-mobile.apk  → renderer Mobile (Vulkan)
+# O Android SDK é o pré-instalado no runner do GitHub (nada é baixado localmente).
+name: APK de desenvolvimento
+
+on:
+  push:
+    branches: ["**"]
+    paths-ignore: ["**.md", "assets/concept/**", "tools/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.6.2"
+  GODOT_RELEASE: "4.6.2-stable"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Cache Godot + templates
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_RELEASE }}-v1
+
+      - name: Baixar Godot e templates de exportação
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          cd ~/godot
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_linux.x86_64.zip"
+          unzip -q godot.zip && rm godot.zip
+          mv "Godot_v${GODOT_RELEASE}_linux.x86_64" godot
+          curl -sSL -o tpl.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_export_templates.tpz"
+          unzip -q tpl.tpz && rm tpl.tpz
+          mv templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/
+          ls ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/
+
+      - name: Configurar Android SDK (pré-instalado no runner) e chave de depuração
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;35.0.0" > /dev/null
+          keytool -genkeypair -v -keystore "$HOME/debug.keystore" -storepass android -alias androiddebugkey \
+            -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.6.tres <<EOT
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOT
+          sed -i 's/^          //' ~/.config/godot/editor_settings-4.6.tres
+          cat ~/.config/godot/editor_settings-4.6.tres
+
+      - name: Importar projeto
+        run: |
+          ~/godot/godot --headless --path . --import || true
+          ~/godot/godot --headless --path . --import
+
+      - name: Testes automatizados
+        run: timeout 300 ~/godot/godot --headless --path . res://tests/test_runner.tscn -- --no-smoke
+
+      - name: Exportar APK — renderer Compatibility
+        run: |
+          mkdir -p build
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          ~/godot/godot --headless --path . --export-debug "Android" build/mdw-dev-compat.apk
+          ls -la build
+
+      - name: Exportar APK — renderer Mobile (Vulkan)
+        run: |
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          sed -i 's#^renderer/rendering_method=.*#renderer/rendering_method="mobile"#; s#^renderer/rendering_method.mobile=.*#renderer/rendering_method.mobile="mobile"#' project.godot
+          sed -i 's#^config/features=.*#config/features=PackedStringArray("4.6", "Mobile")#' project.godot
+          sed -i 's#^package/unique_name=.*#package/unique_name="com.inlabs.mdw.dev.vk"#; s#^package/name=.*#package/name="MDW Dev Vulkan"#' export_presets.cfg
+          grep -n "rendering_method\|config/features" project.godot
+          ~/godot/godot --headless --path . --import
+          ~/godot/godot --headless --path . --export-debug "Android" build/mdw-dev-mobile.apk
+          git checkout project.godot export_presets.cfg
+          ls -la build
+
+      - name: Publicar APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: mdw-dev-apks-${{ github.run_number }}
+          path: build/*.apk
+          retention-days: 14

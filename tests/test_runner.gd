@@ -15,6 +15,7 @@ func _ready() -> void:
 		test_data_integrity, test_inventory, test_survival, test_knowledge, test_crafting,
 		test_machine_repair, test_quests, test_settlement, test_party, test_dialogue,
 		test_save_roundtrip, test_save_corruption, test_puzzles_solvable, test_regions_layout,
+		test_cena_teste,
 	]
 	for s in suites:
 		_current = s.get_method()
@@ -424,3 +425,57 @@ func test_world_smoke() -> void:
 	world.queue_free()
 	await get_tree().process_frame
 	SaveManager.delete_slot("quick")
+
+
+## LAB 01 — cena de teste: carrega o cenário GLB, jogador anda com o joystick virtual,
+## Orion acompanha, lightmaps e materiais aplicados, painel de desempenho presente.
+func test_cena_teste() -> void:
+	var packed: PackedScene = load("res://scenes/test/cena_teste.tscn")
+	check(packed != null, "cena de teste carrega")
+	if packed == null:
+		return
+	var scene: Node = packed.instantiate()
+	get_tree().root.add_child(scene)
+	for i in 10:
+		await get_tree().physics_frame
+	var player: PlayerController = scene.get_player()
+	check(player != null, "jogador instanciado")
+	check(player.anim != null and player.anim.has_animation("Walk") and player.anim.has_animation("Run") and player.anim.has_animation("Idle"), "animações Idle/Walk/Run no GLB do Caio")
+	var cen: Node = scene.get_node("Cenario")
+	var baked := 0
+	var with_lm := 0
+	for mi: Node in cen.find_children("BK_*", "MeshInstance3D", true, false):
+		baked += 1
+		var m := (mi as MeshInstance3D).get_surface_override_material(0) as ShaderMaterial
+		if m and m.get_shader_parameter("lightmap_tex") != null:
+			with_lm += 1
+	check(baked >= 4 and with_lm == baked, "cenário com lightmap em todos os BK_* (%d/%d)" % [with_lm, baked])
+	check(cen.find_children("*", "StaticBody3D", true, false).size() >= 3, "colisões importadas (-colonly)")
+	check(scene.get_node("Orion").find_child("Tela", true, false) != null, "Orion tem malha Tela (rosto)")
+	check(scene.get_node("UI/PainelDesempenho") != null, "painel de FPS presente")
+	# chão sob o spawn
+	await get_tree().physics_frame
+	var p0: Vector3 = player.global_position
+	check(p0.y > -0.5 and p0.y < 1.0, "jogador apoiado no chão (y=%.2f)" % p0.y)
+	# move com o joystick virtual (simulado) — para a direita na tela
+	var joy: VirtualJoystick = scene.get_node("UI/Joystick")
+	joy._center = Vector2(150, 500)
+	joy._move(Vector2(150 + joy.radius, 500))
+	for i in 60:
+		await get_tree().physics_frame
+	var moved: float = player.global_position.distance_to(p0)
+	check(moved > 2.0, "jogador anda com joystick (%.2f m em 1 s)" % moved)
+	check(player._current_anim == "Run", "joystick no limite → corrida (%s)" % player._current_anim)
+	joy._reset()
+	for i in 90:
+		await get_tree().process_frame
+	var orion: Node3D = scene.get_node("Orion")
+	var d: float = orion.global_position.distance_to(player.global_position)
+	check(d < 3.5, "Orion acompanha o jogador (%.2f m)" % d)
+	check(orion.global_position.y > player.global_position.y + 0.8, "Orion voa acima do chão")
+	var perf: PerfPanel = scene.get_node("UI/PainelDesempenho")
+	perf.set_render_scale(0.6)
+	eq(snappedf(scene.get_viewport().scaling_3d_scale, 0.01), 0.6, "escala 3D ajustável")
+	perf.set_render_scale(0.75)
+	scene.queue_free()
+	await get_tree().process_frame

@@ -1,0 +1,54 @@
+# ASSET_MANIFEST — My Days After World (MDW)
+
+Todos os assets abaixo são **originais**, criados para o MDW dentro deste repositório
+(nenhum asset de terceiros). Licença: mesma do projeto (proprietário: IN LABS).
+Status: **provisório v0** = aceito para testes de desempenho/estilo, a ser substituído
+ou refinado por arte final pintada à mão.
+
+## Direção de arte (oficial)
+3D estilizado pintado à mão, cores quentes, sol tropical, cidade colonial nordestina
+**fictícia** abandonada, vegetação tomando os prédios. Câmera isométrica média.
+
+## Modelos (GLB)
+
+| Arquivo | Conteúdo | Origem | Status |
+|---|---|---|---|
+| `assets/models/cena_teste/rua_colonial.glb` | Rua, calçadas, 2 prédios coloniais (barrado azul, telhado de barro), carro enferrujado, barreiras, cone, postes, 7 coqueiros, mato, trepadeiras, colisões, marcadores de spawn | Original — `tools/blender/build_cena_teste.py` (Blender 5.3 / bpy) | provisório v0 |
+| `assets/models/cena_teste/lightmaps/BK_*.png` | Iluminação pré-calculada de fim de tarde (Cycles, direta + indireta) | Original — mesmo script | provisório v0 |
+| `assets/models/personagens/caio.glb` | Protagonista com esqueleto (15 ossos) e animações Idle/Walk/Run | Original — `tools/blender/build_personagens.py` | provisório v0 (silhueta/proporção; falta textura pintada do rosto/roupa) |
+| `assets/models/personagens/orion.glb` | Orion: caixa retrô voadora, tela de rosto (malha `Tela`), propulsor; sem rodas/braços/pernas | Original — `tools/blender/build_personagens.py` | provisório v0 |
+
+## Texturas pintadas (fonte; embutidas nos GLB)
+
+`assets/textures/*.png` (pasta com `.gdignore`, não vai no APK — as cópias usadas estão dentro dos GLB):
+reboco_amarelo, reboco_verde, reboco_branco, tinta_azul, telhado_barro, asfalto, calcada, chao_mato,
+ferrugem, madeira_verde, madeira_azul, concreto, listras_alerta, tronco_coqueiro, folha_coqueiro (RGBA),
+capim (RGBA), trepadeira (RGBA). Origem: original — `tools/blender/mdw_paint.py` (numpy/Pillow).
+
+## Shaders
+
+| Arquivo | Uso |
+|---|---|
+| `shaders/baked_lit.gdshader` | cenário estático: albedo × lightmap (sem luz/sombra em tempo real) |
+| `shaders/foliage.gdshader` | vegetação: recorte alfa, vento, some perto da câmera |
+| `shaders/blob_shadow.gdshader` | sombra-mancha dos personagens |
+| `shaders/orion_face.gdshader` | rosto do Orion (8 expressões, piscar, olhar) |
+| `shaders/world.gdshader`, `shaders/water.gdshader` | escritos no LAB 01 inicial, **não usados** ainda |
+
+## Código que gera malha em tempo de execução (TEMPORÁRIO)
+
+- `scripts/core/mesh_kit.gd` — **placeholder temporário**; não é visual final e não é usado pela cena de teste.
+
+## Interface / conceito
+
+- `assets/concept/*` — artes conceituais do proprietário (referência; fora do APK).
+- `assets/ui/mapa_costeiro.jpg`, `assets/ui/orion_retrato.png`, `assets/ui/icon_432.png`, `icon.png` — derivados das artes do proprietário.
+
+## Como regenerar
+
+```bash
+pip install bpy==5.3.0 numpy pillow     # Python 3.13
+python tools/blender/build_cena_teste.py   # ~5 min (bake Cycles CPU, 4 núcleos)
+python tools/blender/build_personagens.py
+godot --headless --path . --import
+```
