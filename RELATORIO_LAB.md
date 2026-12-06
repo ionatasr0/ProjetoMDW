@@ -1,83 +1,67 @@
 # RELATÓRIO DE LAB — MDW
 
-**Sessão:** 2026-12-06 · **Branch:** `ccr-8cc94732-wp5bxw` · **Motivo da parada:** item 5 da ordem concluído (regra de parada).
+**Sessão:** 2026-12-06 (LAB 01b) · **Branch:** `ccr-8cc94732-wp5bxw` · **Parada:** item 4 concluído (regra de parada).
 
-## Situação dos LABs
-
-| LAB | Status |
-|---|---|
-| LAB 00 — Auditoria | ✅ Concluído |
-| LAB 01 — Fundação | 🟢 Cena de teste jogável + pipeline de arte + APKs (falta medir no celular) |
-| LAB 02–08 (camada lógica) | 🟡 Lógica e dados prontos e testados; sem mundo/UI real |
-| LAB 09–10 | ⛔ Não iniciados |
+## Ponto de partida (medido pelo proprietário no Galaxy M34)
+Cena de teste anterior: **30 FPS, CPU 11,5 ms, 68 draw calls** (dado do proprietário, não medido por mim).
 
 ## 1. O que foi implementado
 
-**Direção de arte oficial** registrada em `CLAUDE.md` (hand-painted, colonial nordestina fictícia, quente,
-vegetação, câmera isométrica média; GLB CC0/original; Orion caixa voadora sem rodas/braços/pernas).
+**Câmera** (`scripts/player/camera_rig.gd`): FOV 40°, inclinação 40°, giro 45° (rua em diagonal, fachadas visíveis),
+distância 13,5 m (jogador ≈ 1/6,5 da altura em 720p, medido na captura), zoom por pinça / roda / gesto com limites
+8–22 m, seguimento e zoom com amortecimento exponencial.
+**Janela de visão**: `shaders/see_through.gdshaderinc` — tudo que estiver entre a câmera e o jogador (telhados,
+troncos, copas, carro) vira pontilhado semitransparente num círculo em volta dele (funciona com malhas combinadas).
+Copas a < 12 m da câmera somem em pontilhado (nunca cobrem a tela). O chão nunca some.
 
-**Pipeline de assets originais (Blender 5.3 via `bpy`, sem rede para sites de assets)**
-- `tools/blender/mdw_paint.py` — 17 texturas pintadas por código (reboco, barrado azul, telha de barro, asfalto
-  rachado, calçada, ferrugem, madeira pintada, folha de coqueiro, capim, trepadeira…).
-- `tools/blender/build_cena_teste.py` — rua colonial: 2 prédios (1 sobrado + 1 casa térrea), 7 coqueiros, mato,
-  trepadeiras, carro enferrujado, barreiras, cone, postes, entulho, colisões e marcadores → `rua_colonial.glb`.
-  Luz de fim de tarde **assada no Cycles** (direta + indireta) em 4 lightmaps.
-- `tools/blender/build_personagens.py` — `caio.glb` (15 ossos, Idle/Walk/Run) e `orion.glb` (caixa retrô voadora,
-  malha `Tela` para o rosto, propulsor brilhante).
-- Tudo registrado em `ASSET_MANIFEST.md` (novo).
+**Polimento**: folhas/capim/trepadeira com alfa suavizado na textura + correção de alfa por nível de mip no shader
+(menos serrilhado e listras); folíolos maiores; grama quente e menos saturada; faixa de terra seca nas bordas e
+manchas no capim; calçada com pedras de 25 cm e 5 tons; sombra-mancha mais suave (Caio, Orion, caixas, gerador).
+Lightmaps re-assados.
 
-**Godot**
-- `scenes/test/cena_teste.tscn` (agora a cena principal) + `scripts/test_scene/cena_teste.gd`.
-- Shaders: `baked_lit` (albedo × lightmap, sem luz em tempo real), `foliage` (vento + some perto da câmera),
-  `blob_shadow`. Névoa leve quente no `Environment`. Sol direcional **sem** mapa de sombras (sombras estão assadas).
-- `PlayerController` (movimento relativo à câmera, corrida automática com joystick no limite, botão CORRER, teclado),
-  `CameraRig` (isométrica média), `OrionFollower` (segue voando, balanço, inclinação, piscar/olhar no rosto),
-  `VirtualJoystick`, `PerfPanel` (FPS, ms média/pior/p99, CPU ms, draw calls, triângulos, renderer, GPU,
-  escala 3D −/+ de 0.50 a 1.00, limite 30/60/livre).
-- Escala 3D padrão **0.75** (`Settings.render_scale`).
+**HUD** (`scripts/ui/hud.gd`, estética própria): retrato 3D do Caio (renderizado 1 vez), nível, barras de saúde,
+energia, sede e contaminação (dados reais do `Survival`), menu lateral (Inventário, Fabricar, Assentamento,
+Conhecimento, Orion — janelas com dados reais/resumos), região fictícia "Vila do Trapiche" + relógio, minimapa
+circular (gira com a câmera, marca o próximo objetivo), lista da missão (coletas agrupadas), hotbar de 7 espaços
+(inventário real), botões USAR (contextual) e CORRER, **FPS + ms sempre visíveis no topo** (toque abre o painel
+completo com escala 3D), avisos e balão de fala do Orion, botões Salvar/Carregar.
 
-**GitHub Actions** — `.github/workflows/android-dev.yml` + `export_presets.cfg`:
-baixa Godot 4.6.2 + templates, usa o Android SDK pré-instalado do runner, gera chave de depuração,
-importa, roda os testes e exporta **dois APKs** (arm64):
-`mdw-dev-compat.apk` (Compatibility, pacote `com.inlabs.mdw.dev`) e
-`mdw-dev-mobile.apk` (Mobile/Vulkan, pacote `com.inlabs.mdw.dev.vk` — os dois instalam lado a lado).
+**Missão "Reativar o Mercado Público"** (`data/quests/quests.json` → `lab_mercado`, `data/config/machines.json` →
+`gerador_mercado`, `scripts/test_scene/missao_mercado.gd`), usando QuestSystem, Inventory, MachineRepair, Game e SaveManager:
+1. Encontrar o Orion (desligado e tombado perto do carro) → USAR religa e ele passa a seguir.
+2. Coletar 5 componentes em caixas pela rua (vela, 2 fios de cobre, combustível, chave inglesa).
+3. Orion voa até o painel elétrico do mercado, mostra o rosto "processando" e diagnostica (exige as peças antes).
+4. Reparar o gerador (instala peças, exige chave inglesa).
+5. Luzes do mercado e dos postes acendem (+ luz pontual quente) → missão concluída.
+Salvar grava inventário, missão, flags, máquinas, caixas coletadas e posição; Carregar recarrega a cena nesse estado.
+
+**Arte nova (original, Blender)**: placa "MERCADO PÚBLICO — Vila do Trapiche · 1931", luzes das portas e postes,
+`gerador.glb`, `painel_eletrico.glb`, `caixa_item.glb` (`tools/blender/build_props_missao.py`). Registrado no `ASSET_MANIFEST.md`.
 
 ## 2. O que foi testado de verdade
-
-- Testes headless (Godot 4.6.2, Linux): **341 passaram, 0 falharam** (13 novos na cena de teste: carregamento,
-  animações no GLB, lightmap em todos os `BK_*`, colisões importadas, malha do rosto do Orion, painel presente,
-  jogador no chão, anda > 2 m em 1 s com joystick simulado, corrida ativada, Orion a < 3.5 m e voando, escala 3D muda).
-- Renderização real com Xvfb: GL Compatibility (Mesa llvmpipe) e **Mobile/Vulkan (lavapipe)** — imagens em
-  `docs/screenshots/` (`lab01_compat_llvmpipe.png`, `lab01_mobile_vulkan_lavapipe.png`, `lab01_caio_orion_closeup.png`).
-  Cena tem ~11 mil triângulos e 38–64 draw calls (lido do painel).
+- Testes headless: **370 passaram, 0 falharam** (local e no GitHub Actions). Novos: câmera 45°/zoom limitado/HUD;
+  missão de ponta a ponta (religar Orion, painel recusa sem peças, coleta, diagnóstico, reparo, luzes, conclusão) e
+  **salvar no meio → concluir → carregar → estado do save restaurado** (Orion ativo, inventário, progresso, caixas sumidas, gerador quebrado).
+- Capturas reais (Xvfb): `docs/screenshots/lab01b_hud_compat.png`, `lab01b_mercado_luzes.png`.
 
 ## 3. O que NÃO foi testado
-
-- **FPS no Samsung Galaxy M34: não medido.** O "30 FPS" que aparece nas capturas é do container (CPU, limite de 30) e
-  **não** prova a meta. Precisa rodar os APKs no aparelho.
-- Toque real (multitoque, joystick + botão ao mesmo tempo) — só simulado no teste.
-- Instalação dos APKs no aparelho.
+- **FPS no M34 desta versão: não medido.** Mudanças com custo: HUD (Controls desenhados), 1 luz pontual (só após o
+  reparo), shader de janela de visão (mais contas por pixel no cenário e nas folhas), retrato 3D (só 1 quadro).
+  A meta de 30 FPS precisa ser conferida no aparelho.
+- Pinça com dois dedos reais (só a lógica; sem tela de toque aqui). Joystick + botão ao mesmo tempo no aparelho.
+- Os 24/9 FPS das capturas são renderização por CPU — não valem.
 
 ## 4. Erros e limitações
+- Arte segue "provisório v0" (personagem sem textura pintada, prédios simples).
+- Janela de visão é um círculo fixo em volta do jogador (não detecta objeto a objeto).
+- Janelas do menu lateral são resumos; fabricação/assentamento completos ainda não existem.
+- O relógio do jogo avança, mas a luz é fixa (assada às ~16 h).
 
-- Arte "provisório v0": personagens sem textura pintada (cores por material), animações simples por chaves,
-  prédios sem ornamentos curvos. Está bem abaixo da qualidade das artes de referência — é base de pipeline e desempenho.
-- Sites de assets CC0 bloqueados no ambiente → nenhum asset CC0 externo usado; tudo original.
-- `test_world_smoke` antigo segue desativado (depende de `game_world.tscn`).
-
-## 5. Estado da compilação / APK
-
-- Scripts compilam sem erro (Godot 4.6.2, local e no CI).
-- **GitHub Actions — sucesso** (execuções 1 e 2 do workflow "APK de desenvolvimento" na branch `ccr-8cc94732-wp5bxw`):
-  importação ✅, testes 341/0 ✅, exportação Compatibility ✅, exportação Mobile ✅, assinatura de depuração (apksigner 35) ✅.
-- Artefato **`mdw-dev-apks-2`** (~74 MB zip) com `mdw-dev-compat.apk` (~37 MB) e `mdw-dev-mobile.apk` (~37 MB).
-- Conferido no CI, dentro dos APKs: Compatibility → `rendering_method = gl_compatibility`;
-  Mobile → `rendering_method = mobile` + `android.hardware.vulkan.level/version` no manifesto.
-- Não consegui baixar o artefato no container (armazenamento do GitHub bloqueado pelo proxy) — conferência feita no próprio CI.
-- Somente arm64-v8a; APKs de **depuração** (não servem para loja).
+## 5. Compilação / APK
+GitHub Actions **sucesso**: artefato **`mdw-dev-apks-3`** com `mdw-dev-compat.apk` e `mdw-dev-mobile.apk`
+(renderers conferidos dentro dos APKs). FPS aparece sempre no topo da tela.
 
 ## 6. Próxima ação concreta
-
-1. Baixar o artefato `mdw-dev-apks-N` da aba **Actions** do GitHub, instalar os dois APKs no Galaxy M34.
-2. Anotar no painel: FPS e ms (média/pior) em escala 0.75 e 1.0, em cada renderer, parado e correndo pela rua.
-3. Com esses números: escolher o renderer padrão e o próximo passo de arte (v1) — aguardando ordem do proprietário.
+1. Instalar `mdw-dev-apks-3` no M34 e anotar FPS/ms (topo da tela) parado, correndo e com as luzes acesas, nos 2 renderers.
+2. Se cair abaixo de 30: desligar a janela de visão nas folhas, baixar a escala para 0.65 ou trocar a luz pontual por emissivo.
+3. Aguardando ordem do proprietário para o próximo LAB.

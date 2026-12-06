@@ -18,13 +18,16 @@ Proprietário trabalha principalmente pelo celular: builds devem sair do GitHub 
 Ver `DEVELOPMENT_STATUS.md` (fonte da verdade) e `RELATORIO_LAB.md`.
 Resumo: LAB 00 concluído; LAB 01 com **cena de teste jogável** (`scenes/test/cena_teste.tscn`, cena principal),
 GLBs originais, sombras assadas, joystick, Orion seguindo, painel de FPS; workflow de APK (2 renderers).
-Camada lógica dos sistemas pronta e testada. Sem menus/HUD de jogo ainda.
+LAB 01b: câmera da referência + janela de visão, HUD (`scripts/ui/hud.gd`), missão `lab_mercado`
+(`scripts/test_scene/missao_mercado.gd`) com salvar/carregar. M34 rodou o LAB 01 a 30 FPS (dado do proprietário).
 
 ## DIREÇÃO DE ARTE OFICIAL (obrigatória)
 
 - **3D estilizado pintado à mão (hand-painted)**, cores quentes, sol tropical, cidade colonial nordestina
   **FICTÍCIA** abandonada (nada de nomes/brasões reais), vegetação tomando os prédios. Substitui pixelado/low-poly chapado.
-- **Câmera isométrica média** (perspectiva FOV ~38°, pitch ~42°, distância ~19 m — `scripts/player/camera_rig.gd`).
+- **Câmera isométrica média**: FOV 40°, inclinação 40°, giro 45°, distância 13,5 m (8–22 por pinça) — `camera_rig.gd`.
+  Objetos entre câmera e jogador: pontilhados via `shaders/see_through.gdshaderinc` (global `mdw_focus`).
+- HUD: estética própria inspirada na referência; FPS sempre visível no topo. Cidade fictícia: "Vila do Trapiche".
 - Visual final = **modelos GLB** estilizados, CC0 ou originais, sempre registrados em `ASSET_MANIFEST.md`.
   `MeshKit`/rig procedural em código **não** é visual final: só placeholder marcado como TEMPORÁRIO.
 - Assets originais atuais são gerados em Blender por script (`tools/blender/*.py`, bpy 5.3) → `assets/models/**.glb`.

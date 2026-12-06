@@ -1,8 +1,12 @@
 # DEVELOPMENT_STATUS — My Days After World (MDW)
 
-_Atualizado em 2026-12-06 — sessão encerrada ao concluir o item 5 da ordem do proprietário (cena de teste + 2 APKs)._
+_Atualizado em 2026-12-06 — LAB 01b (câmera, polimento, HUD, primeira missão) concluído; ver RELATORIO_LAB.md._
 
 ## Etapa atual
+
+**LAB 01b concluído**: câmera da referência (FOV 40°, 40°, giro 45°, pinça, janela de visão), polimento visual,
+HUD completo, missão jogável "Reativar o Mercado Público" (`lab_mercado`) com salvar/carregar. Testes: **370/0**.
+APK: artefato `mdw-dev-apks-3`. FPS do M34 desta versão **não medido**. (Histórico do LAB 01 abaixo.)
 
 **LAB 01 — Fundação: cena de teste jogável entregue.** O jogo agora abre direto na cena de teste
 (`scenes/test/cena_teste.tscn` é a `run/main_scene`). Ainda não há menus, HUD de jogo nem regiões reais.
