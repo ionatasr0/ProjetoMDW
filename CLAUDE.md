@@ -20,6 +20,9 @@ Resumo: LAB 00 concluído; LAB 01 com **cena de teste jogável** (`scenes/test/c
 GLBs originais, sombras assadas, joystick, Orion seguindo, painel de FPS; workflow de APK (2 renderers).
 LAB 01b: câmera da referência + janela de visão, HUD (`scripts/ui/hud.gd`), missão `lab_mercado`
 (`scripts/test_scene/missao_mercado.gd`) com salvar/carregar. M34 rodou o LAB 01 a 30 FPS (dado do proprietário).
+LAB 03 (Orion) concluído: análise (`scripts/orion/`), tablet e enigmas (`scripts/ui/orion_tablet.gd`, `puzzle_panel.gd`),
+controle direto. Numeração do proprietário: LAB 00 Auditoria, 01 Fundação, 02 Exploração, 03 Orion, 04 Combate,
+05 Fabricação, 06 Expansão, 07 Reconstrução, 08 Campanha, 09 Polimento, 10 Distribuição. Próximo: LAB 04 (só com ordem).
 
 ## DIREÇÃO DE ARTE OFICIAL (obrigatória)
 
@@ -62,6 +65,8 @@ shaders/            world, water, orion_face
 data/               items, recipes, knowledge, quests, characters, dialogues, regions, config
 scripts/player      PartySystem, PlayerController, CameraRig
 scripts/npc         DialogueRunner, OrionFollower
+scripts/orion       OrionBrain (lógica local, gancho de IA opcional), Scannable, OrionController (análise/controle)
+scripts/ui          + OrionTablet, PuzzlePanel (LAB 03)
 scripts/world       BlobShadow
 scripts/ui          VirtualJoystick, PerfPanel
 scripts/test_scene  cena_teste.gd (raiz da cena de teste)
@@ -87,6 +92,7 @@ godot --headless --path . --import
 timeout 180 godot --headless --path . res://tests/test_runner.tscn -- --no-smoke
 # screenshot real (GL Compatibility via Mesa) / renderer Mobile via lavapipe
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720 res://tests/screenshot.tscn -- --out=/tmp/s.png [--walk=1] [--dist=6]
+#   LAB 03: [--orion] (analisa o carro) [--tablet=conhecimento|descobertas|mapa|...] [--puzzle=circuito_postes --hint]
 VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a godot --path . --rendering-method mobile --rendering-driver vulkan res://tests/screenshot.tscn -- --out=/tmp/vk.png
 # regenerar assets (Blender como módulo Python 3.13): pip install bpy==5.3.0 numpy pillow
 python tools/blender/build_cena_teste.py ; python tools/blender/build_personagens.py
@@ -99,7 +105,7 @@ Sempre use `timeout`: se um script falhar ao carregar, o executor não chama `qu
 - Sistemas de jogo = `RefCounted` sem dependência de cena; comunicação por `Events`.
 - Nada de lógica duplicada por item: tudo vem dos dados.
 - Arte e áudio provisórios devem ser originais (ou CC0) e registrados em `ASSET_MANIFEST.md`.
-- Branch de desenvolvimento: a indicada pelo ambiente a cada sessão (última: `ccr-8cc94732-wp5bxw`; anterior: `ccr-7585f0b1-sgjwjh`).
+- Branch de desenvolvimento: a indicada pelo ambiente a cada sessão (última: `ccr-8cc94732-wp5bxw`, continuada no LAB 03; anterior: `ccr-7585f0b1-sgjwjh`).
 - Commits terminam com as linhas de coautoria indicadas pelo ambiente; não citar ID de modelo em arquivos.
 
 ## Limitações do ambiente de nuvem

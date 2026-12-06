@@ -38,6 +38,8 @@ capim (RGBA), trepadeira (RGBA). Origem: original — `tools/blender/mdw_paint.p
 ## Código que gera malha em tempo de execução (TEMPORÁRIO)
 
 - `scripts/core/mesh_kit.gd` — **placeholder temporário**; não é visual final e não é usado pela cena de teste.
+- Caderno na marquise (`MissaoMercado._spawn_notebook`, LAB 03) — `BoxMesh` marrom, **TEMPORÁRIO** até existir um GLB.
+- Interface do tablet e do enigma (LAB 03) — desenhada por código (`_draw`), original; inclui o rosto 2D do Orion.
 
 ## Interface / conceito
 

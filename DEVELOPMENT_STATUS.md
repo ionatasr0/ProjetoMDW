@@ -1,8 +1,24 @@
 # DEVELOPMENT_STATUS — My Days After World (MDW)
 
-_Atualizado em 2026-12-06 — LAB 01b (câmera, polimento, HUD, primeira missão) concluído; ver RELATORIO_LAB.md._
+_Atualizado em 2026-12-06 — LAB 03 (Orion) concluído; ver RELATORIO_LAB.md._
 
 ## Etapa atual
+
+**LAB 03 — Orion: CONCLUÍDO** (o proprietário indicou que o projeto está no LAB 03; o LAB 01b cobriu
+interações, coleta, inventário e salvamento da exploração na cena de teste — regiões reais ainda não existem).
+Testes: **442/0**. APK: gerado pelo GitHub Actions no push (resultado a conferir). FPS do M34 desta versão **não medido**.
+
+| LAB 03 — item | Implementação | Estado |
+|---|---|---|
+| Representação funcional | `orion.glb` + `OrionFollower` (já existia) — expressões da tela seguem o humor | testado ✅ |
+| Voo | segue o jogador; voa até o alvo durante a análise; voo livre no controle direto | testado ✅ |
+| Interface (modo tablet) | `scripts/ui/orion_tablet.gd`: Missões, Conhecimento, Descobertas, Documentos, Receitas, Mapa, Orion; pausa o jogo | testado ✅ + captura |
+| Análise | `scripts/orion/orion_brain.gd` + `scannable.gd` + `orion_controller.gd`; botão ANALISAR, tecla Q; 13 alvos na cena | testado ✅ + captura |
+| Conhecimento | análise nova → descoberta + fragmentos; árvore navegável com Estudar no tablet | testado ✅ |
+| Enigmas | `scripts/ui/puzzle_panel.gd` (circuito, material, teclado) + dicas progressivas do Orion sem entregar a resposta | testado ✅ + captura |
+| Controle direto | botão PILOTAR / tecla G; SUBIR/DESCER; colisão por raio; limite de sinal 20 m; gasta bateria | testado (lógica) ✅, sem captura |
+
+## Histórico
 
 **LAB 01b concluído**: câmera da referência (FOV 40°, 40°, giro 45°, pinça, janela de visão), polimento visual,
 HUD completo, missão jogável "Reativar o Mercado Público" (`lab_mercado`) com salvar/carregar. Testes: **370/0**.

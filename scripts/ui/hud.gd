@@ -39,6 +39,16 @@ var _window_title: Label
 var _window_text: RichTextLabel
 var _fps_acc: float = 0.0
 var _fps_frames: int = 0
+## LAB 03 — Orion
+var orion_ctl: OrionController
+var tablet: OrionTablet
+var puzzle: PuzzlePanel
+var _scan_btn: RoundButton
+var _ctrl_btn: RoundButton
+var _up_btn: RoundButton
+var _down_btn: RoundButton
+var _orion_info: Label
+var _orion_ui_t: float = 0.0
 
 
 func _ready() -> void:
@@ -50,6 +60,7 @@ func _ready() -> void:
 	_build_bottom()
 	_build_messages()
 	_build_window()
+	_build_orion()
 	Events.notify.connect(toast)
 	Events.orion_say.connect(func(t: String, _m: String) -> void: orion_say(t))
 	Events.quest_updated.connect(func(_q: String) -> void: refresh_quest())
@@ -224,6 +235,93 @@ func _place_br(c: Control, off: Vector2, s: float) -> void:
 	add_child(c)
 
 
+func _build_orion() -> void:
+	_scan_btn = RoundButton.new()
+	_scan_btn.text = "ANALISAR"
+	_scan_btn.accent = Color(1.0, 0.72, 0.25)
+	_place_br(_scan_btn, Vector2(-400, -330), 104)
+	_scan_btn.pressed.connect(func() -> void:
+		if orion_ctl:
+			orion_ctl.scan())
+	_ctrl_btn = RoundButton.new()
+	_ctrl_btn.text = "PILOTAR"
+	_ctrl_btn.accent = Color(1.0, 0.72, 0.25)
+	_place_br(_ctrl_btn, Vector2(-250, -126), 96)
+	_ctrl_btn.pressed.connect(func() -> void:
+		if orion_ctl:
+			orion_ctl.toggle_control())
+	_up_btn = RoundButton.new()
+	_up_btn.text = "SUBIR"
+	_place_br(_up_btn, Vector2(-118, -384), 84)
+	_down_btn = RoundButton.new()
+	_down_btn.text = "DESCER"
+	_place_br(_down_btn, Vector2(-118, -292), 84)
+	for e: Array in [[_up_btn, 1.0], [_down_btn, -1.0]]:
+		var b: RoundButton = e[0]
+		var v: float = e[1]
+		b.visible = false
+		b.button_down.connect(func() -> void:
+			if orion_ctl:
+				orion_ctl.altitude_input = v)
+		b.button_up.connect(func() -> void:
+			if orion_ctl:
+				orion_ctl.altitude_input = 0.0)
+	_orion_info = _label("", 16, Color(1.0, 0.72, 0.25))
+	_orion_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_orion_info.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_orion_info.offset_left = -840
+	_orion_info.offset_right = -410
+	_orion_info.offset_top = -292
+	_orion_info.offset_bottom = -268
+	add_child(_orion_info)
+	tablet = OrionTablet.new()
+	tablet.name = "TabletOrion"
+	tablet.hud = self
+	add_child(tablet)
+	puzzle = PuzzlePanel.new()
+	puzzle.name = "Enigma"
+	add_child(puzzle)
+
+
+## Liga o controlador do Orion ao HUD (botões, tablet e enigmas usam o mesmo cérebro).
+func attach_orion(ctl: OrionController) -> void:
+	orion_ctl = ctl
+	tablet.brain = ctl.brain
+	puzzle.brain = ctl.brain
+	ctl.control_changed.connect(func(on: bool) -> void:
+		_ctrl_btn.text = "VOLTAR" if on else "PILOTAR"
+		_up_btn.visible = on
+		_down_btn.visible = on
+		_ctrl_btn.queue_redraw())
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("tablet") and tablet and not tablet.visible and Game.get_flag("orion_ativo"):
+		tablet.open("missoes")
+		get_viewport().set_input_as_handled()
+
+
+func open_puzzle(pid: String) -> PuzzlePanel:
+	if puzzle.open(pid):
+		return puzzle
+	return null
+
+
+func _refresh_orion_ui() -> void:
+	if orion_ctl == null:
+		return
+	var awake := orion_ctl.is_awake()
+	_scan_btn.visible = awake
+	_ctrl_btn.visible = awake
+	if not awake:
+		_orion_info.text = ""
+		return
+	var h := orion_ctl.scan_hint()
+	_scan_btn.disabled_look = h == ""
+	_orion_info.text = "%sOrion %d%%%s" % [(h + "  ·  ") if h != "" else "", int(orion_ctl.brain.battery()),
+		"  ·  PILOTANDO" if orion_ctl.controlling else ""]
+
+
 func _build_messages() -> void:
 	_toast_box = VBoxContainer.new()
 	_toast_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -289,6 +387,12 @@ func _build_window() -> void:
 
 # ------------------------------------------------------------ comportamento
 func open_window(kind: String) -> void:
+	if (kind == "orion" or kind == "conhecimento") and tablet:
+		if kind == "orion" and not Game.get_flag("orion_ativo"):
+			Events.toast("O Orion está desligado. Procure-o perto do carro velho.", "info")
+			return
+		tablet.open("orion" if kind == "orion" else "conhecimento")
+		return
 	var title := ""
 	var t := ""
 	match kind:
@@ -409,6 +513,10 @@ func _process(delta: float) -> void:
 		if _orion_timer <= 0.0:
 			_orion_bubble.visible = false
 	_minimap.queue_redraw()
+	_orion_ui_t -= delta
+	if _orion_ui_t <= 0.0:
+		_orion_ui_t = 0.25
+		_refresh_orion_ui()
 
 
 # ============================================================ widgets

@@ -17,6 +17,7 @@ var machines: Dictionary = {}
 var vehicles: Dictionary = {}
 var documents: Dictionary = {}
 var puzzles: Dictionary = {}
+var scan_targets: Dictionary = {}
 var orion_lines: Dictionary = {}
 var difficulties: Dictionary = {}
 var regions: Dictionary = {}
@@ -48,6 +49,7 @@ func load_all() -> void:
 	vehicles = _load("res://data/config/vehicles.json")
 	documents = _load("res://data/knowledge/documents.json")
 	puzzles = _load("res://data/config/puzzles.json")
+	scan_targets = _load("res://data/knowledge/scan_targets.json")
 	orion_lines = _load("res://data/dialogues/orion_lines.json")
 	difficulties = _load("res://data/config/difficulty.json")
 	regions.clear()
@@ -153,6 +155,12 @@ func validate() -> PackedStringArray:
 				found = true
 		if not found:
 			errs.append("Conhecimento %s: área inexistente %s" % [kid, n.get("area", "")])
+	for tid in scan_targets:
+		var st: Dictionary = scan_targets[tid]
+		if area_name(str(st.get("area", ""))) == str(st.get("area", "")):
+			errs.append("Alvo de análise %s: área inexistente %s" % [tid, st.get("area", "")])
+		if st.has("document") and not documents.has(str(st["document"])):
+			errs.append("Alvo de análise %s: documento inexistente %s" % [tid, st["document"]])
 	for iid in items:
 		var it: Dictionary = items[iid]
 		for d in it.get("dismantle", {}):

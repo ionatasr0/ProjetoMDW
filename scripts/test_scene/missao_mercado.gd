@@ -13,6 +13,18 @@ const CAIXA := "res://assets/models/props/caixa_item.glb"
 const GERADOR := "res://assets/models/props/gerador.glb"
 const PAINEL := "res://assets/models/props/painel_eletrico.glb"
 const INTERACT_RANGE := 2.0
+const INSULATION_PUZZLE := "isolante_gerador"
+const POSTS_PUZZLE := "circuito_postes"
+## LAB 03: pontos que o Orion pode analisar (conteúdo em data/knowledge/scan_targets.json).
+const SCAN_SPOTS := {
+	"carro_velho": Vector3(7.5, 0.8, 2.15),
+	"placa_mercado": Vector3(9.0, 3.6, -6.3),
+	"trepadeira_fachada": Vector3(13.8, 2.0, -6.3),
+	"poste_rua": Vector3(-8.0, 1.2, -3.9),
+	"calcada_pedras": Vector3(-4.0, 0.1, -5.0),
+	"painel_eletrico": Vector3(7.75, 1.45, -6.32),
+	"caderno_marquise": Vector3(12.4, 4.7, -6.05),
+}
 
 ## Posições no mundo (Godot). Mercado = prédio B (fachada em z = -6.5, x 2.5..15.5).
 const ORION_REST := Vector3(4.6, 0.15, 4.8)
@@ -89,6 +101,7 @@ func _spawn_props() -> void:
 		m.rotation.y = randf() * TAU
 		n.add_child(m)
 		n.add_child(BlobShadow.make(0.7, 0.4))
+		n.add_child(Scannable.make("item", str(PICKUPS[pid]["item"]), Vector3(0, 0.3, 0)))
 		_pickup_nodes[pid] = n
 	var gen: Node3D = (load(GERADOR) as PackedScene).instantiate()
 	gen.name = "Gerador"
@@ -104,6 +117,10 @@ func _spawn_props() -> void:
 	cs.position.y = 0.45
 	body.add_child(cs)
 	gen.add_child(body)
+	gen.add_child(Scannable.make("machine", MACHINE, Vector3(0, 0.6, 0)))
+	for tid: String in SCAN_SPOTS:
+		add_child(Scannable.make("target", tid, SCAN_SPOTS[tid]))
+	_spawn_notebook(SCAN_SPOTS["caderno_marquise"])
 	var pan: Node3D = (load(PAINEL) as PackedScene).instantiate()
 	pan.name = "Painel"
 	add_child(pan)
@@ -116,11 +133,28 @@ func _spawn_props() -> void:
 	add_child(_market_light)
 
 
+## Caderno na marquise (só o Orion alcança). TEMPORÁRIO: caixa simples até existir o GLB.
+func _spawn_notebook(pos: Vector3) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = "CadernoMarquise"
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.32, 0.06, 0.24)
+	mi.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.55, 0.3, 0.16)
+	mi.material_override = mat
+	add_child(mi)
+	mi.global_position = pos + Vector3(0, -0.1, 0)
+	mi.rotation.y = 0.35
+
+
 func _set_lights(on: bool) -> void:
-	for nm: String in ["LUZ_Mercado", "LUZ_Postes"]:
-		var n := env_root.find_child(nm, true, false) as MeshInstance3D
-		if n:
-			n.visible = on
+	var mercado := env_root.find_child("LUZ_Mercado", true, false) as MeshInstance3D
+	if mercado:
+		mercado.visible = on
+	var postes := env_root.find_child("LUZ_Postes", true, false) as MeshInstance3D
+	if postes:
+		postes.visible = on and Game.get_flag("postes_ligados")
 	_market_light.visible = on
 
 
@@ -138,6 +172,8 @@ func _candidates() -> Array:
 		out.append(["painel", "Analisar painel elétrico (Orion)", Vector3(PANEL_POS.x, 0.15, PANEL_POS.z + 0.6)])
 	if not Game.is_machine_repaired(MACHINE):
 		out.append(["gerador", "Reparar gerador", GEN_POS])
+	elif not Game.get_flag("postes_ligados"):
+		out.append(["postes", "Religar os postes (quadro)", Vector3(PANEL_POS.x, 0.15, PANEL_POS.z + 0.6)])
 	return out
 
 
@@ -199,6 +235,8 @@ func interact() -> void:
 			_analyze_panel()
 		"gerador":
 			_repair_generator()
+		"postes":
+			_open_posts_puzzle()
 		_:
 			_pick(_current)
 
@@ -256,6 +294,14 @@ func _repair_generator() -> void:
 	if not MachineRepair.is_diagnosed(MACHINE):
 		Events.toast("Peça ao Orion para analisar o painel elétrico do mercado primeiro.", "info")
 		return
+	if not Game.get_flag(str(DB.puzzles[INSULATION_PUZZLE].get("flag", ""))):
+		var pz := hud.open_puzzle(INSULATION_PUZZLE)
+		if pz:
+			Events.orion_say.emit("Espera! A fiação está descascada. Antes da partida, precisamos isolar esses fios.", "worried")
+			pz.finished.connect(func(id: String, ok: bool) -> void:
+				if ok and id == INSULATION_PUZZLE:
+					_repair_generator(), CONNECT_ONE_SHOT)
+		return
 	MachineRepair.install_components(MACHINE)
 	var reason := MachineRepair.block_reason(MACHINE)
 	if reason != "":
@@ -267,6 +313,18 @@ func _repair_generator() -> void:
 		_set_lights(true)
 		Game.set_flag("luzes_mercado")
 	_busy = false
+
+
+func _open_posts_puzzle() -> void:
+	var pz := hud.open_puzzle(POSTS_PUZZLE)
+	if pz == null:
+		return
+	if not Game.knowledge.is_discovered("document", "caderno_eletricista"):
+		Events.orion_say.emit("Um quadro separado só para os postes… alguém deve ter anotado como ligá-lo.", "curious")
+	pz.finished.connect(func(id: String, ok: bool) -> void:
+		if ok and id == POSTS_PUZZLE:
+			_set_lights(Game.get_flag("energia_mercado"))
+			Events.toast("Os postes da rua acenderam.", "quest"), CONNECT_ONE_SHOT)
 
 
 func save_game() -> void:

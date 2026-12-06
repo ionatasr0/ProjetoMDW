@@ -1,0 +1,67 @@
+{
+  "carro_velho": {
+    "name": "Carro abandonado",
+    "kind": "objeto",
+    "area": "mecanica",
+    "fragments": 1,
+    "mood": "curious",
+    "analysis": "Sedã dos anos 90 tomado pela ferrugem. O motor travou, mas a bateria de chumbo-ácido ainda guarda placas de chumbo aproveitáveis.",
+    "risk": "Vidro quebrado no banco do motorista. Revistar com cuidado."
+  },
+  "placa_mercado": {
+    "name": "Placa do Mercado Público",
+    "kind": "objeto",
+    "area": "construcao",
+    "fragments": 1,
+    "mood": "happy",
+    "analysis": "Letreiro de 1931 em argamassa de cal sobre tijolo maciço. Construções assim respiram e duram séculos se o telhado for cuidado.",
+    "risk": "Reboco solto acima da porta."
+  },
+  "trepadeira_fachada": {
+    "name": "Trepadeira na fachada",
+    "kind": "material",
+    "area": "biologia",
+    "fragments": 1,
+    "mood": "curious",
+    "analysis": "Planta trepadeira com raízes aéreas. Ela segura a umidade e abre fissuras no reboco, mas também dá sombra e abrigo a insetos polinizadores.",
+    "risk": "Nenhum risco imediato."
+  },
+  "poste_rua": {
+    "name": "Poste da rua",
+    "kind": "equipamento",
+    "area": "energia",
+    "fragments": 1,
+    "mood": "curious",
+    "analysis": "Poste de concreto com luminária de vapor de sódio. Os postes desta rua eram ligados por um quadro próprio, separado do mercado.",
+    "risk": "Fios caídos podem voltar a ter tensão quando o gerador ligar."
+  },
+  "painel_eletrico": {
+    "name": "Quadro de força do mercado",
+    "kind": "equipamento",
+    "area": "eletronica",
+    "fragments": 1,
+    "mood": "processing",
+    "analysis": "Quadro com disjuntores termomagnéticos e um barramento de cobre. Tem um circuito separado para os postes da rua.",
+    "risk": "Nunca mexa no barramento com o gerador ligado sem luvas isolantes."
+  },
+  "calcada_pedras": {
+    "name": "Calçada de paralelepípedos",
+    "kind": "material",
+    "area": "construcao",
+    "fragments": 1,
+    "mood": "curious",
+    "analysis": "Pedras de granito assentadas em areia, sem cimento. A água da chuva escoa pelas juntas, por isso a rua quase não alaga.",
+    "risk": "Pedras soltas: cuidado ao correr."
+  },
+  "caderno_marquise": {
+    "name": "Caderno na marquise",
+    "kind": "documento",
+    "area": "eletronica",
+    "fragments": 0,
+    "mood": "curious",
+    "document": "caderno_eletricista",
+    "needs_control": true,
+    "analysis": "Um caderno preso na marquise, alto demais para alcançar do chão. Digitalizando as páginas…",
+    "risk": "Marquise frágil: não suba nela."
+  }
+}

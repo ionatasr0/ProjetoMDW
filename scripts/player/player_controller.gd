@@ -15,6 +15,7 @@ const MODEL_SCENE := "res://assets/models/personagens/caio.glb"
 var joystick: Node = null          ## VirtualJoystick opcional (get_vector())
 var camera: Camera3D = null
 var run_held: bool = false         ## botão de correr (toque)
+var input_enabled: bool = true     ## false enquanto o jogador pilota o Orion ou usa o tablet
 var model: Node3D
 var anim: AnimationPlayer
 var _current_anim: String = ""
@@ -48,6 +49,8 @@ func _ready() -> void:
 
 func input_vector() -> Vector2:
 	var v := Vector2.ZERO
+	if not input_enabled:
+		return v
 	if joystick and joystick.has_method("get_vector"):
 		v = joystick.get_vector()
 	if v.length() < 0.05:

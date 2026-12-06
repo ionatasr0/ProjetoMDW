@@ -33,6 +33,28 @@ func _ready() -> void:
 		joy._move(Vector2(150 + joy.radius * 0.7, 500 - joy.radius * 0.3))
 		await get_tree().create_timer(walk).timeout
 		joy._reset()
+	var tab := ""
+	var pz := ""
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--tablet="):
+			tab = a.substr(9)
+		elif a.begins_with("--puzzle="):
+			pz = a.substr(9)
+	if OS.get_cmdline_user_args().has("--orion") or tab != "" or pz != "":
+		Game.set_flag("orion_ativo")
+		(scene.get_node("Missao") as MissaoMercado).apply_state()
+		(scene.get_node("Jogador") as Node3D).global_position = Vector3(5.6, 0.3, 3.8)
+		await get_tree().create_timer(0.8).timeout
+		var ctl: OrionController = scene.get_node("OrionCtl")
+		ctl.scan_time = 0.2
+		await ctl.scan()
+	var hud: GameHUD = scene.get_node("UI/HUD")
+	if tab != "":
+		hud.tablet.open(tab)
+	if pz != "":
+		hud.open_puzzle(pz)
+		if OS.get_cmdline_user_args().has("--hint"):
+			hud.puzzle.ask_hint()
 	await get_tree().create_timer(1.6).timeout
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(out)

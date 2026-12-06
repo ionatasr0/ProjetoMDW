@@ -15,7 +15,7 @@ func _ready() -> void:
 		test_data_integrity, test_inventory, test_survival, test_knowledge, test_crafting,
 		test_machine_repair, test_quests, test_settlement, test_party, test_dialogue,
 		test_save_roundtrip, test_save_corruption, test_puzzles_solvable, test_regions_layout,
-		test_cena_teste, test_missao_mercado,
+		test_cena_teste, test_missao_mercado, test_orion_brain, test_orion_cena,
 	]
 	for s in suites:
 		_current = s.get_method()
@@ -538,12 +538,28 @@ func test_missao_mercado() -> void:
 	await get_tree().physics_frame
 	await get_tree().process_frame
 	mission.interact()
-	await get_tree().create_timer(1.6).timeout
+	var hud: GameHUD = scene.get_node("UI/HUD")
+	check(hud.puzzle.is_open() and hud.puzzle.puzzle_id == MissaoMercado.INSULATION_PUZZLE, "enigma do isolante antes da partida")
+	check(not Game.is_machine_repaired("gerador_mercado"), "gerador não liga sem isolar os fios")
+	check(not hud.puzzle.choose(0), "material condutor é recusado")
+	check(hud.puzzle.choose(1), "borracha isola")
+	await get_tree().create_timer(2.8).timeout
 	check(Game.is_machine_repaired("gerador_mercado"), "gerador reparado")
 	check(Game.get_flag("luzes_mercado"), "luzes acesas")
 	check(Game.quests.is_completed("lab_mercado"), "missão concluída")
 	var luz := scene.get_node("Cenario").find_child("LUZ_Mercado", true, false) as Node3D
 	check(luz != null and luz.visible, "malha das luzes do mercado visível")
+	var postes := scene.get_node("Cenario").find_child("LUZ_Postes", true, false) as Node3D
+	check(postes != null and not postes.visible, "postes apagados antes do quadro")
+	go.call(Vector3(MissaoMercado.PANEL_POS.x, 0, MissaoMercado.PANEL_POS.z + 0.6))
+	await get_tree().physics_frame
+	await get_tree().process_frame
+	mission.interact()
+	check(hud.puzzle.is_open() and hud.puzzle.puzzle_id == MissaoMercado.POSTS_PUZZLE, "quadro dos postes abre o circuito")
+	hud.puzzle.solve_circuit_for_test()
+	check(hud.puzzle.solved and Game.get_flag("postes_ligados"), "circuito dos postes resolvido")
+	await get_tree().create_timer(1.3).timeout
+	check(postes.visible, "postes acesos depois do circuito")
 	scene.queue_free()
 	await get_tree().process_frame
 	# carregar: volta ao estado salvo (peças coletadas, gerador ainda quebrado)
@@ -563,3 +579,147 @@ func test_missao_mercado() -> void:
 	s2.queue_free()
 	await get_tree().process_frame
 	SaveManager.delete_slot(MissaoMercado.SAVE_SLOT)
+
+
+## LAB 03 — lógica do Orion (sem cena).
+func test_orion_brain() -> void:
+	var b := OrionBrain.new()
+	eq(OrionBrain.expression_for("processing"), 6, "humor processando → expressão 6")
+	eq(OrionBrain.expression_for("alert"), 4, "humor alerta → expressão 4")
+	check(DB.scan_targets.size() >= 6, "alvos de análise carregados")
+	var area := str(DB.items["fio_cobre"].get("area", ""))
+	var f0 := Game.knowledge.frag(area)
+	var bat0 := b.battery()
+	var r := b.analyze("item", "fio_cobre")
+	check(bool(r.get("ok", false)) and bool(r.get("new", false)), "primeira análise é nova")
+	eq(Game.knowledge.frag(area), f0 + 1, "análise nova dá fragmento da área")
+	check(Game.knowledge.is_discovered("item", "fio_cobre"), "análise registra descoberta")
+	check(b.battery() < bat0, "análise gasta bateria")
+	var r2 := b.analyze("item", "fio_cobre")
+	check(bool(r2.get("ok", false)) and not bool(r2.get("new", true)), "reanálise não é nova")
+	eq(Game.knowledge.frag(area), f0 + 1, "reanálise não repete fragmento")
+	check(not bool(b.analyze("target", "nao_existe").get("ok", true)), "alvo inexistente falha")
+	var rd := b.analyze("target", "caderno_marquise")
+	check(bool(rd.get("ok", false)) and Game.knowledge.is_discovered("document", "caderno_eletricista"), "alvo com documento lê o documento")
+	check(Game.get_flag("leu_caderno_eletricista"), "flag do documento")
+	eq(OrionBrain.discoveries().size(), 2, "registro lista 2 análises (documento à parte)")
+	Game.orion["battery"] = 1.0
+	eq(str(b.analyze("item", "sucata").get("reason", "")), "bateria", "sem bateria não analisa")
+	b.recharge(10.0)
+	check(b.battery() > 1.0, "bateria recarrega voando")
+	# dicas progressivas sem entregar a resposta
+	var hints: Array = DB.puzzles["circuito_postes"]["hints"]
+	for i in hints.size():
+		eq(b.hint("circuito_postes"), str(hints[i]), "dica %d" % (i + 1))
+	var extra := b.hint("circuito_postes")
+	check(extra != "" and not hints.has(extra), "depois das dicas, só encorajamento")
+	eq(b.hints_used("circuito_postes"), hints.size(), "dicas usadas contadas")
+	var fe := Game.knowledge.frag("energia")
+	check(b.reward_puzzle("circuito_postes"), "recompensa do enigma")
+	check(Game.get_flag("postes_ligados"), "enigma marca a flag")
+	eq(Game.knowledge.frag("energia"), fe + 1, "muitas dicas = 1 fragmento")
+	check(not b.reward_puzzle("circuito_postes"), "recompensa só uma vez")
+	# falas por regra com intervalo mínimo
+	check(b.say("idle", 1000.0, false) != "", "fala contextual")
+	eq(b.say("idle", 1010.0, false), "", "respeita o intervalo da fala")
+	check(b.say("idle", 1100.0, false) != "", "fala de novo após o intervalo")
+	# comunicação local + gancho opcional de IA
+	check(b.ask("ambiente").begins_with("Dia "), "relatório ambiental local")
+	b.responder = func(_t: String, _c: Dictionary) -> String: return "resposta externa"
+	eq(b.ask("ambiente"), "resposta externa", "gancho de IA opcional")
+	b.responder = func(_t: String, _c: Dictionary) -> String: return ""
+	check(b.ask("ambiente").begins_with("Dia "), "sem resposta externa, volta ao local")
+	# persistência
+	var d: Dictionary = Game.to_dict()
+	Game.new_game("sobrevivente")
+	Game.load_from_dict(d)
+	eq(b.hints_used("circuito_postes"), hints.size(), "dicas usadas sobrevivem ao save")
+
+
+## LAB 03 — Orion no mundo: análise, tablet, controle direto e enigmas.
+func test_orion_cena() -> void:
+	var scene: Node = (load("res://scenes/test/cena_teste.tscn") as PackedScene).instantiate()
+	get_tree().root.add_child(scene)
+	for i in 5:
+		await get_tree().physics_frame
+	var mission: MissaoMercado = scene.get_node("Missao")
+	var player: PlayerController = scene.get_node("Jogador")
+	var ctl: OrionController = scene.get_node("OrionCtl")
+	var hud: GameHUD = scene.get_node("UI/HUD")
+	var orion: OrionFollower = scene.get_node("Orion")
+	ctl.scan_time = 0.1
+	check(get_tree().get_nodes_in_group(Scannable.GROUP).size() >= 13, "alvos de análise na cena")
+	eq(str((await ctl.scan()).get("reason", "")), "indisponivel", "Orion desligado não analisa")
+	player.global_position = MissaoMercado.ORION_REST + Vector3(0.8, 0.2, 0)
+	await get_tree().physics_frame
+	mission.interact()
+	check(ctl.is_awake(), "Orion religado")
+	# análise do carro velho
+	player.global_position = Vector3(5.6, 0.3, 3.8)
+	for i in 3:
+		await get_tree().physics_frame
+	check(ctl.scan_hint().contains("Carro"), "botão mostra o alvo próximo (%s)" % ctl.scan_hint())
+	var fm := Game.knowledge.frag("mecanica")
+	var r: Dictionary = await ctl.scan()
+	check(bool(r.get("ok", false)) and str(r.get("name", "")) == "Carro abandonado", "Orion analisa o carro")
+	eq(Game.knowledge.frag("mecanica"), fm + 1, "análise vira conhecimento")
+	check(Game.quests.objective_done("lab_mercado", 0), "missão segue intacta")
+	# tablet
+	hud.open_window("orion")
+	check(hud.tablet.visible and get_tree().paused, "tablet abre e pausa o jogo")
+	for t: Array in OrionTablet.TABS:
+		hud.tablet.open_tab(str(t[0]))
+		check(hud.tablet._content.get_child_count() > 0, "aba %s tem conteúdo" % t[0])
+	hud.tablet.open_tab("descobertas")
+	var found := false
+	for c in hud.tablet._content.get_children():
+		if c is PanelContainer and str((c.get_child(0).get_child(0) as Label).text) == "Carro abandonado":
+			found = true
+	check(found, "descoberta aparece no tablet")
+	var node := ""
+	for k: String in DB.knowledge:
+		if str(DB.knowledge[k].get("area", "")) == "eletronica" and (DB.knowledge[k].get("requires", []) as Array).is_empty():
+			node = k
+			break
+	Game.knowledge.add_fragments("eletronica", 5)
+	hud.tablet.select_node(node)
+	check(hud.tablet.study_selected() and Game.knowledge.is_learned(node), "estudar pela árvore do tablet")
+	hud.tablet.close()
+	check(not get_tree().paused, "fechar o tablet despausa")
+	# controle direto até o caderno na marquise
+	player.global_position = Vector3(12.4, 0.3, -3.6)
+	for i in 3:
+		await get_tree().physics_frame
+	check(ctl.set_control(true), "entra no controle direto")
+	check(not player.input_enabled and ctl.camera.target == orion, "joystick e câmera passam para o Orion")
+	var goal: Vector3 = MissaoMercado.SCAN_SPOTS["caderno_marquise"]
+	var yaw: float = ctl.camera.global_rotation.y
+	for i in 300:
+		var to := goal - ctl.control_position()
+		if to.length() < 0.6:
+			break
+		var v := Vector3(to.x, 0, to.z).rotated(Vector3.UP, -yaw)
+		ctl.control_step(Vector2(v.x, v.z).limit_length(1.0), clampf(to.y, -1.0, 1.0), 1.0 / 30.0)
+		if i % 10 == 0:
+			await get_tree().process_frame
+	check(ctl.control_position().distance_to(goal) < 1.0, "Orion voou até a marquise (%.2f m)" % ctl.control_position().distance_to(goal))
+	for i in 40:
+		await get_tree().process_frame
+	var rc: Dictionary = await ctl.scan()
+	check(bool(rc.get("ok", false)) and Game.knowledge.is_discovered("document", "caderno_eletricista"), "Orion lê o caderno que só ele alcança")
+	check(ctl.brain.battery() < 100.0, "pilotar gasta bateria")
+	for i in 400:
+		ctl.control_step(Vector2(1, 0), 0.0, 1.0 / 30.0)
+	var off := ctl.control_position() - player.global_position
+	check(Vector2(off.x, off.z).length() <= OrionController.CONTROL_MAX_DIST + 0.01, "limite de sinal do controle")
+	check(ctl.set_control(false) and player.input_enabled and ctl.camera.target == player, "volta ao jogador")
+	# enigma de teclado e dica
+	var pz := hud.open_puzzle("teclado_farmacia")
+	check(pz != null and pz.is_open(), "teclado abre")
+	check(pz.ask_hint() == str(DB.puzzles["teclado_farmacia"]["hints"][0]), "dica do Orion no enigma")
+	check(not pz.enter_code("0000"), "senha errada recusada")
+	check(pz.enter_code(str(DB.puzzles["teclado_farmacia"]["code"])) and Game.inventory.count("antibiotico") >= 1, "senha certa dá a recompensa")
+	await get_tree().create_timer(1.2).timeout
+	check(not pz.is_open(), "enigma fecha sozinho depois de resolvido")
+	scene.queue_free()
+	await get_tree().process_frame

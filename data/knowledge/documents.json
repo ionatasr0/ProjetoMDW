@@ -1,29 +1,262 @@
 {
-  "bilhete_caio": {"title": "Bilhete na geladeira", "kind": "bilhete", "text": "Caio,\nfui com seu tio buscar remédio em Cabrança. Volto antes de escurecer. Fique em casa, tranque a porta e não abra pra ninguém que não falar seu nome.\nTe amo.\n— Mãe\n\n(A data no canto é de dois anos atrás.)", "knowledge": {}, "flags": ["leu_bilhete"]},
-  "manual_primeiros_socorros": {"title": "Manual de Primeiros Socorros — Defesa Civil", "kind": "livro", "text": "1. Garanta sua segurança antes de ajudar.\n2. Sangramento: pressione o ferimento com um pano limpo por vários minutos. Não retire o pano se ele encharcar — coloque outro por cima.\n3. Ferimentos sujos infeccionam: lave com água limpa e use antisséptico.\n4. Febre persistente após um ferimento é sinal de infecção.\n5. Hidrate o ferido.", "knowledge": {"medicina": 2}},
-  "livro_fisica_escolar": {"title": "Física — Ensino Médio, Vol. 1", "kind": "livro", "text": "Capítulo 4 — Alavancas.\nUma gangorra, um alicate e um remo são alavancas. A força aplicada vezes a distância ao ponto de apoio é igual à força resultante vezes a sua distância.\n\nCapítulo 7 — Eletricidade.\nCorrente elétrica é o fluxo ordenado de cargas. Materiais como o cobre conduzem bem; borracha e plástico isolam.\n\n(Nas margens, alguém desenhou um foguete.)", "knowledge": {"fisica": 2, "eletronica": 1}},
-  "cartaz_defesa_civil": {"title": "Cartaz da Defesa Civil", "kind": "cartaz", "text": "ALERTA SANITÁRIO — SÍNDROME DO SILÊNCIO\nSintomas: perda da fala, sensibilidade a luz e som, agressividade.\nEVITE contato com pessoas sintomáticas.\nNÃO beba água da lagoa sem ferver.\nAguarde instruções pelo rádio.", "knowledge": {"biologia": 1}},
-  "relatorio_van_mare": {"title": "Relatório de transporte — Instituto Maré", "kind": "relatorio", "text": "INSTITUTO MARÉ — Transporte de equipamento\nItem: Unidade ORION (protótipo educacional), modo de hibernação.\nDestino: Escola Estadual do Pontal da Lagoa.\nResponsável: Dra. Helena Vasconcelos.\nObservação manuscrita: 'Se algo acontecer comigo, ele precisa chegar às mãos de alguém. Ele sabe o que nós esquecemos.'\n\nA bateria da maleta foi removida para o transporte.", "knowledge": {"computacao": 1}, "flags": ["sabe_de_orion"]},
-  "manual_gerador": {"title": "Manual do gerador GX-35", "kind": "manual", "text": "Antes de dar partida:\n— Verifique combustível.\n— Verifique a vela de ignição (substitua se carbonizada).\n— Nunca opere com fiação exposta: isole os condutores com material isolante adequado.\n— Use chave de boca/inglesa para fixar terminais.", "knowledge": {"eletronica": 1, "mecanica": 1}},
-  "caderno_pescador": {"title": "Caderno de um pescador", "kind": "diario", "text": "A tainha corre quando o vento vira sul. O mangue da lagoa é berçário — por isso a gente nunca jogava rede ali.\nPlantei feijão no quintal com as cinzas do fogão. Cresceu que é uma beleza.", "knowledge": {"agricultura": 1, "biologia": 1}},
-  "bilhete_farmaceutico": {"title": "Bilhete do farmacêutico", "kind": "bilhete", "text": "Seu Juca, a senha do cofre de controlados é o ano em que a farmácia abriu — tá na placa da entrada, não esquece de novo!\n\n(Uma placa desbotada lá fora diz: 'Farmácia Trapiche — desde 1987'.)", "knowledge": {}, "flags": ["sabe_senha_farmacia"]},
-  "receituario_farmacia": {"title": "Guia de medicamentos da farmácia", "kind": "livro", "text": "Analgésicos aliviam dor e febre, mas não tratam a causa.\nAntibióticos: apenas contra bactérias; completar o tratamento.\nNunca combine medicamentos sem orientação.\nPlantas medicinais têm princípios ativos reais — e também doses tóxicas.", "knowledge": {"medicina": 2}},
-  "manual_oficina": {"title": "Manual de manutenção automotiva", "kind": "manual", "text": "Motor não pega? Cheque na ordem: bateria, combustível, faísca (velas), compressão.\nPneu furado: troque pelo estepe; aperte as porcas em estrela.", "knowledge": {"mecanica": 2}},
-  "mapa_rodoviario": {"title": "Mapa rodoviário dobrado", "kind": "mapa", "text": "A via costeira liga o Pontal da Lagoa à Passagem do Trapiche e segue até o Cais Velho. Do Trapiche, a avenida sobe para o centro de Cabrança.\nAlguém circulou o Instituto Maré em vermelho.", "knowledge": {"engenharia": 1}, "flags": ["mapa_rodoviario"]},
-  "revista_eletronica": {"title": "Revista 'Faça Você Mesmo' nº 112", "kind": "revista", "text": "Monte seu próprio circuito! Em série, a corrente é a mesma em todos os componentes; em paralelo, a tensão é a mesma. Capacitores armazenam carga; resistores limitam corrente.\nBônus: como converter energia solar com sucata de calculadoras.", "knowledge": {"eletronica": 2, "energia": 1}},
-  "diario_bordo": {"title": "Diário de bordo — Capitania", "kind": "diario", "text": "Dia 3 do Silêncio: perdemos contato com Cabrança. O rádio pifou depois do raio.\nDia 9: os drones do Instituto estão atirando em qualquer coisa que se mexe no centro.\nDia 15: Neide organizou a troca de peixe por remédio. Lívia ficou de guarda.\nDia 40: ainda esperamos uma voz no rádio.", "knowledge": {"fisica": 1}},
-  "manual_radioamador": {"title": "Manual do Radioamador", "kind": "livro", "text": "A antena converte a onda eletromagnética em corrente elétrica. Para cada frequência, há um comprimento ideal de antena. Um transmissor precisa de energia estável, um circuito oscilador e uma antena bem posicionada — quanto mais alta, maior o alcance.", "knowledge": {"fisica": 2, "eletronica": 1}},
-  "cartilha_hidroponia": {"title": "Cartilha: horta em pequenos espaços", "kind": "livro", "text": "Canteiros elevados drenam melhor. Restos de comida viram composto em semanas. Feijão devolve nitrogênio ao solo — alterne com milho.", "knowledge": {"agricultura": 2}},
-  "log_guindaste": {"title": "Registro de manutenção do guindaste", "kind": "relatorio", "text": "Cabo de aço substituído. Contrapeso recalculado: momento da carga deve ser menor que o momento do contrapeso. Treliça verificada — triângulos sem deformação.", "knowledge": {"engenharia": 2, "construcao": 1}},
-  "apostila_quimica": {"title": "Apostila de Química — Cursinho", "kind": "livro", "text": "Soluções: soluto + solvente. Destilação separa por ponto de ebulição. Filtração separa sólidos de líquidos. O carvão ativado retém impurezas por adsorção.\nSegurança: nunca misture produtos de limpeza.", "knowledge": {"quimica": 2}},
-  "prontuario_hospital": {"title": "Prontuário — Paciente 0412", "kind": "relatorio", "text": "Hospital Santa Luzia — Isolamento.\nPaciente com afasia súbita, fotofobia, agressividade crescente. Exames mostram agregados de partículas metálicas no tronco encefálico.\nResposta parcial a imunoterapia experimental fornecida pelo Instituto Maré.\nAnotação: amostras guardadas no cofre da ala B. Código 0712 (data de admissão).", "knowledge": {"medicina": 2, "biologia": 2}, "flags": ["sabe_codigo_hospital"]},
-  "memorando_mare_1": {"title": "Memorando interno — Projeto Maré", "kind": "relatorio", "text": "Objetivo: nanoagentes NB-7 capazes de decompor microplásticos na Lagoa Mundaú e no litoral.\nResultado: degradação de 94% em tanques de teste.\nRisco: em temperaturas acima de 31 °C observou-se agregação inesperada. Solicito suspensão dos testes em campo. — H. Vasconcelos\n\nResposta da diretoria: 'Negado. Prazos.'", "knowledge": {"biologia": 2, "quimica": 1}},
-  "memorando_mare_2": {"title": "Nota colada no servidor", "kind": "bilhete", "text": "Para quem for reiniciar o servidor: a senha segue a sequência que a Helena adora — cada número é a soma dos dois anteriores. 1, 1, 2, 3, 5, 8, ... o próximo número é a senha.", "knowledge": {"computacao": 1}, "flags": ["sabe_senha_servidor"]},
-  "relatorio_nb7": {"title": "Relatório NB-7 — CONFIDENCIAL", "kind": "relatorio", "text": "Após a tempestade de março, um tanque de contenção rompeu. O NB-7 atingiu a lagoa. Em 72 h, primeiros casos de afasia na região.\nO NB-7 foi projetado com um desligamento: um padrão de sinal de rádio que desativa os nanoagentes. Mas ele não alcança agentes dentro de tecido vivo sem um soro que os exponha.\nSoro + sinal = Contrassinal. Fórmula incompleta no laboratório B.", "knowledge": {"biologia": 3, "fisica": 1}, "flags": ["sabe_origem"]},
-  "diario_helena": {"title": "Diário da Dra. Helena Vasconcelos", "kind": "diario", "text": "Eles vão enterrar o desligamento junto com a culpa. Gravei tudo o que sei em Orion — não só o NB-7: medicina, agricultura, engenharia, música, poesia. Se a gente cair, que alguém aprenda de novo.\nOrion, se você estiver lendo isto por alguém: obrigado. Ensine com paciência. Erre com honestidade. Cuide de quem cuidar de você.", "knowledge": {"computacao": 2}, "flags": ["leu_diario_helena"]},
-  "tese_contrassinal": {"title": "Rascunho: Protocolo Contrassinal", "kind": "relatorio", "text": "1. Coletar amostras de NB-7 agregado (pacientes avançados).\n2. Produzir soro que se ligue à proteína de superfície dos agentes.\n3. Codificar o padrão de desligamento em memória e acoplar ao soro estabilizado.\n4. Transmitir o sinal em larga escala a partir de uma torre alta.\n(Ficção de MDW: nenhum destes passos descreve um procedimento real.)", "knowledge": {"biologia": 3, "fisica": 2}},
-  "manual_energia_solar": {"title": "Guia prático de energia solar", "kind": "livro", "text": "Painéis voltados para o norte (no hemisfério sul) e inclinados próximos à latitude local rendem mais. Use controlador de carga e baterias. Sombras parciais derrubam a produção do painel inteiro.", "knowledge": {"energia": 3}},
-  "apostila_computacao": {"title": "Lógica de Programação — Apostila", "kind": "livro", "text": "Algoritmos são sequências finitas de passos. Dados binários: tudo é 0 ou 1. Uma rede conecta dispositivos que trocam pacotes com endereços.", "knowledge": {"computacao": 2}},
-  "livro_construcao": {"title": "Manual do Construtor", "kind": "livro", "text": "Fundação, estrutura, vedação e cobertura — nessa ordem. Vigas trabalham à flexão; pilares, à compressão. Telhado precisa de inclinação para escoar a chuva.", "knowledge": {"construcao": 3, "engenharia": 1}},
-  "cartilha_agricola": {"title": "Cartilha da Agricultura Familiar", "kind": "livro", "text": "Rotação de culturas preserva o solo. Irrigação por gotejamento economiza água. Sementes crioulas guardadas de um ano para o outro garantem a próxima safra.", "knowledge": {"agricultura": 2, "biologia": 1}}
+  "bilhete_caio": {
+    "title": "Bilhete na geladeira",
+    "kind": "bilhete",
+    "text": "Caio,\nfui com seu tio buscar remédio em Cabrança. Volto antes de escurecer. Fique em casa, tranque a porta e não abra pra ninguém que não falar seu nome.\nTe amo.\n— Mãe\n\n(A data no canto é de dois anos atrás.)",
+    "knowledge": {},
+    "flags": [
+      "leu_bilhete"
+    ]
+  },
+  "manual_primeiros_socorros": {
+    "title": "Manual de Primeiros Socorros — Defesa Civil",
+    "kind": "livro",
+    "text": "1. Garanta sua segurança antes de ajudar.\n2. Sangramento: pressione o ferimento com um pano limpo por vários minutos. Não retire o pano se ele encharcar — coloque outro por cima.\n3. Ferimentos sujos infeccionam: lave com água limpa e use antisséptico.\n4. Febre persistente após um ferimento é sinal de infecção.\n5. Hidrate o ferido.",
+    "knowledge": {
+      "medicina": 2
+    }
+  },
+  "livro_fisica_escolar": {
+    "title": "Física — Ensino Médio, Vol. 1",
+    "kind": "livro",
+    "text": "Capítulo 4 — Alavancas.\nUma gangorra, um alicate e um remo são alavancas. A força aplicada vezes a distância ao ponto de apoio é igual à força resultante vezes a sua distância.\n\nCapítulo 7 — Eletricidade.\nCorrente elétrica é o fluxo ordenado de cargas. Materiais como o cobre conduzem bem; borracha e plástico isolam.\n\n(Nas margens, alguém desenhou um foguete.)",
+    "knowledge": {
+      "fisica": 2,
+      "eletronica": 1
+    }
+  },
+  "cartaz_defesa_civil": {
+    "title": "Cartaz da Defesa Civil",
+    "kind": "cartaz",
+    "text": "ALERTA SANITÁRIO — SÍNDROME DO SILÊNCIO\nSintomas: perda da fala, sensibilidade a luz e som, agressividade.\nEVITE contato com pessoas sintomáticas.\nNÃO beba água da lagoa sem ferver.\nAguarde instruções pelo rádio.",
+    "knowledge": {
+      "biologia": 1
+    }
+  },
+  "relatorio_van_mare": {
+    "title": "Relatório de transporte — Instituto Maré",
+    "kind": "relatorio",
+    "text": "INSTITUTO MARÉ — Transporte de equipamento\nItem: Unidade ORION (protótipo educacional), modo de hibernação.\nDestino: Escola Estadual do Pontal da Lagoa.\nResponsável: Dra. Helena Vasconcelos.\nObservação manuscrita: 'Se algo acontecer comigo, ele precisa chegar às mãos de alguém. Ele sabe o que nós esquecemos.'\n\nA bateria da maleta foi removida para o transporte.",
+    "knowledge": {
+      "computacao": 1
+    },
+    "flags": [
+      "sabe_de_orion"
+    ]
+  },
+  "manual_gerador": {
+    "title": "Manual do gerador GX-35",
+    "kind": "manual",
+    "text": "Antes de dar partida:\n— Verifique combustível.\n— Verifique a vela de ignição (substitua se carbonizada).\n— Nunca opere com fiação exposta: isole os condutores com material isolante adequado.\n— Use chave de boca/inglesa para fixar terminais.",
+    "knowledge": {
+      "eletronica": 1,
+      "mecanica": 1
+    }
+  },
+  "caderno_pescador": {
+    "title": "Caderno de um pescador",
+    "kind": "diario",
+    "text": "A tainha corre quando o vento vira sul. O mangue da lagoa é berçário — por isso a gente nunca jogava rede ali.\nPlantei feijão no quintal com as cinzas do fogão. Cresceu que é uma beleza.",
+    "knowledge": {
+      "agricultura": 1,
+      "biologia": 1
+    }
+  },
+  "bilhete_farmaceutico": {
+    "title": "Bilhete do farmacêutico",
+    "kind": "bilhete",
+    "text": "Seu Juca, a senha do cofre de controlados é o ano em que a farmácia abriu — tá na placa da entrada, não esquece de novo!\n\n(Uma placa desbotada lá fora diz: 'Farmácia Trapiche — desde 1987'.)",
+    "knowledge": {},
+    "flags": [
+      "sabe_senha_farmacia"
+    ]
+  },
+  "receituario_farmacia": {
+    "title": "Guia de medicamentos da farmácia",
+    "kind": "livro",
+    "text": "Analgésicos aliviam dor e febre, mas não tratam a causa.\nAntibióticos: apenas contra bactérias; completar o tratamento.\nNunca combine medicamentos sem orientação.\nPlantas medicinais têm princípios ativos reais — e também doses tóxicas.",
+    "knowledge": {
+      "medicina": 2
+    }
+  },
+  "manual_oficina": {
+    "title": "Manual de manutenção automotiva",
+    "kind": "manual",
+    "text": "Motor não pega? Cheque na ordem: bateria, combustível, faísca (velas), compressão.\nPneu furado: troque pelo estepe; aperte as porcas em estrela.",
+    "knowledge": {
+      "mecanica": 2
+    }
+  },
+  "mapa_rodoviario": {
+    "title": "Mapa rodoviário dobrado",
+    "kind": "mapa",
+    "text": "A via costeira liga o Pontal da Lagoa à Passagem do Trapiche e segue até o Cais Velho. Do Trapiche, a avenida sobe para o centro de Cabrança.\nAlguém circulou o Instituto Maré em vermelho.",
+    "knowledge": {
+      "engenharia": 1
+    },
+    "flags": [
+      "mapa_rodoviario"
+    ]
+  },
+  "revista_eletronica": {
+    "title": "Revista 'Faça Você Mesmo' nº 112",
+    "kind": "revista",
+    "text": "Monte seu próprio circuito! Em série, a corrente é a mesma em todos os componentes; em paralelo, a tensão é a mesma. Capacitores armazenam carga; resistores limitam corrente.\nBônus: como converter energia solar com sucata de calculadoras.",
+    "knowledge": {
+      "eletronica": 2,
+      "energia": 1
+    }
+  },
+  "diario_bordo": {
+    "title": "Diário de bordo — Capitania",
+    "kind": "diario",
+    "text": "Dia 3 do Silêncio: perdemos contato com Cabrança. O rádio pifou depois do raio.\nDia 9: os drones do Instituto estão atirando em qualquer coisa que se mexe no centro.\nDia 15: Neide organizou a troca de peixe por remédio. Lívia ficou de guarda.\nDia 40: ainda esperamos uma voz no rádio.",
+    "knowledge": {
+      "fisica": 1
+    }
+  },
+  "manual_radioamador": {
+    "title": "Manual do Radioamador",
+    "kind": "livro",
+    "text": "A antena converte a onda eletromagnética em corrente elétrica. Para cada frequência, há um comprimento ideal de antena. Um transmissor precisa de energia estável, um circuito oscilador e uma antena bem posicionada — quanto mais alta, maior o alcance.",
+    "knowledge": {
+      "fisica": 2,
+      "eletronica": 1
+    }
+  },
+  "cartilha_hidroponia": {
+    "title": "Cartilha: horta em pequenos espaços",
+    "kind": "livro",
+    "text": "Canteiros elevados drenam melhor. Restos de comida viram composto em semanas. Feijão devolve nitrogênio ao solo — alterne com milho.",
+    "knowledge": {
+      "agricultura": 2
+    }
+  },
+  "log_guindaste": {
+    "title": "Registro de manutenção do guindaste",
+    "kind": "relatorio",
+    "text": "Cabo de aço substituído. Contrapeso recalculado: momento da carga deve ser menor que o momento do contrapeso. Treliça verificada — triângulos sem deformação.",
+    "knowledge": {
+      "engenharia": 2,
+      "construcao": 1
+    }
+  },
+  "apostila_quimica": {
+    "title": "Apostila de Química — Cursinho",
+    "kind": "livro",
+    "text": "Soluções: soluto + solvente. Destilação separa por ponto de ebulição. Filtração separa sólidos de líquidos. O carvão ativado retém impurezas por adsorção.\nSegurança: nunca misture produtos de limpeza.",
+    "knowledge": {
+      "quimica": 2
+    }
+  },
+  "prontuario_hospital": {
+    "title": "Prontuário — Paciente 0412",
+    "kind": "relatorio",
+    "text": "Hospital Santa Luzia — Isolamento.\nPaciente com afasia súbita, fotofobia, agressividade crescente. Exames mostram agregados de partículas metálicas no tronco encefálico.\nResposta parcial a imunoterapia experimental fornecida pelo Instituto Maré.\nAnotação: amostras guardadas no cofre da ala B. Código 0712 (data de admissão).",
+    "knowledge": {
+      "medicina": 2,
+      "biologia": 2
+    },
+    "flags": [
+      "sabe_codigo_hospital"
+    ]
+  },
+  "memorando_mare_1": {
+    "title": "Memorando interno — Projeto Maré",
+    "kind": "relatorio",
+    "text": "Objetivo: nanoagentes NB-7 capazes de decompor microplásticos na Lagoa Mundaú e no litoral.\nResultado: degradação de 94% em tanques de teste.\nRisco: em temperaturas acima de 31 °C observou-se agregação inesperada. Solicito suspensão dos testes em campo. — H. Vasconcelos\n\nResposta da diretoria: 'Negado. Prazos.'",
+    "knowledge": {
+      "biologia": 2,
+      "quimica": 1
+    }
+  },
+  "memorando_mare_2": {
+    "title": "Nota colada no servidor",
+    "kind": "bilhete",
+    "text": "Para quem for reiniciar o servidor: a senha segue a sequência que a Helena adora — cada número é a soma dos dois anteriores. 1, 1, 2, 3, 5, 8, ... o próximo número é a senha.",
+    "knowledge": {
+      "computacao": 1
+    },
+    "flags": [
+      "sabe_senha_servidor"
+    ]
+  },
+  "relatorio_nb7": {
+    "title": "Relatório NB-7 — CONFIDENCIAL",
+    "kind": "relatorio",
+    "text": "Após a tempestade de março, um tanque de contenção rompeu. O NB-7 atingiu a lagoa. Em 72 h, primeiros casos de afasia na região.\nO NB-7 foi projetado com um desligamento: um padrão de sinal de rádio que desativa os nanoagentes. Mas ele não alcança agentes dentro de tecido vivo sem um soro que os exponha.\nSoro + sinal = Contrassinal. Fórmula incompleta no laboratório B.",
+    "knowledge": {
+      "biologia": 3,
+      "fisica": 1
+    },
+    "flags": [
+      "sabe_origem"
+    ]
+  },
+  "diario_helena": {
+    "title": "Diário da Dra. Helena Vasconcelos",
+    "kind": "diario",
+    "text": "Eles vão enterrar o desligamento junto com a culpa. Gravei tudo o que sei em Orion — não só o NB-7: medicina, agricultura, engenharia, música, poesia. Se a gente cair, que alguém aprenda de novo.\nOrion, se você estiver lendo isto por alguém: obrigado. Ensine com paciência. Erre com honestidade. Cuide de quem cuidar de você.",
+    "knowledge": {
+      "computacao": 2
+    },
+    "flags": [
+      "leu_diario_helena"
+    ]
+  },
+  "tese_contrassinal": {
+    "title": "Rascunho: Protocolo Contrassinal",
+    "kind": "relatorio",
+    "text": "1. Coletar amostras de NB-7 agregado (pacientes avançados).\n2. Produzir soro que se ligue à proteína de superfície dos agentes.\n3. Codificar o padrão de desligamento em memória e acoplar ao soro estabilizado.\n4. Transmitir o sinal em larga escala a partir de uma torre alta.\n(Ficção de MDW: nenhum destes passos descreve um procedimento real.)",
+    "knowledge": {
+      "biologia": 3,
+      "fisica": 2
+    }
+  },
+  "manual_energia_solar": {
+    "title": "Guia prático de energia solar",
+    "kind": "livro",
+    "text": "Painéis voltados para o norte (no hemisfério sul) e inclinados próximos à latitude local rendem mais. Use controlador de carga e baterias. Sombras parciais derrubam a produção do painel inteiro.",
+    "knowledge": {
+      "energia": 3
+    }
+  },
+  "apostila_computacao": {
+    "title": "Lógica de Programação — Apostila",
+    "kind": "livro",
+    "text": "Algoritmos são sequências finitas de passos. Dados binários: tudo é 0 ou 1. Uma rede conecta dispositivos que trocam pacotes com endereços.",
+    "knowledge": {
+      "computacao": 2
+    }
+  },
+  "livro_construcao": {
+    "title": "Manual do Construtor",
+    "kind": "livro",
+    "text": "Fundação, estrutura, vedação e cobertura — nessa ordem. Vigas trabalham à flexão; pilares, à compressão. Telhado precisa de inclinação para escoar a chuva.",
+    "knowledge": {
+      "construcao": 3,
+      "engenharia": 1
+    }
+  },
+  "cartilha_agricola": {
+    "title": "Cartilha da Agricultura Familiar",
+    "kind": "livro",
+    "text": "Rotação de culturas preserva o solo. Irrigação por gotejamento economiza água. Sementes crioulas guardadas de um ano para o outro garantem a próxima safra.",
+    "knowledge": {
+      "agricultura": 2,
+      "biologia": 1
+    }
+  },
+  "caderno_eletricista": {
+    "title": "Caderno do eletricista",
+    "kind": "caderno",
+    "text": "Serviço do mercado — quadro dos postes.\n\nOs postes da rua têm quadro próprio, ao lado do quadro do mercado. Se o gerador voltar, ligar o mercado primeiro e só depois os postes, girando os segmentos do quadro até a energia chegar no disjuntor geral.\n\nNo dia do apagão mandaram desligar tudo às pressas. Ninguém explicou o porquê. Guardei este caderno aqui em cima pra não molhar.\n\n— Seu Nonato, eletricista",
+    "knowledge": {
+      "eletronica": 1,
+      "energia": 1
+    },
+    "flags": [
+      "leu_caderno_eletricista"
+    ]
+  }
 }

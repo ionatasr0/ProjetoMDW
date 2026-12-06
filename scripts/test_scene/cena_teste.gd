@@ -20,6 +20,7 @@ var joystick: VirtualJoystick
 var perf: PerfPanel
 var hud: GameHUD
 var mission: MissaoMercado
+var orion_ctl: OrionController
 
 
 func _ready() -> void:
@@ -49,6 +50,11 @@ func _ready() -> void:
 	camera.make_current()
 	player.camera = camera
 	_build_ui()
+	orion_ctl = OrionController.new()
+	orion_ctl.name = "OrionCtl"
+	add_child(orion_ctl)
+	orion_ctl.setup(orion, player, camera, joystick)
+	hud.attach_orion(orion_ctl)
 	mission = MissaoMercado.new()
 	mission.name = "Missao"
 	add_child(mission)

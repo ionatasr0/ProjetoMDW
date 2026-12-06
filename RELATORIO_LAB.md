@@ -1,67 +1,66 @@
 # RELATÓRIO DE LAB — MDW
 
-**Sessão:** 2026-12-06 (LAB 01b) · **Branch:** `ccr-8cc94732-wp5bxw` · **Parada:** item 4 concluído (regra de parada).
-
-## Ponto de partida (medido pelo proprietário no Galaxy M34)
-Cena de teste anterior: **30 FPS, CPU 11,5 ms, 68 draw calls** (dado do proprietário, não medido por mim).
+**Sessão:** 2026-12-06 (LAB 03 — Orion) · **Branch:** `ccr-8cc94732-wp5bxw` · **Parada:** LAB 03 concluído (regra de parada).
 
 ## 1. O que foi implementado
 
-**Câmera** (`scripts/player/camera_rig.gd`): FOV 40°, inclinação 40°, giro 45° (rua em diagonal, fachadas visíveis),
-distância 13,5 m (jogador ≈ 1/6,5 da altura em 720p, medido na captura), zoom por pinça / roda / gesto com limites
-8–22 m, seguimento e zoom com amortecimento exponencial.
-**Janela de visão**: `shaders/see_through.gdshaderinc` — tudo que estiver entre a câmera e o jogador (telhados,
-troncos, copas, carro) vira pontilhado semitransparente num círculo em volta dele (funciona com malhas combinadas).
-Copas a < 12 m da câmera somem em pontilhado (nunca cobrem a tela). O chão nunca some.
+**Cérebro local do Orion** (`scripts/orion/orion_brain.gd`, RefCounted, sem internet):
+- Análise de itens, máquinas e alvos do mundo (`data/knowledge/scan_targets.json`, 7 novos): na primeira vez registra a
+  descoberta e dá fragmentos da área; alvo com documento lê o documento. Cada análise gasta 4% de bateria.
+- Humor → expressão da tela (repouso, feliz, curioso, preocupado, alerta, confuso, processando, triste).
+- Falas por regras com intervalo mínimo (`orion_lines.json`, 7 gatilhos novos) e checagem a cada 3 s (não a cada quadro):
+  bateria baixa, saúde, sede, fome, noite, ocioso.
+- Dicas progressivas de enigmas; depois da última, só encorajamento (nunca a resposta). Menos dicas = mais conhecimento.
+- Comunicação (`ask`): ambiente, missão, bateria. **Gancho de IA opcional** (`responder: Callable`) — se vazio, usa o local.
+- Monitoramento ambiental e de riscos (`environment_report`). Estado (bateria, humor, dicas) salvo em `Game.orion`.
 
-**Polimento**: folhas/capim/trepadeira com alfa suavizado na textura + correção de alfa por nível de mip no shader
-(menos serrilhado e listras); folíolos maiores; grama quente e menos saturada; faixa de terra seca nas bordas e
-manchas no capim; calçada com pedras de 25 cm e 5 tons; sombra-mancha mais suave (Caio, Orion, caixas, gerador).
-Lightmaps re-assados.
+**No mundo** (`scripts/orion/orion_controller.gd`, `scannable.gd`):
+- 13 alvos na cena de teste: as 5 caixas (item), o gerador (máquina), carro, placa, trepadeira, poste, calçada,
+  quadro de força e um **caderno na marquise que só o Orion alcança**.
+- Botão **ANALISAR** (tecla Q): o Orion voa até o alvo, mostra "processando" e fala a análise + risco.
+- **Controle direto** (botão PILOTAR / tecla G): joystick e câmera passam para o Orion; SUBIR/DESCER;
+  desliza nas paredes (raio de colisão); limite de sinal de 20 m; gasta 1,2%/s de bateria e devolve o controle a 0%.
 
-**HUD** (`scripts/ui/hud.gd`, estética própria): retrato 3D do Caio (renderizado 1 vez), nível, barras de saúde,
-energia, sede e contaminação (dados reais do `Survival`), menu lateral (Inventário, Fabricar, Assentamento,
-Conhecimento, Orion — janelas com dados reais/resumos), região fictícia "Vila do Trapiche" + relógio, minimapa
-circular (gira com a câmera, marca o próximo objetivo), lista da missão (coletas agrupadas), hotbar de 7 espaços
-(inventário real), botões USAR (contextual) e CORRER, **FPS + ms sempre visíveis no topo** (toque abre o painel
-completo com escala 3D), avisos e balão de fala do Orion, botões Salvar/Carregar.
+**Interface** (estética âmbar própria, desenhada por código):
+- **Tablet** (`scripts/ui/orion_tablet.gd`, botão Orion/Conhecimento ou Tab): Missões, **Conhecimento** (árvore por área com
+  linhas de requisito e botão Estudar), Descobertas, Documentos, Receitas, **Mapa** (jogador, Orion, objetivo, alvos
+  analisados/não analisados), Orion (estado, monitoramento, perguntas). Pausa o jogo enquanto aberto.
+- **Enigmas** (`scripts/ui/puzzle_panel.gd`): circuito (toque gira as peças, energia acende), material e teclado, com
+  "Dica do Orion".
 
-**Missão "Reativar o Mercado Público"** (`data/quests/quests.json` → `lab_mercado`, `data/config/machines.json` →
-`gerador_mercado`, `scripts/test_scene/missao_mercado.gd`), usando QuestSystem, Inventory, MachineRepair, Game e SaveManager:
-1. Encontrar o Orion (desligado e tombado perto do carro) → USAR religa e ele passa a seguir.
-2. Coletar 5 componentes em caixas pela rua (vela, 2 fios de cobre, combustível, chave inglesa).
-3. Orion voa até o painel elétrico do mercado, mostra o rosto "processando" e diagnostica (exige as peças antes).
-4. Reparar o gerador (instala peças, exige chave inglesa).
-5. Luzes do mercado e dos postes acendem (+ luz pontual quente) → missão concluída.
-Salvar grava inventário, missão, flags, máquinas, caixas coletadas e posição; Carregar recarrega a cena nesse estado.
+**Missão ampliada** (`missao_mercado.gd`):
+- Antes de dar partida no gerador: enigma **isolante_gerador** (fios descascados → borracha).
+- Depois do gerador: novo enigma **circuito_postes** no quadro ao lado do painel acende os postes da rua.
+- O caderno da marquise (`caderno_eletricista`) conta como ligar o quadro e dá uma pista da história.
 
-**Arte nova (original, Blender)**: placa "MERCADO PÚBLICO — Vila do Trapiche · 1931", luzes das portas e postes,
-`gerador.glb`, `painel_eletrico.glb`, `caixa_item.glb` (`tools/blender/build_props_missao.py`). Registrado no `ASSET_MANIFEST.md`.
+## 2. Testado de verdade
 
-## 2. O que foi testado de verdade
-- Testes headless: **370 passaram, 0 falharam** (local e no GitHub Actions). Novos: câmera 45°/zoom limitado/HUD;
-  missão de ponta a ponta (religar Orion, painel recusa sem peças, coleta, diagnóstico, reparo, luzes, conclusão) e
-  **salvar no meio → concluir → carregar → estado do save restaurado** (Orion ativo, inventário, progresso, caixas sumidas, gerador quebrado).
-- Capturas reais (Xvfb): `docs/screenshots/lab01b_hud_compat.png`, `lab01b_mercado_luzes.png`.
+- `timeout 400 godot --headless --path . res://tests/test_runner.tscn -- --no-smoke` → **442 passaram, 0 falharam**
+  (antes: 370). Novas suítes: `test_orion_brain` (análise, bateria, dicas, recompensa, falas, gancho de IA, save) e
+  `test_orion_cena` (análise na cena, tablet em todas as abas, estudar pela árvore, pilotar até a marquise e ler o caderno,
+  limite de sinal, teclado com dica). `test_missao_mercado` agora passa pelo isolante e pelo circuito dos postes.
+- Capturas reais (Xvfb, GL Compatibility/llvmpipe) em `docs/screenshots/lab03_*.png`: HUD com análise do carro,
+  tablet (conhecimento, descobertas, mapa) e enigma de circuito com dica.
 
-## 3. O que NÃO foi testado
-- **FPS no M34 desta versão: não medido.** Mudanças com custo: HUD (Controls desenhados), 1 luz pontual (só após o
-  reparo), shader de janela de visão (mais contas por pixel no cenário e nas folhas), retrato 3D (só 1 quadro).
-  A meta de 30 FPS precisa ser conferida no aparelho.
-- Pinça com dois dedos reais (só a lógica; sem tela de toque aqui). Joystick + botão ao mesmo tempo no aparelho.
-- Os 24/9 FPS das capturas são renderização por CPU — não valem.
+## 3. Não testado
 
-## 4. Erros e limitações
-- Arte segue "provisório v0" (personagem sem textura pintada, prédios simples).
-- Janela de visão é um círculo fixo em volta do jogador (não detecta objeto a objeto).
-- Janelas do menu lateral são resumos; fabricação/assentamento completos ainda não existem.
-- O relógio do jogo avança, mas a luz é fixa (assada às ~16 h).
+- **Desempenho no Galaxy M34**: não medido. O FPS das capturas (≈12) é renderização por CPU — não vale.
+- Controle direto **sem captura de tela** (testado só pela lógica); toque real nos botões SUBIR/DESCER não testado em celular.
+- Leitura do texto do tablet em tela pequena de celular.
+
+## 4. Erros / limitações conhecidos
+
+- Caderno da marquise é uma caixa simples (TEMPORÁRIO, no `ASSET_MANIFEST.md`).
+- Falas "ocioso" do `orion_lines.json` citam um lugar real (Lagoa Mundaú) — conferir com a regra da cidade fictícia.
+- O tablet pausa o jogo inteiro (inclusive o relógio): decisão de projeto, pode mudar.
+- Triângulo escuro grande à esquerda do HUD (indicador de objetivo fora da tela, anterior a este LAB) — rever no polimento.
 
 ## 5. Compilação / APK
-GitHub Actions **sucesso**: artefato **`mdw-dev-apks-3`** com `mdw-dev-compat.apk` e `mdw-dev-mobile.apk`
-(renderers conferidos dentro dos APKs). FPS aparece sempre no topo da tela.
+
+Push dispara o workflow `APK de desenvolvimento` (dois APKs). Resultado não conferido no momento deste relatório.
 
 ## 6. Próxima ação concreta
-1. Instalar `mdw-dev-apks-3` no M34 e anotar FPS/ms (topo da tela) parado, correndo e com as luzes acesas, nos 2 renderers.
-2. Se cair abaixo de 30: desligar a janela de visão nas folhas, baixar a escala para 0.65 ou trocar a luz pontual por emissivo.
-3. Aguardando ordem do proprietário para o próximo LAB.
+
+1. Instalar o APK no M34: testar ANALISAR, PILOTAR (subir até o caderno), o tablet e os dois enigmas; anotar FPS.
+2. Ajustar tamanho dos botões/texto do tablet conforme o celular.
+3. Só com ordem do proprietário: **LAB 04 — Combate**.
