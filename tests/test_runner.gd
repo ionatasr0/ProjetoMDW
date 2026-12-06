@@ -15,7 +15,7 @@ func _ready() -> void:
 		test_data_integrity, test_inventory, test_survival, test_knowledge, test_crafting,
 		test_machine_repair, test_quests, test_settlement, test_party, test_dialogue,
 		test_save_roundtrip, test_save_corruption, test_puzzles_solvable, test_regions_layout,
-		test_cena_teste,
+		test_cena_teste, test_missao_mercado,
 	]
 	for s in suites:
 		_current = s.get_method()
@@ -467,7 +467,14 @@ func test_cena_teste() -> void:
 	check(moved > 2.0, "jogador anda com joystick (%.2f m em 1 s)" % moved)
 	check(player._current_anim == "Run", "joystick no limite → corrida (%s)" % player._current_anim)
 	joy._reset()
-	for i in 90:
+	var mission: MissaoMercado = scene.get_node("Missao")
+	check(not Game.get_flag("orion_ativo"), "Orion começa desligado (missão)")
+	player.global_position = MissaoMercado.ORION_REST + Vector3(0.8, 0.2, 0)
+	await get_tree().physics_frame
+	await get_tree().process_frame
+	mission.interact()
+	check(Game.get_flag("orion_ativo"), "religar o Orion")
+	for i in 120:
 		await get_tree().process_frame
 	var orion: Node3D = scene.get_node("Orion")
 	var d: float = orion.global_position.distance_to(player.global_position)
@@ -477,5 +484,82 @@ func test_cena_teste() -> void:
 	perf.set_render_scale(0.6)
 	eq(snappedf(scene.get_viewport().scaling_3d_scale, 0.01), 0.6, "escala 3D ajustável")
 	perf.set_render_scale(0.75)
+	var cam: CameraRig = scene.get_node("Camera")
+	eq(cam.yaw_deg, 45.0, "câmera girada 45°")
+	cam.set_zoom(99.0, true)
+	check(cam.distance <= cam.max_distance, "zoom limitado")
+	check(scene.get_node("UI/HUD") != null, "HUD presente")
 	scene.queue_free()
 	await get_tree().process_frame
+
+
+## Missão "Reativar o Mercado Público" de ponta a ponta + salvar/carregar.
+func test_missao_mercado() -> void:
+	SaveManager.delete_slot(MissaoMercado.SAVE_SLOT)
+	var scene: Node = (load("res://scenes/test/cena_teste.tscn") as PackedScene).instantiate()
+	get_tree().root.add_child(scene)
+	for i in 5:
+		await get_tree().physics_frame
+	var mission: MissaoMercado = scene.get_node("Missao")
+	var player: PlayerController = scene.get_node("Jogador")
+	check(Game.quests.is_active("lab_mercado"), "missão iniciada")
+	var go := func(pos: Vector3) -> void:
+		player.global_position = Vector3(pos.x + 0.6, 0.3, pos.z + 0.4)
+	go.call(MissaoMercado.ORION_REST)
+	await get_tree().physics_frame
+	await get_tree().process_frame
+	mission.interact()
+	check(Game.quests.objective_done("lab_mercado", 0), "objetivo: encontrar Orion")
+	# analisar antes das peças não diagnostica
+	go.call(Vector3(MissaoMercado.PANEL_POS.x, 0, MissaoMercado.PANEL_POS.z + 0.6))
+	await get_tree().physics_frame
+	await get_tree().process_frame
+	mission.interact()
+	check(not MachineRepair.is_diagnosed("gerador_mercado"), "painel exige as peças antes")
+	for pid: String in MissaoMercado.PICKUPS:
+		go.call(MissaoMercado.PICKUPS[pid]["pos"])
+		await get_tree().physics_frame
+		await get_tree().process_frame
+		mission.interact()
+	eq(Game.inventory.count("fio_cobre"), 2, "coletou 2 fios")
+	for i in 5:
+		check(Game.quests.objective_done("lab_mercado", i), "objetivo %d concluído" % i)
+	# salva no meio da missão e confere o carregamento depois
+	mission.save_game()
+	check(SaveManager.has_save(MissaoMercado.SAVE_SLOT), "save gravado")
+	go.call(Vector3(MissaoMercado.PANEL_POS.x, 0, MissaoMercado.PANEL_POS.z + 0.6))
+	await get_tree().physics_frame
+	await get_tree().process_frame
+	mission.interact()
+	await get_tree().create_timer(3.0).timeout
+	check(MachineRepair.is_diagnosed("gerador_mercado"), "Orion diagnosticou pelo painel")
+	check(Game.quests.objective_done("lab_mercado", 5), "objetivo: análise do painel")
+	go.call(MissaoMercado.GEN_POS + Vector3(0, 0, 1.0))
+	await get_tree().physics_frame
+	await get_tree().process_frame
+	mission.interact()
+	await get_tree().create_timer(1.6).timeout
+	check(Game.is_machine_repaired("gerador_mercado"), "gerador reparado")
+	check(Game.get_flag("luzes_mercado"), "luzes acesas")
+	check(Game.quests.is_completed("lab_mercado"), "missão concluída")
+	var luz := scene.get_node("Cenario").find_child("LUZ_Mercado", true, false) as Node3D
+	check(luz != null and luz.visible, "malha das luzes do mercado visível")
+	scene.queue_free()
+	await get_tree().process_frame
+	# carregar: volta ao estado salvo (peças coletadas, gerador ainda quebrado)
+	check(SaveManager.load_game(MissaoMercado.SAVE_SLOT), "carrega save")
+	var s2: Node = (load("res://scenes/test/cena_teste.tscn") as PackedScene).instantiate()
+	get_tree().root.add_child(s2)
+	for i in 5:
+		await get_tree().physics_frame
+	check(Game.get_flag("orion_ativo") and (s2.get_node("Orion") as OrionFollower).awake, "Orion ativo após carregar")
+	eq(Game.inventory.count("fio_cobre"), 2, "inventário restaurado")
+	check(not Game.is_machine_repaired("gerador_mercado"), "gerador volta ao estado do save")
+	check(Game.quests.is_active("lab_mercado") and Game.quests.objective_done("lab_mercado", 4), "progresso da missão restaurado")
+	var hidden := true
+	for pid: String in MissaoMercado.PICKUPS:
+		hidden = hidden and not (s2.get_node("Missao/" + pid) as Node3D).visible
+	check(hidden, "caixas coletadas não reaparecem")
+	s2.queue_free()
+	await get_tree().process_frame
+	SaveManager.delete_slot(MissaoMercado.SAVE_SLOT)

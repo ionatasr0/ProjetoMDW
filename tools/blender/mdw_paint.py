@@ -158,7 +158,7 @@ def asphalt(res, seed):
     return img
 
 
-def pavers(res, seed, n=5):
+def pavers(res, seed, n=8):
     rng = np.random.default_rng(seed)
     v, u = np.mgrid[0:res, 0:res] / res
     r = np.floor(v * n).astype(int)
@@ -166,11 +166,13 @@ def pavers(res, seed, n=5):
     fu = (u * n + (r % 2) * 0.5) % 1
     fv = (v * n) % 1
     tid = rng.random((n, n))
-    img = np.array([0.6, 0.56, 0.5]) * (0.8 + 0.35 * tid[r, c])[..., None]
+    pal = np.array([[0.62, 0.57, 0.5], [0.7, 0.62, 0.5], [0.55, 0.5, 0.46], [0.66, 0.52, 0.42], [0.74, 0.7, 0.62]])
+    pick = (rng.random((n, n)) * len(pal)).astype(int)
+    img = pal[pick[r, c]] * (0.82 + 0.3 * tid[r, c])[..., None]
     noise = fbm(res, 8, rng, 4)
     img *= (0.85 + 0.25 * noise)[..., None]
     gap = np.minimum(np.minimum(fu, 1 - fu), np.minimum(fv, 1 - fv))
-    grout = 1 - smooth(gap, 0.02, 0.06)
+    grout = 1 - smooth(gap, 0.03, 0.08)
     weeds = smooth(fbm(res, 4, rng, 4), 0.6, 0.8)
     gcol = lerp_img(solid(res, (0.18, 0.16, 0.13)), (0.3, 0.42, 0.14), weeds)
     img = img * (1 - grout[..., None]) + gcol * grout[..., None]
@@ -181,9 +183,9 @@ def pavers(res, seed, n=5):
 def grass_ground(res, seed):
     rng = np.random.default_rng(seed)
     n = posterize(fbm(res, 4, rng, 6), 6)
-    img = lerp_img(solid(res, (0.27, 0.38, 0.14)), (0.48, 0.56, 0.2), n)
+    img = lerp_img(solid(res, (0.40, 0.42, 0.20)), (0.62, 0.58, 0.30), n)   # capim queimado de sol
     d = fbm(res, 3, rng, 5)
-    img = lerp_img(img, (0.5, 0.4, 0.27), smooth(d, 0.62, 0.78) * 0.85)
+    img = lerp_img(img, (0.6, 0.47, 0.3), smooth(d, 0.58, 0.76) * 0.9)
     blades = fbm(res, 64, rng, 2, aniso=0.25)
     img *= (0.85 + 0.3 * blades)[..., None]
     return img
@@ -244,16 +246,54 @@ def frond(res, seed):
     v = 1 - v  # v=0 base (embaixo da imagem)
     du = np.abs(u - 0.5) * 2
     width = np.sin(np.clip(v, 0, 1) * np.pi) ** 0.6 * 0.98
-    leaflet = ((v * 46 - du * 6.0) % 1.0)
-    jitter = vnoise(res, 46, 3, rng) * 0.25
-    a = (du < width) & (leaflet > 0.18 + jitter) & (v > 0.03) & (v < 0.99)
+    leaflet = ((v * 20 - du * 4.0) % 1.0)
+    jitter = vnoise(res, 20, 3, rng) * 0.2
+    a = (du < width) & (leaflet > 0.12 + jitter) & (v > 0.03) & (v < 0.99)
     a = a | ((du < 0.03) & (v < 0.98))
     tip = smooth(du / np.maximum(width, 1e-3), 0.6, 1.0)
     img = lerp_img(solid(res, (0.18, 0.36, 0.08)), (0.46, 0.6, 0.15), smooth(v, 0.1, 0.9) * 0.7)
     img = lerp_img(img, (0.72, 0.66, 0.3), tip * 0.6)
     img *= (0.75 + 0.35 * leaflet)[..., None]
     img = lerp_img(img, (0.62, 0.58, 0.3), (du < 0.03) * 0.8)
-    return img, a.astype(float)
+    return img, soften(a.astype(float))
+
+
+def soften(a: np.ndarray, it: int = 2) -> np.ndarray:
+    """Borda de alfa suave: mipmaps mantêm a cobertura (menos serrilhado/cintilação)."""
+    for _ in range(it):
+        a = (a * 4 + np.roll(a, 1, 0) + np.roll(a, -1, 0) + np.roll(a, 1, 1) + np.roll(a, -1, 1)) / 8
+    return a
+
+
+def dry_earth(res, seed):
+    rng = np.random.default_rng(seed)
+    n = posterize(fbm(res, 5, rng, 6), 6)
+    img = lerp_img(solid(res, (0.58, 0.45, 0.3)), (0.74, 0.62, 0.44), n)
+    c = fbm(res, 24, rng, 3)
+    img = lerp_img(img, (0.4, 0.3, 0.2), smooth(np.abs(c - 0.5), 0.0, 0.03)[...] * 0.0 + (smooth(c, 0.7, 0.75) - smooth(c, 0.75, 0.8)) * 0.6)
+    tufts = smooth(fbm(res, 6, rng, 4), 0.7, 0.85)
+    return lerp_img(img, (0.5, 0.5, 0.26), tufts * 0.6)
+
+
+def sign(res_w, res_h, text, sub):
+    from PIL import ImageDraw, ImageFont
+    rng = np.random.default_rng(31)
+    base = lerp_img(np.ones((res_h, res_w, 3)) * np.array([0.9, 0.86, 0.74]), (0.75, 0.68, 0.55),
+                    fbm(max(res_w, res_h), 6, rng, 4)[:res_h, :res_w])
+    im = Image.fromarray((np.clip(base, 0, 1) * 255).astype(np.uint8))
+    d = ImageDraw.Draw(im)
+    try:  # fonte do sistema com acentos (só na autoria; a textura vai pronta no GLB)
+        f1 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", int(res_h * 0.36))
+        f2 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", int(res_h * 0.15))
+    except OSError:
+        f1 = ImageFont.load_default(size=int(res_h * 0.36))
+        f2 = ImageFont.load_default(size=int(res_h * 0.15))
+    d.text((res_w / 2, res_h * 0.42), text, fill=(28, 62, 128), font=f1, anchor="mm")
+    d.text((res_w / 2, res_h * 0.82), sub, fill=(120, 60, 30), font=f2, anchor="mm")
+    d.rectangle((4, 4, res_w - 5, res_h - 5), outline=(28, 62, 128), width=6)
+    arr = np.asarray(im).astype(float) / 255
+    stain = fbm(max(res_w, res_h), 4, rng, 4)[:res_h, :res_w]
+    return lerp_img(arr, (0.45, 0.38, 0.28), smooth(stain, 0.6, 0.9) * 0.5)
 
 
 def grass_blades(res, seed):
@@ -278,7 +318,7 @@ def grass_blades(res, seed):
             xs = xs[m]
             al[row, xs] = 1
             img[row, xs] = col * (0.55 + 0.6 * t) + np.array([0.15, 0.12, 0.02]) * t * t
-    return img, al
+    return img, soften(al, 1)
 
 
 def vine(res, seed):
@@ -317,6 +357,8 @@ def all_textures() -> dict:
     t["folha_coqueiro"] = save("folha_coqueiro", *frond(512, 25))
     t["capim"] = save("capim", *grass_blades(256, 26))
     t["trepadeira"] = save("trepadeira", *vine(512, 27))
+    t["terra_seca"] = save("terra_seca", dry_earth(512, 28))
+    t["placa_mercado"] = save("placa_mercado", sign(1024, 256, "MERCADO PÚBLICO", "VILA DO TRAPICHE · 1931"))
     return t
 
 

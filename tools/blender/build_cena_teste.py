@@ -35,7 +35,7 @@ M = {}
 def materials():
     M["asfalto"] = B.mat("asfalto", "asfalto", scale=6.0)
     M["faixa"] = B.mat("faixa_amarela", None, color=(0.86, 0.66, 0.12))
-    M["calcada"] = B.mat("calcada", "calcada", scale=2.5)
+    M["calcada"] = B.mat("calcada", "calcada", scale=2.0)
     M["meiofio"] = B.mat("meio_fio", "concreto", scale=2.0)
     M["chao"] = B.mat("chao_mato", "chao_mato", scale=8.0)
     M["reb_am"] = B.mat("reboco_amarelo", "reboco_amarelo", scale=4.0)
@@ -58,6 +58,9 @@ def materials():
     M["capim"] = B.mat("capim", "capim", alpha_clip=True)
     M["trepadeira"] = B.mat("trepadeira", "trepadeira", alpha_clip=True)
     M["col"] = B.mat("colisao", None, color=(1, 0, 1))
+    M["terra"] = B.mat("terra_seca", "terra_seca", scale=3.0)
+    M["placa"] = B.mat("placa_mercado", "placa_mercado")
+    M["luz"] = B.mat("luz_quente", None, color=(1.0, 0.78, 0.45), emission=(1.0, 0.7, 0.35, 3.0))
 
 
 # ------------------------------------------------------------------ chão / rua
@@ -70,6 +73,11 @@ def build_ground():
         b.box((0, sy * 5.0, 0.075), (60, 3.0, 0.15), M["calcada"], drop="b")
         b.box((0, sy * 3.58, 0.08), (60, 0.16, 0.16), M["meiofio"], drop="b")
         b.box((0, sy * 13.5, -0.06), (60, 14.0, 0.1), M["chao"], drop="b")
+        b.box((0, sy * 7.15, -0.03), (60, 1.3, 0.05), M["terra"], drop="b")   # terra seca na borda
+    for _ in range(26):  # manchas de terra seca no capim
+        sy = rnd.choice((1, -1))
+        b.box((rnd.uniform(-28, 28), sy * rnd.uniform(8, 19), -0.035 + rnd.random() * 0.004),
+              (rnd.uniform(1.5, 4.5), rnd.uniform(1.0, 3.0), 0.05), M["terra"], rot_z=rnd.random() * 3, drop="b")
     return b.finish()
 
 
@@ -299,6 +307,26 @@ def main():
     for x, w, h in ((4.2, 2.6, 3.4), (13.8, 2.8, 4.2)):
         vine_patch(vines, x, 6.5 - 0.2, 4.5, w, h)
     vg = [leaves.finish(), mato.finish(), vines.finish()]
+    # placa do Mercado Público (prédio B) — iluminada pelo sol no Godot
+    placa = UVBuilder("PLACA_Mercado")
+    pv = [placa.bm.verts.new(Vector(p)) for p in ((7.0, 6.5 - 0.2, 3.15), (11.0, 6.5 - 0.2, 3.15), (11.0, 6.5 - 0.2, 4.0), (7.0, 6.5 - 0.2, 4.0))]
+    f = placa.bm.faces.new(pv)
+    f.material_index = placa._mi(M["placa"])
+    placa._uvq.append((f, ((0, 0), (1, 0), (1, 1), (0, 1))))
+    placa.finish()
+    # luzes do mercado (ocultas até o gerador funcionar)
+    luz = UVBuilder("LUZ_Mercado")
+    for x, w, h in ((4.83, 1.25, 2.4), (9.0, 1.85, 2.6), (13.17, 1.25, 2.4)):
+        z0 = 1.4 - h / 2
+        lv = [luz.bm.verts.new(Vector(p)) for p in ((x - w / 2, 6.5 - 0.13, z0), (x + w / 2, 6.5 - 0.13, z0), (x + w / 2, 6.5 - 0.13, z0 + h), (x - w / 2, 6.5 - 0.13, z0 + h))]
+        f = luz.bm.faces.new(lv)
+        f.material_index = luz._mi(M["luz"])
+        luz._uvq.append((f, ((0, 0), (1, 0), (1, 1), (0, 1))))
+    luz.finish()
+    lp = B.Builder("LUZ_Postes")
+    for px in (-8.0, 9.0):
+        lp.box((px, 2.8, 6.33), (0.26, 0.34, 0.12), M["luz"])
+    lp.finish()
 
     # colisão do chão: plano + calçadas com rampa nas bordas (degrau de 15 cm)
     cg = B.Builder("Chao_COL-colonly")
@@ -328,7 +356,7 @@ def main():
     for ob in objs:
         B.add_bake_uv(ob, 0.006, planar=(-30.0, -20.5, 60.0, 41.0) if ob.name == "BK_Chao" else None)
     for o in bpy.data.objects:
-        if o.name.endswith("-colonly"):
+        if o.name.endswith("-colonly") or o.name.startswith("LUZ_"):
             o.hide_render = True
     for ob in objs:
         r = res[ob.name] // (4 if FAST else 1)

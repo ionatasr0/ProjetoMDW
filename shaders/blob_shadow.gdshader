@@ -8,5 +8,5 @@ uniform vec4 shadow_color : source_color = vec4(0.12, 0.1, 0.16, 1.0);
 void fragment() {
 	float d = length(UV - vec2(0.5)) * 2.0;
 	ALBEDO = shadow_color.rgb;
-	ALPHA = strength * (1.0 - smoothstep(0.35, 1.0, d));
+	ALPHA = strength * pow(1.0 - smoothstep(0.0, 1.0, d), 1.6);  // borda bem suave
 }

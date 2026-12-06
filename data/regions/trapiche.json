@@ -89,7 +89,8 @@
     {"pos": [30, -28], "puzzle": "teclado_farmacia", "label": "Cofre da farmácia"}
   ],
   "machines": [
-    {"id": "bomba_combustivel", "pos": [12, 12]}
+    {"id": "bomba_combustivel", "pos": [12, 12]},
+    {"id": "gerador_mercado", "pos": [17, -8]}
   ],
   "workstations": [
     {"station": "bancada", "pos": [-28, -9], "label": "Bancada da oficina"}

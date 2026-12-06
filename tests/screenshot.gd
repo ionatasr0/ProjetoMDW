@@ -21,6 +21,12 @@ func _ready() -> void:
 		cam.distance = dist
 		cam.look_height = 1.1
 	await get_tree().create_timer(0.5).timeout
+	if OS.get_cmdline_user_args().has("--lights"):
+		var ms: MissaoMercado = scene.get_node("Missao")
+		Game.set_flag("orion_ativo")
+		ms.apply_state()
+		ms._set_lights(true)
+		(scene.get_node("Jogador") as Node3D).global_position = Vector3(8.0, 0.2, -3.0)
 	if walk > 0.0:
 		var joy: VirtualJoystick = scene.get_node("UI/Joystick")
 		joy._center = Vector2(150, 500)

@@ -18,9 +18,14 @@ var orion: OrionFollower
 var camera: CameraRig
 var joystick: VirtualJoystick
 var perf: PerfPanel
+var hud: GameHUD
+var mission: MissaoMercado
 
 
 func _ready() -> void:
+	if not Game.active_session:
+		Game.new_game("sobrevivente")
+		Game.hour = 16.0  # fim de tarde (a luz da cena é assada nesse horário)
 	_setup_environment()
 	env_root = (load(ENV_SCENE) as PackedScene).instantiate() as Node3D
 	env_root.name = "Cenario"
@@ -44,6 +49,10 @@ func _ready() -> void:
 	camera.make_current()
 	player.camera = camera
 	_build_ui()
+	mission = MissaoMercado.new()
+	mission.name = "Missao"
+	add_child(mission)
+	mission.setup(player, orion, hud, env_root)
 	var rs: float = float(Settings.get_value("render_scale")) if Settings else 0.75
 	perf.set_render_scale(rs)
 
@@ -87,7 +96,15 @@ func _apply_materials(root: Node) -> void:
 			var lm_path: String = LIGHTMAP_DIR + nm + ".png"
 			var lm: Texture2D = load(lm_path) if ResourceLoader.exists(lm_path) else null
 			for s in mi.mesh.get_surface_count():
-				mi.set_surface_override_material(s, _baked_material(mi.mesh.surface_get_material(s), lm))
+				var bm := _baked_material(mi.mesh.surface_get_material(s), lm)
+				bm.set_shader_parameter("occluder", nm != "BK_Chao")  # chão nunca some
+				mi.set_surface_override_material(s, bm)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		elif nm.begins_with("LUZ_"):
+			var lm_mat := StandardMaterial3D.new()  # luz quente "acesa" (sem estourar no branco)
+			lm_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			lm_mat.albedo_color = Color(1.0, 0.7, 0.36) if nm == "LUZ_Mercado" else Color(1.0, 0.88, 0.6)
+			mi.material_override = lm_mat
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		elif nm.begins_with("VG_"):
 			for s in mi.mesh.get_surface_count():
@@ -139,35 +156,25 @@ func _build_ui() -> void:
 	joystick.name = "Joystick"
 	ui.add_child(joystick)
 	player.joystick = joystick
-	var run := Button.new()
-	run.name = "Correr"
-	run.text = "CORRER"
-	run.focus_mode = Control.FOCUS_NONE
-	run.add_theme_font_size_override("font_size", 20)
-	run.custom_minimum_size = Vector2(150, 110)
-	run.anchor_left = 1.0
-	run.anchor_right = 1.0
-	run.anchor_top = 1.0
-	run.anchor_bottom = 1.0
-	run.offset_left = -200.0
-	run.offset_right = -50.0
-	run.offset_top = -160.0
-	run.offset_bottom = -50.0
-	run.button_down.connect(func() -> void: player.run_held = true)
-	run.button_up.connect(func() -> void: player.run_held = false)
-	ui.add_child(run)
+	hud = GameHUD.new()
+	hud.name = "HUD"
+	hud.player = player
+	hud.camera = camera
+	hud.map_features = [
+		{"rect": Rect2(-30, -3.5, 60, 7), "color": Color(0.25, 0.25, 0.26)},
+		{"rect": Rect2(-30, -6.5, 60, 3), "color": Color(0.62, 0.58, 0.5)},
+		{"rect": Rect2(-30, 3.5, 60, 3), "color": Color(0.62, 0.58, 0.5)},
+		{"rect": Rect2(-17, -14.5, 16, 8), "color": Color(0.78, 0.45, 0.3)},
+		{"rect": Rect2(2.5, -13, 13, 6.5), "color": Color(0.85, 0.55, 0.35)},
+	]
+	ui.add_child(hud)
 	perf = PerfPanel.new()
 	perf.name = "PainelDesempenho"
-	perf.position = Vector2(16, 16)
+	perf.position = Vector2(400, 52)
+	perf.visible = false  # toque no FPS (topo) para abrir
 	ui.add_child(perf)
 	perf.render_scale_changed.connect(func(v: float) -> void:
 		if Settings:
 			Settings.data["render_scale"] = v
 			Settings.save_settings())
-	var tag := Label.new()
-	tag.text = "MDW · LAB 01 · cena de teste (arte provisória)"
-	tag.add_theme_font_size_override("font_size", 15)
-	tag.add_theme_color_override("font_color", Color(1, 1, 1, 0.7))
-	tag.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 16)
-	tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	ui.add_child(tag)
+	hud.perf = perf
