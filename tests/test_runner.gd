@@ -15,7 +15,7 @@ func _ready() -> void:
 		test_data_integrity, test_inventory, test_survival, test_knowledge, test_crafting,
 		test_machine_repair, test_quests, test_settlement, test_party, test_dialogue,
 		test_save_roundtrip, test_save_corruption, test_puzzles_solvable, test_regions_layout,
-		test_cena_teste, test_missao_mercado, test_orion_brain, test_orion_cena,
+		test_cena_teste, test_missao_mercado, test_orion_brain, test_orion_cena, test_abandono_visual,
 	]
 	for s in suites:
 		_current = s.get_method()
@@ -722,4 +722,53 @@ func test_orion_cena() -> void:
 	await get_tree().create_timer(1.2).timeout
 	check(not pz.is_open(), "enigma fecha sozinho depois de resolvido")
 	scene.queue_free()
+	await get_tree().process_frame
+
+
+## Estilo / abandono: entulho determinístico, longe dos pontos da missão, e materiais de desgaste.
+func test_abandono_visual() -> void:
+	var scene: Node = (load("res://scenes/test/cena_teste.tscn") as PackedScene).instantiate()
+	get_tree().root.add_child(scene)
+	for i in 6:
+		await get_tree().physics_frame
+	var debris: DebrisScatter = scene.get_node("Entulho")
+	var n := debris.total_placed()
+	check(n > 300, "entulho espalhado (%d peças)" % n)
+	check(debris.placed.size() >= 12, "variedade de entulho (%d tipos)" % debris.placed.size())
+	check(debris.get_node_or_null("Pocas") != null, "plano de poças criado")
+	var bad := 0
+	for c: Node in debris.get_children():
+		if c is MultiMeshInstance3D:
+			var mm: MultiMesh = (c as MultiMeshInstance3D).multimesh
+			for i in mm.instance_count:
+				var p: Vector3 = mm.get_instance_transform(i).origin
+				for e: Array in debris.exclude:
+					var cc: Vector3 = e[0]
+					if Vector2(p.x - cc.x, p.z - cc.z).length() < float(e[1]) - 0.01:
+						bad += 1
+	eq(bad, 0, "nenhum entulho em cima de objetivo, caixa ou Orion")
+	var counts: Dictionary = debris.placed.duplicate()
+	scene.queue_free()
+	await get_tree().process_frame
+	var scene2: Node = (load("res://scenes/test/cena_teste.tscn") as PackedScene).instantiate()
+	get_tree().root.add_child(scene2)
+	for i in 6:
+		await get_tree().physics_frame
+	eq((scene2.get_node("Entulho") as DebrisScatter).placed, counts, "entulho determinístico (mesmo mapa sempre)")
+	var asf := 0
+	for n2: Node in scene2.get_node("Cenario").find_children("BK_*", "MeshInstance3D", true, false):
+		var mi := n2 as MeshInstance3D
+		for sidx in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(sidx) as ShaderMaterial
+			if m and int(m.get_shader_parameter("surface_kind")) != 0:
+				asf += 1
+	check(asf >= 8, "superfícies com desgaste (%d)" % asf)
+	var player: Node = scene2.get_node("Jogador")
+	var styl := 0
+	for n3: Node in player.find_children("*", "MeshInstance3D", true, false):
+		var mi3 := n3 as MeshInstance3D
+		if mi3.get_surface_override_material(0) is ShaderMaterial:
+			styl += 1
+	check(styl > 0, "Caio com sombreamento estilizado")
+	scene2.queue_free()
 	await get_tree().process_frame

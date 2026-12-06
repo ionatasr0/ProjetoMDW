@@ -10,7 +10,7 @@ signal save_pressed
 signal load_pressed
 
 const GOLD := Color(0.98, 0.78, 0.3)
-const PANEL_BG := Color(0.07, 0.06, 0.05, 0.72)
+const PANEL_BG := Color(0.09, 0.075, 0.06, 0.78)
 const CREAM := Color(1.0, 0.95, 0.84)
 
 var player: PlayerController
@@ -74,9 +74,15 @@ func _ready() -> void:
 func _panel(bg: Color = PANEL_BG, radius: int = 12) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
-	sb.set_corner_radius_all(radius)
-	sb.set_content_margin_all(8)
-	sb.border_color = Color(GOLD, 0.55)
+	sb.set_corner_radius_all(radius + 2)
+	sb.set_content_margin_all(10)
+	sb.border_color = Color(GOLD, 0.35)
+	sb.set_border_width_all(1)
+	sb.border_width_top = 2
+	sb.shadow_color = Color(0, 0, 0, 0.35)
+	sb.shadow_size = 6
+	sb.shadow_offset = Vector2(0, 3)
+	sb.anti_aliasing = true
 	return sb
 
 
@@ -105,7 +111,7 @@ func _build_status() -> void:
 	for k: String in ["saude", "energia", "sede", "contaminacao"]:
 		var b := StatBar.new()
 		b.kind = k
-		b.custom_minimum_size = Vector2(250, 24)
+		b.custom_minimum_size = Vector2(230, 25)
 		vb.add_child(b)
 		_bars[k] = b
 
@@ -325,9 +331,9 @@ func _refresh_orion_ui() -> void:
 func _build_messages() -> void:
 	_toast_box = VBoxContainer.new()
 	_toast_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_toast_box.offset_left = -300
-	_toast_box.offset_right = 300
-	_toast_box.offset_top = 60
+	_toast_box.offset_left = -230
+	_toast_box.offset_right = 230
+	_toast_box.offset_top = 58
 	_toast_box.alignment = BoxContainer.ALIGNMENT_BEGIN
 	_toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_toast_box)
@@ -555,13 +561,31 @@ class StatBar extends Control:
 		if kind == "contaminacao":
 			draw_string(get_theme_default_font(), Vector2(28, size.y - 5), "%d%%" % roundi(v), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.95, 0.8))
 			return
-		var r := Rect2(26, 4, 150, size.y - 8)
-		draw_rect(r.grow(2), Color(0, 0, 0, 0.6))
-		var fr := r
-		fr.size.x *= clampf(v / maxf(mx, 0.01), 0.0, 1.0)
-		draw_rect(fr, c)
-		draw_rect(Rect2(fr.position, Vector2(fr.size.x, fr.size.y * 0.35)), Color(1, 1, 1, 0.18))
-		draw_string(get_theme_default_font(), Vector2(r.end.x + 8, size.y - 5), "%d/%d" % [roundi(v), roundi(mx)], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1, 0.95, 0.8))
+		var r := Rect2(26, 3, 190, size.y - 6)
+		var track := StyleBoxFlat.new()
+		track.bg_color = Color(0.05, 0.045, 0.04, 0.82)
+		track.set_corner_radius_all(int(r.size.y / 2))
+		track.border_color = Color(1, 1, 1, 0.12)
+		track.set_border_width_all(1)
+		track.anti_aliasing = true
+		draw_style_box(track, r.grow(2))
+		var t := clampf(v / maxf(mx, 0.01), 0.0, 1.0)
+		if t > 0.0:
+			var fr := Rect2(r.position, Vector2(maxf(r.size.y, r.size.x * t), r.size.y))
+			var fill := StyleBoxFlat.new()
+			fill.bg_color = c.darkened(0.12)
+			fill.set_corner_radius_all(int(r.size.y / 2))
+			fill.anti_aliasing = true
+			draw_style_box(fill, fr)
+			var shine := StyleBoxFlat.new()
+			shine.bg_color = Color(c.lightened(0.35), 0.55)
+			shine.set_corner_radius_all(int(r.size.y / 4))
+			shine.anti_aliasing = true
+			draw_style_box(shine, Rect2(fr.position + Vector2(4, 2), Vector2(maxf(0.0, fr.size.x - 8), fr.size.y * 0.32)))
+		var f := get_theme_default_font()
+		var txt := "%d/%d" % [roundi(v), roundi(mx)]
+		draw_string(f, Vector2(r.position.x + 1, size.y - 6), txt, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 10, 14, Color(0, 0, 0, 0.55))
+		draw_string(f, Vector2(r.position.x, size.y - 7), txt, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 10, 14, Color(1, 0.97, 0.9))
 
 
 class CheckIcon extends Control:
@@ -686,9 +710,17 @@ class Hotbar extends Control:
 				var it: Dictionary = items[i]
 				var d: Dictionary = DB.items.get(str(it["id"]), {})
 				var col := Color.from_string(str(d.get("color", "#cccccc")), Color(0.8, 0.8, 0.8))
-				draw_rect(Rect2(r.position + Vector2(12, 10), Vector2(r.size.x - 24, r.size.y - 34)), col)
+				var ib := StyleBoxFlat.new()
+				ib.bg_color = col.darkened(0.15)
+				ib.set_corner_radius_all(10)
+				ib.border_color = col.lightened(0.3)
+				ib.border_width_top = 2
+				ib.anti_aliasing = true
+				draw_style_box(ib, Rect2(r.position + Vector2(14, 9), Vector2(r.size.x - 28, r.size.y - 34)))
 				var nm := str(d.get("name", it["id"]))
-				draw_string(f, Vector2(r.position.x, r.end.y - 8), nm.substr(0, 10), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 12, Color(1, 0.95, 0.84))
+				if nm.length() > 9:
+					nm = nm.split(" ")[0].left(9)
+				draw_string(f, Vector2(r.position.x, r.end.y - 8), nm, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 13, Color(1, 0.95, 0.84))
 				if int(it.get("qty", 1)) > 1:
 					draw_string(f, r.position + Vector2(r.size.x - 22, 22), str(it["qty"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
 			draw_rect(Rect2(r.position.x + 8, r.end.y - 4, r.size.x - 16, 3), Color(0.4, 0.8, 0.3) if i < items.size() else Color(0.3, 0.3, 0.3))

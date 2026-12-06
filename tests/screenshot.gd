@@ -33,6 +33,11 @@ func _ready() -> void:
 		joy._move(Vector2(150 + joy.radius * 0.7, 500 - joy.radius * 0.3))
 		await get_tree().create_timer(walk).timeout
 		joy._reset()
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--at="):
+			var xz: PackedStringArray = a.substr(5).split(",")
+			(scene.get_node("Jogador") as Node3D).global_position = Vector3(float(xz[0]), 0.3, float(xz[1]))
+			await get_tree().create_timer(0.6).timeout
 	var tab := ""
 	var pz := ""
 	for a: String in OS.get_cmdline_user_args():

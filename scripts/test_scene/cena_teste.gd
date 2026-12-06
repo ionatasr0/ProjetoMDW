@@ -8,6 +8,15 @@ const ENV_SCENE := "res://assets/models/cena_teste/rua_colonial.glb"
 const LIGHTMAP_DIR := "res://assets/models/cena_teste/lightmaps/"
 const BAKED := preload("res://shaders/baked_lit.gdshader")
 const FOLIAGE := preload("res://shaders/foliage.gdshader")
+const DECAY_MASK := preload("res://assets/materials/decay_mask.png")
+## Tipo de superfície do shader baked_lit (desgaste) por nome de material do GLB: [tipo, contraste do albedo].
+const SURFACE_KINDS := {
+	"asfalto": [1, 1.0], "faixa_amarela": [7, 1.0], "calcada": [2, 1.0], "meio_fio": [8, 0.8],
+	"chao_mato": [9, 0.9], "terra_seca": [9, 0.9], "reboco_amarelo": [3, 1.0], "reboco_branco": [3, 1.0],
+	"reboco_verde": [3, 1.0], "tinta_azul": [3, 1.0], "madeira_verde": [6, 1.0], "madeira_azul": [6, 1.0],
+	"telhado_barro": [4, 1.0], "ferrugem": [5, 1.0], "concreto": [8, 1.0], "listras_alerta": [5, 0.8],
+	"placa_mercado": [8, 1.0], "tronco_coqueiro": [6, 1.0],
+}
 ## Direção do sol usada no bake (Blender → Godot): mantém personagens coerentes com as sombras.
 const SUN_DIR := Vector3(0.75, -0.53, -0.40)
 const SWAY := {"VG_Folhas": 0.16, "VG_Mato": 0.05, "VG_Trepadeira": 0.015}
@@ -21,6 +30,7 @@ var perf: PerfPanel
 var hud: GameHUD
 var mission: MissaoMercado
 var orion_ctl: OrionController
+var debris: DebrisScatter
 
 
 func _ready() -> void:
@@ -49,6 +59,7 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	player.camera = camera
+	_build_debris()
 	_build_ui()
 	orion_ctl = OrionController.new()
 	orion_ctl.name = "OrionCtl"
@@ -59,6 +70,10 @@ func _ready() -> void:
 	mission.name = "Missao"
 	add_child(mission)
 	mission.setup(player, orion, hud, env_root)
+	# visual estilizado (rampa pintada + contorno de luz) em personagens e objetos da missão
+	Stylize.apply_tree(player, 0.4, 0.25)
+	Stylize.apply_tree(orion, 0.35, 0.0)
+	Stylize.apply_tree(mission, 0.25, 0.3)
 	var rs: float = float(Settings.get_value("render_scale")) if Settings else 0.75
 	perf.set_render_scale(rs)
 
@@ -75,7 +90,19 @@ func _setup_environment() -> void:
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.6, 0.66, 0.8)
 	e.ambient_light_energy = 0.55
-	e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	# Cor de cinema: curva fílmica, brilho nas luzes quentes e um pouco mais de contraste.
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.tonemap_exposure = 1.05
+	e.tonemap_white = 4.0
+	e.glow_enabled = true
+	e.glow_intensity = 0.55
+	e.glow_strength = 0.9
+	e.glow_bloom = 0.04
+	e.glow_hdr_threshold = 0.95
+	e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	e.adjustment_enabled = true
+	e.adjustment_contrast = 1.1
+	e.adjustment_saturation = 1.08
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.93, 0.78, 0.6)
 	e.fog_light_energy = 1.0
@@ -131,12 +158,43 @@ static func _albedo_of(src: Material) -> Array:
 	return [tex, col]
 
 
+## Entulho e poças: rua abandonada há anos (assets/models/props/entulho.glb).
+func _build_debris() -> void:
+	debris = DebrisScatter.new()
+	debris.name = "Entulho"
+	var keep: Array = [[MissaoMercado.ORION_REST, 1.4], [MissaoMercado.GEN_POS, 1.6], [MissaoMercado.PANEL_POS, 1.3],
+		[Vector3(-6, 0, 1), 1.5], [Vector3(7.5, 0, 2.15), 2.4]]
+	for pid: String in MissaoMercado.PICKUPS:
+		keep.append([MissaoMercado.PICKUPS[pid]["pos"], 1.0])
+	debris.exclude = keep
+	var gutter := {"Folhas": 5.0, "Papel": 3.0, "Jornal": 2.0, "Lata": 1.5, "Garrafa": 1.0, "Asfalto_Lasca": 2.0, "Pedra_B": 1.5, "Galho": 1.0}
+	var wall_base := {"Tijolo": 4.0, "Tijolo_Meio": 3.0, "Reboco_Caido": 4.0, "Pedra_A": 2.0, "Concreto_Quebrado": 1.0, "Folhas": 2.0, "Tabua": 1.0, "Saco_Lixo": 0.8}
+	var walk := {"Folhas": 3.0, "Papel": 1.5, "Pedra_B": 1.5, "Tijolo_Meio": 1.0, "Galho": 1.0, "Saco_Lixo": 0.6, "Garrafa": 0.6, "Lata": 0.6}
+	var road := {"Asfalto_Lasca": 4.0, "Pedra_B": 1.5, "Papel": 1.0, "Galho": 0.6, "Pneu": 0.15, "Lixeira_Tombada": 0.1, "Saco_Lixo": 0.3}
+	var rubble := {"Pedra_A": 4.0, "Concreto_Quebrado": 2.0, "Tijolo": 3.0, "Tijolo_Meio": 2.0, "Reboco_Caido": 3.0, "Tabua": 0.7, "Pedra_B": 2.0}
+	debris.zones = [
+		{"rect": Rect2(-28, -3.75, 56, 0.6), "count": 110, "items": gutter, "scale": 1.3},
+		{"rect": Rect2(-28, 3.15, 56, 0.6), "count": 110, "items": gutter, "scale": 1.3},
+		{"rect": Rect2(-28, -6.4, 56, 0.9), "count": 90, "items": wall_base, "tilt": 0.3, "scale": 1.35},
+		{"rect": Rect2(-26, -6.2, 52, 0.5), "count": 9, "piles": 9, "radius": 0.75, "items": rubble, "tilt": 0.5, "scale": 1.4},
+		{"rect": Rect2(-28, -5.5, 56, 1.7), "count": 60, "items": walk, "scale": 1.3},
+		{"rect": Rect2(-28, 3.8, 56, 2.6), "count": 70, "items": walk, "scale": 1.3},
+		{"rect": Rect2(-28, -3.0, 56, 6.0), "count": 60, "items": road, "scale": 1.3},
+	]
+	debris.puddle_rect = Rect2(-30, -3.5, 60, 7)
+	add_child(debris)
+
+
 func _baked_material(src: Material, lm: Texture2D) -> ShaderMaterial:
 	var a: Array = _albedo_of(src)
 	var m := ShaderMaterial.new()
 	m.shader = BAKED
 	m.set_shader_parameter("albedo_tex", a[0])
 	m.set_shader_parameter("tint", a[1])
+	m.set_shader_parameter("decay_mask", DECAY_MASK)
+	var kind: Array = SURFACE_KINDS.get(String(src.resource_name) if src else "", [0, 1.0])
+	m.set_shader_parameter("surface_kind", int(kind[0]))
+	m.set_shader_parameter("albedo_contrast", float(kind[1]))
 	if lm:
 		m.set_shader_parameter("lightmap_tex", lm)
 	else:

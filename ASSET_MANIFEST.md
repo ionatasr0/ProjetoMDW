@@ -41,6 +41,15 @@ capim (RGBA), trepadeira (RGBA). Origem: original — `tools/blender/mdw_paint.p
 - Caderno na marquise (`MissaoMercado._spawn_notebook`, LAB 03) — `BoxMesh` marrom, **TEMPORÁRIO** até existir um GLB.
 - Interface do tablet e do enigma (LAB 03) — desenhada por código (`_draw`), original; inclui o rosto 2D do Orion.
 
+## Estilo e abandono (originais, por script)
+
+- `assets/materials/decay_mask.png` — máscara de desgaste sem emenda (rachaduras, buracos, sujeira, musgo): `tools/textures/make_decay_mask.py`.
+- `assets/models/cena_teste/rua_colonial_calcada.png` e `rua_colonial_ferrugem.png` — **repintadas** por `tools/textures/repaint_texturas.py`
+  (rodar de novo depois de reconstruir a cena no Blender).
+- `assets/models/props/entulho.glb` — 17 peças de entulho (pedras, tijolos, reboco, tábua, papéis, saco de lixo, lata, garrafa,
+  folhas, galho, pneu, lixeira) geradas no Godot por `tools/godot/build_entulho.gd`.
+- Shaders: `baked_lit` (desgaste + luz pintada), `stylized_lit` (personagens/objetos), `puddle` (poças).
+
 ## Interface / conceito
 
 - `assets/concept/*` — artes conceituais do proprietário (referência; fora do APK).
