@@ -31,6 +31,7 @@ var facades: Array[Node3D] = []
 var centers: Array
 var exposure_clock := 0.0
 var last_phase := -1
+var survey := AstraStreetSurvey.new()
 var service_street: AstraAbandonedStreet
 var context_clock := 0.0
 
@@ -56,6 +57,8 @@ func _ready() -> void:
 	service_street = AstraAbandonedStreet.new()
 	service_street.sector = sector
 	add_child(service_street)
+	survey.configure(sector,state)
+	add_child(survey)
 	_build_horizon()
 	get_node("Horizonte").scale = Vector3(1.9,1,1.4)
 	player = PlayerController.new()
@@ -316,8 +319,13 @@ func _update_context() -> void:
 		hud.refresh_field_controls(car.driver != null)
 	var stock := nearby_items()
 	var action := ""
+	var survey_action := survey.prompt(p)
+	if survey.mapped():
+		hud.field_site = {"position": survey.cache_at,"name": str(survey.route.cache),"empty": survey.empty()}
 	if car.driver:
 		action = "Parar e sair · %d%% carga" % int(car.charge)
+	elif survey_action!="":
+		action = survey_action
 	elif not stock.is_empty():
 		action = DB.item_name(stock[0].item_id)
 	elif patient and p.distance_to(CLINIC)<2.2:
@@ -344,6 +352,9 @@ func interact() -> void:
 	if car.driver:
 		if not car.disembark():
 			hud.toast("Reduza a velocidade e procure espaço na lateral.")
+		return
+	if survey.prompt(player.position)!="":
+		survey.inspect(player.position,hud)
 		return
 	var stock := nearby_items()
 	if patient and player.position.distance_to(CLINIC)<1.6:

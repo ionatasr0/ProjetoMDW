@@ -323,6 +323,8 @@ func _tab_map() -> void:
 	m.tablet = self
 	m.custom_minimum_size = Vector2(0, 420)
 	_content.add_child(m)
+	if not hud.field_site.is_empty():
+		_content.add_child(_lbl("□  %s · %s" % [hud.field_site.name,"recolhido" if hud.field_site.empty else "reserva localizada"],18,AMBER))
 	_content.add_child(_lbl(hud.region_name + "  ·  losango amarelo: objetivo  ·  azul: você  ·  quadrado: Orion  ·  círculo vazio: a analisar  ·  verde: já analisado", 16, AMBER))
 
 
@@ -429,6 +431,9 @@ class TabletMap:
 					draw_circle(pt, 5.0, Color(0.6, 1.0, 0.6))
 				else:
 					draw_arc(pt, 6.0, 0, TAU, 16, OrionTablet.AMBER, 2.0)
+		if not hud.field_site.is_empty():
+			var site: Vector2 = w2s.call(hud.field_site.position)
+			draw_rect(Rect2(site-Vector2(5,5),Vector2(10,10)),Color.AQUAMARINE,not hud.field_site.empty)
 		if hud.objective_pos is Vector3:
 			var op: Vector2 = w2s.call(hud.objective_pos)
 			draw_colored_polygon(PackedVector2Array([op + Vector2(0, -9), op + Vector2(9, 0), op + Vector2(0, 9), op + Vector2(-9, 0)]), Color(1.0, 0.85, 0.2))

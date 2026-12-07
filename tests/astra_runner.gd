@@ -81,6 +81,25 @@ func _run() -> void:
 	var scan: Dictionary = await district.orion_ctl.scan()
 	check(scan.get("ok",false), "Análise física pelo Orion")
 	check(Game.knowledge.is_discovered("item","bateria"), "Descoberta registrada")
+	var survey := district.survey
+	check(not survey.mapped() and survey.take_stock()==0,"Reserva precisa ser localizada")
+	district.player.position = survey.desk+Vector3.BACK*1.5
+	var clue: Dictionary = await district.orion_ctl.scan()
+	check(clue.get("ok",false) and survey.mapped(),"Orion lê o turno e registra o documento")
+	district._update_context()
+	check(district.hud.field_site.position==survey.cache_at,"Mapa mostra a reserva descoberta")
+	var capacity := Game.inventory.max_weight
+	Game.inventory.max_weight=0
+	check(survey.take_stock()==0 and not survey.empty(),"Mochila cheia preserva a reserva")
+	Game.inventory.max_weight=capacity
+	district.player.position=survey.cache_at+Vector3.BACK
+	district.interact()
+	for button: Node in district.hud.choice_panel.find_children("*","Button",true,false):
+		if (button as Button).text.begins_with("Guardar"):
+			(button as Button).pressed.emit()
+			break
+	check(survey.empty() and survey.take_stock()==0,"Reserva finita recolhida pela interação")
+	district.player.position = district.SUPPLY
 	var count := Game.inventory.count("bateria")
 	check(district.collect(true)>=2, "Coleta múltipla")
 	check(Game.inventory.count("bateria")==count+1, "Inventário recebeu a bateria")
@@ -133,6 +152,7 @@ func _run() -> void:
 	await settle_route()
 	district = get_tree().current_scene as EXPEDITION
 	check(district.city=="ilheus" and Game.get_flag("rede_ilheus"),"Retorno ao save e à central reparada")
+	check(district.survey.mapped() and district.survey.empty(),"Documento e conteúdo da reserva persistem")
 	check(not district.lantern.visible and Game.weather=="tempestade","Interrupção de energia durante a tempestade")
 	check(district.items.is_empty() and not district.car.cargo.slots.is_empty(),"Persistência de saque e porta-malas")
 	district.travel("maceio")

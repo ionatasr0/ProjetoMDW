@@ -1,4 +1,36 @@
 {
+  "balanca_cacau": {
+    "name": "Livro da balança",
+    "kind": "registro",
+    "area": "mecanica",
+    "fragments": 1,
+    "analysis": "O último caminhão saiu com metade da carga. Deixei a chave e as cordas na reserva da pesagem, depois da barreira listrada, a leste. A balança ainda marca o peso das sacas.",
+    "document": "balanca_cacau"
+  },
+  "escala_viacao": {
+    "name": "Escala da viação",
+    "kind": "registro",
+    "area": "engenharia",
+    "fragments": 1,
+    "analysis": "A linha da lagoa parou antes do amanhecer. Quem fechar o terminal deve recolher o material no armário oeste, depois da perua que perdeu o eixo.",
+    "document": "escala_viacao"
+  },
+  "turno_secagem": {
+    "name": "Folha da secagem",
+    "kind": "registro",
+    "area": "biologia",
+    "fragments": 1,
+    "analysis": "Choveu na troca de turno. As sementes e a madeira ficaram na reserva coberta a leste, onde termina a faixa amarela. Não deixem a próxima safra se perder.",
+    "document": "turno_secagem"
+  },
+  "plantao_campus": {
+    "name": "Caderno do plantão",
+    "kind": "registro",
+    "area": "medicina",
+    "fragments": 1,
+    "analysis": "A ambulância seguiu para o hospital escola. O armário a oeste da alameda ainda guarda o material que a equipe separou antes da queda de energia.",
+    "document": "plantao_campus"
+  },
   "carro_velho": {
     "name": "Carro abandonado",
     "kind": "objeto",

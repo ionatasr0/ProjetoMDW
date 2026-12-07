@@ -20,6 +20,7 @@ var map_features: Array = []       ## [{"type": "rect"/"dot", "rect": Rect2 (x,z
 var objective_pos: Variant = null  ## Vector3 do próximo objetivo (ou null)
 var region_name: String = "Vila do Trapiche"
 
+var field_site: Dictionary = {}
 var field_layout := false
 var field_combat := false
 var field_driving := false
@@ -989,6 +990,10 @@ class Minimap extends Control:
 			for clipped in Geometry2D.intersect_polygons(pts, rim):
 				if clipped.size() >= 3 and not Geometry2D.triangulate_polygon(clipped).is_empty():
 					draw_colored_polygon(clipped, f["color"])
+		if not hud.field_site.is_empty():
+			var site: Vector2 = to_map.call(hud.field_site.position)
+			var marker := c+(site-c).limit_length(r-8)
+			draw_rect(Rect2(marker-Vector2(3,3),Vector2(6,6)),Color.AQUAMARINE,not hud.field_site.empty)
 		if hud.objective_pos is Vector3:
 			var m: Vector2 = to_map.call(hud.objective_pos)
 			var dv := m - c
