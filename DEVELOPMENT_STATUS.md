@@ -113,3 +113,9 @@ fabricação, restauração de máquinas, missões, enigmas de circuito, assenta
 - Ícones vetoriais para todos os itens (hotbar e mochila); botões redondos com ícone; botão CURAR com contador.
 - Testes 527/0. Não medido no celular.
 - Câmera corrigida para giro -45° (igual à referência); horizonte estendido para leste. Testes 527/0.
+
+## 2026-12-07 — Visual da referência v2
+- Inimigos com visual próprio: silente (crostas, rasgos, veias, sangue seco), corredor (camisa vermelha rasgada),
+  casca-grossa (crostas minerais), saqueador (colete com bolsos, pano no rosto, joelheiras, coturno); olhos brilhando nos infectados.
+- Rua: barreiras de concreto listradas (com colisão), cones e placa verde (Centro / Porto / Mercado Público).
+- Testes 527/0.

@@ -63,6 +63,7 @@ func _ready() -> void:
 	player.camera = camera
 	_build_debris()
 	_build_horizon()
+	_build_street_props()
 	_build_ui()
 	orion_ctl = OrionController.new()
 	orion_ctl.name = "OrionCtl"
@@ -206,6 +207,58 @@ func _build_horizon() -> void:
 	Stylize.apply_tree(h, 0.12, 0.0)
 	for m in h.find_children("*", "MeshInstance3D", true, false):
 		(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Peças de rua da referência (assets/models/props/rua.glb): barreiras de concreto (com colisão), cones e placa verde.
+const STREET_PROPS := [
+	["Barreira", Vector3(13.2, 0, 2.6), 0.25], ["Barreira", Vector3(15.1, 0, 3.3), 0.45],
+	["Barreira", Vector3(-9.5, 0, -2.6), -0.1],
+	["Cone", Vector3(11.4, 0, 2.0), 0.0], ["Cone", Vector3(11.9, 0, 3.4), 0.3], ["Cone", Vector3(16.6, 0, 1.6), 0.0],
+	["Cone", Vector3(-7.8, 0, -2.2), 0.0], ["Cone", Vector3(-11.2, 0, -1.8), 0.0],
+	["Placa", Vector3(1.5, 0, -4.4), 0.0],
+]
+const SIGN_TEXT := ["Centro", "Porto", "Mercado Público"]
+
+func _build_street_props() -> void:
+	var src: Node = (load("res://assets/models/props/rua.glb") as PackedScene).instantiate()
+	var holder := Node3D.new()
+	holder.name = "PropsRua"
+	add_child(holder)
+	for e: Array in STREET_PROPS:
+		var nm: String = e[0]
+		var mesh_src := src.find_child(nm, true, false) as MeshInstance3D
+		if mesh_src == null:
+			continue
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh_src.mesh
+		mi.name = nm
+		var body := StaticBody3D.new()
+		body.position = e[1]
+		body.rotation.y = e[2]
+		holder.add_child(body)
+		body.add_child(mi)
+		Stylize.apply_tree(mi, 0.2, 0.3)
+		if nm == "Barreira":
+			var cs := CollisionShape3D.new()
+			var bs := BoxShape3D.new()
+			bs.size = Vector3(2.0, 0.8, 0.6)
+			cs.shape = bs
+			cs.position.y = 0.4
+			body.add_child(cs)
+		elif nm == "Placa":
+			for i in SIGN_TEXT.size():
+				var l := Label3D.new()
+				l.text = SIGN_TEXT[i]
+				l.font_size = 52
+				l.pixel_size = 0.004
+				l.outline_size = 0
+				l.modulate = Color(0.96, 0.96, 0.92)
+				l.position = Vector3(1.03, 3.45 - i * 0.42, 0.045)
+				l.shaded = false
+				body.add_child(l)
+		else:
+			body.collision_layer = 0
+	src.free()
 
 
 ## Entulho e poças: rua abandonada há anos (assets/models/props/entulho.glb).

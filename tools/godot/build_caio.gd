@@ -30,6 +30,7 @@ var backpack := true
 var band := true
 var hair_n := 95
 var hood_open := true
+var kind := "caio"     ## caio | silente | corredor | brutamontes | saqueador (detalhes extras + desgaste)
 
 ## Variantes (inimigos e NPCs) sobre o mesmo corpo/esqueleto: --variant=silente|saqueador
 func _variant(v: String) -> void:
@@ -51,7 +52,42 @@ func _variant(v: String) -> void:
 			backpack = false
 			band = false
 			hair_n = 35
+			kind = "silente"
 			OUT_PATH = "res://assets/models/inimigos/silente.glb"
+		"corredor":   # estágio inicial: ainda parece gente, camisa vermelha rasgada, pele pálida
+			SKIN = Color(0.62, 0.58, 0.52)
+			SKIN_D = Color(0.52, 0.48, 0.43)
+			HAIR = Color(0.25, 0.18, 0.12)
+			HOODIE = Color(0.62, 0.2, 0.16)
+			HOODIE_D = Color(0.48, 0.15, 0.12)
+			SHIRT = Color(0.7, 0.66, 0.58)
+			JEANS = Color(0.36, 0.38, 0.42)
+			JEANS_D = Color(0.28, 0.3, 0.33)
+			EYE_W = Color(0.75, 0.88, 0.84)
+			IRIS = Color(0.6, 0.9, 0.85)
+			backpack = false
+			band = false
+			hair_n = 55
+			kind = "corredor"
+			OUT_PATH = "res://assets/models/inimigos/corredor.glb"
+		"brutamontes":   # estágio avançado: crostas minerais na frente do corpo, pele cinza-azulada
+			SKIN = Color(0.42, 0.45, 0.44)
+			SKIN_D = Color(0.33, 0.36, 0.35)
+			HAIR = Color(0.1, 0.1, 0.1)
+			HOODIE = Color(0.3, 0.27, 0.22)
+			HOODIE_D = Color(0.22, 0.2, 0.17)
+			SHIRT = Color(0.33, 0.3, 0.26)
+			JEANS = Color(0.24, 0.22, 0.2)
+			JEANS_D = Color(0.18, 0.17, 0.15)
+			SHOE = Color(0.16, 0.15, 0.14)
+			SOLE = Color(0.22, 0.21, 0.2)
+			EYE_W = Color(0.8, 0.7, 0.45)
+			IRIS = Color(0.95, 0.8, 0.4)
+			backpack = false
+			band = false
+			hair_n = 10
+			kind = "brutamontes"
+			OUT_PATH = "res://assets/models/inimigos/brutamontes.glb"
 		"saqueador":   # sobrevivente hostil: bandana vermelha, jaqueta verde-oliva
 			SKIN = Color(0.62, 0.43, 0.3)
 			SKIN_D = Color(0.52, 0.35, 0.25)
@@ -63,7 +99,10 @@ func _variant(v: String) -> void:
 			JEANS_D = Color(0.12, 0.12, 0.14)
 			PACK = Color(0.28, 0.24, 0.18)
 			PACK_D = Color(0.2, 0.17, 0.13)
+			SHOE = Color(0.18, 0.14, 0.1)
+			SOLE = Color(0.12, 0.11, 0.1)
 			hair_n = 60
+			kind = "saqueador"
 			OUT_PATH = "res://assets/models/inimigos/saqueador.glb"
 
 
@@ -90,6 +129,8 @@ func _init() -> void:
 	for i in sk.get_bone_count():
 		bone[sk.get_bone_name(i)] = i
 	_build()
+	_extras()
+	_weathering()
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = V
@@ -316,6 +357,83 @@ func _build() -> void:
 			sec(Vector3(0.12 * side, 1.3, 0.125), 0.02, 0.01, PACK_D, pw),
 			sec(Vector3(0.13 * side, 1.16, 0.11), 0.02, 0.01, PACK_D, pw),
 		], 6, true, true)
+
+
+## Peças que diferenciam cada inimigo (mesmo esqueleto, formas a mais por cima).
+func _extras() -> void:
+	var cw := _w1("chest")
+	var hw := _w1("head")
+	var crust := Color(0.38, 0.42, 0.46)   ## carbonato cinza-azulado
+	match kind:
+		"silente":
+			# agregados minerais pequenos no pescoço/ombro e cabelo ralo bagunçado
+			for i in 7:
+				var p := Vector3(rng.randf_range(-0.16, 0.16), rng.randf_range(1.38, 1.5), rng.randf_range(-0.06, 0.09))
+				ellipsoid(p, Vector3(0.03, 0.022, 0.03) * rng.randf_range(0.7, 1.3), crust.darkened(rng.randf_range(0.0, 0.2)), cw, 7, 5)
+			# rasgos do moletom: tiras penduradas na barra
+			for i in 9:
+				var a := rng.randf() * TAU
+				var p2 := Vector3(cos(a) * 0.15, 0.9, sin(a) * 0.1)
+				ellipsoid(p2, Vector3(0.025, 0.06, 0.012), HOODIE_D.darkened(0.1), _w1("hips"), 6, 4)
+		"corredor":
+			for i in 8:
+				var a2 := rng.randf() * TAU
+				ellipsoid(Vector3(cos(a2) * 0.155, 0.92, sin(a2) * 0.1), Vector3(0.03, 0.07, 0.012), HOODIE_D, _w1("hips"), 6, 4)
+		"brutamontes":
+			# crostas grandes na frente do tronco, nos ombros e nos antebraços
+			for i in 16:
+				var p3 := Vector3(rng.randf_range(-0.17, 0.17), rng.randf_range(1.05, 1.48), 0.1 + rng.randf_range(0.0, 0.03))
+				var sz := Vector3(0.05, 0.045, 0.05) * rng.randf_range(0.7, 1.4)
+				ellipsoid(p3, sz, crust.darkened(rng.randf_range(0.0, 0.25)), cw, 5, 3)          # facetado
+				ellipsoid(p3 + Vector3(0, 0, sz.z * 0.6), sz * 0.45, crust.lightened(0.35), cw, 4, 2)  # ponta clara
+			for side: float in [1.0, -1.0]:
+				var L := "L" if side > 0 else "R"
+				ellipsoid(Vector3(0.21 * side, 1.47, 0.0), Vector3(0.09, 0.07, 0.09), crust, _w2("chest", "upper_arm." + L, 0.5), 9, 6)
+				ellipsoid(Vector3(0.26 * side, 1.05, 0.04), Vector3(0.06, 0.09, 0.06), crust.darkened(0.15), _w1("forearm." + L), 8, 6)
+			ellipsoid(Vector3(0.0, 1.84, -0.02), Vector3(0.08, 0.05, 0.09), crust.darkened(0.1), hw, 8, 5)
+		"saqueador":
+			# colete tático com bolsos, cinto e coldre
+			var vest := Color(0.2, 0.22, 0.16)
+			loft([
+				sec(Vector3(0, 1.02, 0.005), 0.168, 0.12, vest.darkened(0.15), _w2("hips", "spine", 0.3)),
+				sec(Vector3(0, 1.2, 0.012), 0.172, 0.127, vest, _w2("spine", "chest", 0.2)),
+				sec(Vector3(0, 1.38, 0.012), 0.198, 0.132, vest, _w1("chest")),
+				sec(Vector3(0, 1.45, 0.0), 0.15, 0.115, vest.darkened(0.1), _w1("chest")),
+			], 20, false, false)
+			for i in 3:
+				ellipsoid(Vector3(-0.1 + i * 0.1, 1.17, 0.13), Vector3(0.042, 0.05, 0.03), vest.lightened(0.12), _w2("spine", "chest", 0.3), 8, 5)
+			ellipsoid(Vector3(0.1, 1.34, 0.13), Vector3(0.04, 0.035, 0.025), vest.lightened(0.12), cw, 8, 5)
+			loft([sec(Vector3(0, 0.93, 0.0), 0.172, 0.118, Color(0.14, 0.12, 0.1), _w1("hips")), sec(Vector3(0, 0.97, 0.0), 0.172, 0.118, Color(0.14, 0.12, 0.1), _w1("hips"))], 20, false, false)
+			ellipsoid(Vector3(0.19, 0.86, 0.02), Vector3(0.035, 0.08, 0.05), Color(0.12, 0.11, 0.1), _w1("thigh.L"), 8, 5)
+			# pano cobrindo nariz e boca (mesma cor da bandana)
+			ellipsoid(Vector3(0, 1.67, 0.075), Vector3(0.1, 0.06, 0.06), BAND.darkened(0.1), hw, 12, 6)
+			# joelheiras
+			for side: float in [1.0, -1.0]:
+				var L := "L" if side > 0 else "R"
+				ellipsoid(Vector3(0.11 * side, 0.53, 0.055), Vector3(0.055, 0.06, 0.03), Color(0.15, 0.15, 0.16), _w2("thigh." + L, "shin." + L, 0.5), 8, 5)
+				# cano do coturno
+				loft([sec(Vector3(0.11 * side, 0.07, -0.02), 0.058, 0.06, SHOE, _w1("foot." + L)), sec(Vector3(0.11 * side, 0.2, -0.015), 0.056, 0.058, SHOE, _w1("shin." + L))], 12, false, true)
+
+
+## Desgaste: manchas de sujeira/sangue seco na roupa e veias escuras na pele dos infectados (vertex color).
+func _weathering() -> void:
+	if kind == "caio":
+		return
+	var infected := kind in ["silente", "corredor", "brutamontes"]
+	for i in C.size():
+		var p := V[i]
+		var c := C[i]
+		var is_skin := absf(c.r - SKIN.r) + absf(c.g - SKIN.g) + absf(c.b - SKIN.b) < 0.12
+		var n := sin(p.x * 41.0 + p.y * 13.0) * sin(p.z * 37.0 - p.y * 29.0) + sin(p.y * 61.0 + p.x * 7.0) * 0.4
+		if is_skin and infected:
+			if n > 0.75:
+				c = c.darkened(0.35).lerp(Color(0.25, 0.32, 0.36), 0.35)   # veias
+		elif not is_skin:
+			if n > 0.55:
+				c = c.darkened(0.3)                                           # sujeira
+			elif infected and n < -0.85 and p.y > 0.9:
+				c = c.lerp(Color(0.35, 0.12, 0.1), 0.55)                       # sangue seco
+		C[i] = c
 
 
 func _head(face: Callable) -> void:

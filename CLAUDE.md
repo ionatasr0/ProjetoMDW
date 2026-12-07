@@ -34,6 +34,9 @@ Próximo combinado: gerar APK depois que o proprietário conectar o Google Drive
 Menu inicial com lobby (`scenes/menus/menu_inicial.tscn`, cena principal; jogo em `cena_teste.tscn`) e inventário clicável
 (`scripts/ui/inventory_panel.gd`). Visual v1 da referência: câmera baixa, céu, `tools/godot/build_horizonte.gd` → `assets/models/cena_teste/horizonte.glb`,
 ícones `scripts/ui/item_icons.gd` (TEMPORÁRIO), botões com ícone e CURAR (`hud.quick_heal`).
+Visual v2: inimigos por tipo (`build_caio.gd --variant=silente|corredor|brutamontes|saqueador`, olhos emissivos em
+`Enemy._add_glowing_eyes`), peças de rua `tools/godot/build_props_rua.gd` → `props/rua.glb` (`cena_teste.STREET_PROPS`).
+Revisão de inimigos: `tools/godot/preview_inimigos.tscn`.
 **Proprietário pediu: sem APK por enquanto → commits com `[skip ci]`.** Assets por script no Godot: `tools/godot/*.gd`.
 
 ## DIREÇÃO DE ARTE OFICIAL (obrigatória)

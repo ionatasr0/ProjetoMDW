@@ -72,3 +72,5 @@ godot --headless --path . --import
 
 | assets/models/cena_teste/horizonte.glb | Cidade de fundo (casarões, igreja fictícia, coqueiros, postes, mar) | Original, gerado por `tools/godot/build_horizonte.gd` | IN LABS |
 | scripts/ui/item_icons.gd | Ícones vetoriais dos itens (desenhados em código, TEMPORÁRIO) | Original | IN LABS |
+| assets/models/inimigos/corredor.glb, brutamontes.glb (novos) e silente.glb, saqueador.glb (refeitos) | Inimigos por tipo | Original, `tools/godot/build_caio.gd --variant=` | IN LABS |
+| assets/models/props/rua.glb | Barreira de concreto, cone, placa verde de direção | Original, `tools/godot/build_props_rua.gd` | IN LABS |

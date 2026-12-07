@@ -8,8 +8,8 @@ signal died(enemy: Enemy)
 
 const MODELS := {
 	"silente": "res://assets/models/inimigos/silente.glb",
-	"corredor": "res://assets/models/inimigos/silente.glb",
-	"brutamontes": "res://assets/models/inimigos/silente.glb",
+	"corredor": "res://assets/models/inimigos/corredor.glb",
+	"brutamontes": "res://assets/models/inimigos/brutamontes.glb",
 	"saqueador": "res://assets/models/inimigos/saqueador.glb",
 	"drone": "res://assets/models/inimigos/drone.glb",
 }
@@ -93,7 +93,43 @@ func _build_model() -> void:
 	if not flying:
 		_model.add_child(BlobShadow.make(0.55, 0.45))
 	_anim = _model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if str(def.get("category", "")) == "infectado":
+		_add_glowing_eyes(Color.from_string(str(def.get("eyes", "#9fd8d0")), Color(0.6, 0.9, 0.85)))
 	_rotors = _model.find_child("Rotores", true, false) as Node3D
+
+
+## Olhos que brilham (infectados): duas esferas emissivas presas ao osso da cabeça; o glow do ambiente faz o halo.
+func _add_glowing_eyes(col: Color) -> void:
+	var sk: Skeleton3D = null
+	for n in _model.find_children("*", "Skeleton3D", true, false):
+		sk = n as Skeleton3D
+	if sk == null:
+		return
+	var bi := sk.find_bone("head")
+	if bi < 0:
+		return
+	var att := BoneAttachment3D.new()
+	att.bone_idx = bi
+	sk.add_child(att)
+	var inv := sk.get_bone_global_rest(bi).affine_inverse()
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = col
+	mat.emission_enabled = true
+	mat.emission = col
+	mat.emission_energy_multiplier = 4.0
+	var sph := SphereMesh.new()
+	sph.radius = 0.018
+	sph.height = 0.026
+	sph.radial_segments = 8
+	sph.rings = 4
+	for side: float in [1.0, -1.0]:
+		var e := MeshInstance3D.new()
+		e.mesh = sph
+		e.material_override = mat
+		e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		e.position = inv * Vector3(0.037 * side, 1.748, 0.112)
+		att.add_child(e)
 
 
 func _build_bar() -> void:
