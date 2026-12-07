@@ -206,7 +206,7 @@ func _main_buttons() -> void:
 		cont.tooltip_text = SaveManager.describe(SAVE_SLOT)
 	_buttons.add_child(cont)
 	_buttons.add_child(_btn("Novo jogo", _difficulty_buttons))
-	_buttons.add_child(_btn("Expedição costeira · Astra", _expedition))
+	_buttons.add_child(_btn("Expedição costeira · Astra", _astra_modes))
 	_buttons.add_child(_btn("Configurações", _settings_buttons))
 	_buttons.add_child(_btn("Créditos", _credits))
 	_buttons.add_child(_btn("Sair", func() -> void: get_tree().quit()))
@@ -238,6 +238,7 @@ func _settings_buttons() -> void:
 	_buttons.add_child(_btn("Volume: %d%%" % int(vol * 100.0), func() -> void:
 		Settings.set_value("vol_master", 0.0 if vol >= 0.95 else minf(1.0, vol + 0.25))
 		_settings_buttons()))
+	_buttons.add_child(_btn("Controles da expedição", _field_settings))
 	_buttons.add_child(_btn("← Voltar", _main_buttons))
 
 
@@ -277,10 +278,32 @@ func _splash() -> void:
 	tw.tween_property(bg, "modulate:a", 0.0, 0.6)
 	tw.tween_callback(cl.queue_free)
 
-func _expedition() -> void:
-	if not SaveManager.load_game("astra"):
+func _astra_modes() -> void:
+	_clear_buttons()
+	_buttons.add_child(_btn("Expedição · Ilhéus e Maceió", _expedition.bind(false)))
+	_buttons.add_child(_btn("Pista de testes · veículos", _expedition.bind(true)))
+	_buttons.add_child(_btn("← Voltar", _main_buttons))
+
+
+func _expedition(practice: bool) -> void:
+	var slot := "astra_pista" if practice else "astra"
+	if not SaveManager.load_game(slot):
 		Game.new_game("sobrevivente")
 		Game.set_flag("orion_ativo")
 		Game.world["region"] = "ilheus"
-	Game.current_slot = "astra"
+	Game.world["astra_pista"] = practice
+	Game.current_slot = slot
 	SceneRouter.goto("res://scenes/astra/expedition.tscn")
+
+
+func _field_settings() -> void:
+	_clear_buttons()
+	for setting: Array in [["touch_scale","Tamanho do joystick",[.8,1.0,1.2]],["field_dead_zone","Zona morta",[.08,.12,.2]],
+			["touch_opacity","Opacidade",[.55,.75,1.0]]]:
+		var key := str(setting[0])
+		var values: Array = setting[2]
+		var value := float(Settings.get_value(key))
+		_buttons.add_child(_btn("%s · %d%%" % [setting[1],roundi(value*100)],func() -> void:
+			Settings.set_value(key,values[(values.find(value)+1)%values.size()])
+			_field_settings()))
+	_buttons.add_child(_btn("← Voltar", _settings_buttons))

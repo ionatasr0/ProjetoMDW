@@ -323,7 +323,7 @@ func _tab_map() -> void:
 	m.tablet = self
 	m.custom_minimum_size = Vector2(0, 420)
 	_content.add_child(m)
-	_content.add_child(_lbl("Vila do Trapiche  ·  losango amarelo: objetivo  ·  azul: você  ·  quadrado: Orion  ·  círculo vazio: a analisar  ·  verde: já analisado", 16, AMBER))
+	_content.add_child(_lbl(hud.region_name + "  ·  losango amarelo: objetivo  ·  azul: você  ·  quadrado: Orion  ·  círculo vazio: a analisar  ·  verde: já analisado", 16, AMBER))
 
 
 func _tab_orion() -> void:
@@ -414,7 +414,8 @@ class TabletMap:
 		var hud := tablet.hud
 		if hud == null:
 			return
-		var sc: float = minf(size.x / 64.0, size.y / 34.0)
+		var extent := Vector2(98,57) if hud.field_layout else Vector2(64,34)
+		var sc: float = minf(size.x / extent.x, size.y / extent.y)
 		var o := size * 0.5
 		var w2s := func(p: Vector3) -> Vector2: return o + Vector2(p.x, p.z) * sc
 		for f: Dictionary in hud.map_features:

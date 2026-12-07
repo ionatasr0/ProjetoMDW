@@ -29,6 +29,7 @@ const DEFAULTS := {
 	"vol_voice": 1.0,
 	"vol_vehicle": 0.8,
 	"touch_scale": 1.0,
+	"field_dead_zone": 0.12,
 	"touch_opacity": 0.75,
 	"touch_layout": {},
 	"camera_sensitivity": 1.0,

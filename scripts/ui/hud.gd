@@ -20,6 +20,12 @@ var map_features: Array = []       ## [{"type": "rect"/"dot", "rect": Rect2 (x,z
 var objective_pos: Variant = null  ## Vector3 do próximo objetivo (ou null)
 var region_name: String = "Vila do Trapiche"
 
+var field_layout := false
+var field_combat := false
+var field_driving := false
+var field_menu: Callable
+var _gear_button: Button
+var _mode_button: Button
 var _bars: Dictionary = {}
 var _level_label: Label
 var _region_caption: Label
@@ -399,9 +405,13 @@ func show_choice(title: String, text: String, options: Array, on_pick: Callable)
 	pc.offset_top = -210
 	pc.offset_bottom = 210
 	bg.add_child(pc)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	pc.add_child(scroll)
 	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vb.add_theme_constant_override("separation", 10)
-	pc.add_child(vb)
+	scroll.add_child(vb)
 	vb.add_child(_label(title, 26, GOLD))
 	var tl := _label(text, 18)
 	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -462,8 +472,8 @@ func _refresh_orion_ui() -> void:
 	if orion_ctl == null:
 		return
 	var awake := orion_ctl.is_awake()
-	_scan_btn.visible = awake
-	_ctrl_btn.visible = awake
+	_scan_btn.visible = awake and (not field_layout or not field_combat and not field_driving)
+	_ctrl_btn.visible = _scan_btn.visible
 	if not awake:
 		_orion_info.text = ""
 		return
@@ -538,6 +548,9 @@ func _build_window() -> void:
 
 # ------------------------------------------------------------ comportamento
 func open_window(kind: String) -> void:
+	if kind == "assentamento" and field_menu.is_valid():
+		field_menu.call()
+		return
 	if kind == "fabricar" and crafting:
 		open_crafting("none")
 		return
@@ -974,7 +987,7 @@ class Minimap extends Control:
 				var m: Vector2 = to_map.call(Vector3(v.x, 0, v.y))
 				pts.append(m)
 			for clipped in Geometry2D.intersect_polygons(pts, rim):
-				if clipped.size() >= 3:
+				if clipped.size() >= 3 and not Geometry2D.triangulate_polygon(clipped).is_empty():
 					draw_colored_polygon(clipped, f["color"])
 		if hud.objective_pos is Vector3:
 			var m: Vector2 = to_map.call(hud.objective_pos)
@@ -1036,3 +1049,57 @@ class PortraitView extends Control:
 func set_region_name(value: String) -> void:
 	region_name = value
 	_region_caption.text = value
+
+func configure_field_layout(on_base: Callable, on_equipment: Callable) -> void:
+	field_layout = true
+	field_menu = on_base
+	_mode_button = Button.new()
+	_mode_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_mode_button.offset_left = -175
+	_mode_button.offset_right = -14
+	_mode_button.offset_top = -315
+	_mode_button.offset_bottom = -266
+	_mode_button.pressed.connect(func() -> void:
+		field_combat = not field_combat
+		refresh_field_controls(field_driving))
+	add_child(_mode_button)
+	# Field controls sit below modal panels in CanvasItem drawing/input order.
+	move_child(_mode_button, _use_btn.get_index())
+	_scan_btn.offset_left = -132
+	_scan_btn.offset_right = -34
+	_scan_btn.offset_top = -245
+	_scan_btn.offset_bottom = -147
+	_ctrl_btn.offset_left = -140
+	_ctrl_btn.offset_right = -54
+	_ctrl_btn.offset_top = -125
+	_ctrl_btn.offset_bottom = -39
+	_orion_info.offset_right = -185
+	_use_hint.offset_left = -710
+	_use_hint.offset_right = -270
+	_use_hint.offset_top = -245
+	_use_hint.offset_bottom = -215
+	_gear_button = Button.new()
+	_gear_button.text = "Equipamento"
+	_gear_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_gear_button.offset_left = -350
+	_gear_button.offset_right = -186
+	_gear_button.offset_top = -377
+	_gear_button.offset_bottom = -328
+	_gear_button.pressed.connect(on_equipment)
+	add_child(_gear_button)
+	move_child(_gear_button, _use_btn.get_index())
+	refresh_field_controls(false)
+
+
+func refresh_field_controls(driving: bool) -> void:
+	field_driving = driving
+	_mode_button.text = "Exploração" if field_combat else "Combate"
+	_mode_button.visible = not driving
+	_gear_button.visible = field_combat and not driving
+	for button: RoundButton in [_attack_btn,_heavy_btn,_block_btn,_heal_btn,_dodge_btn]:
+		button.visible = field_combat and not driving
+	_heal_btn.offset_left = -378
+	_heal_btn.offset_right = -294
+	_heal_btn.offset_top = -315
+	_heal_btn.offset_bottom = -231
+	_refresh_orion_ui()

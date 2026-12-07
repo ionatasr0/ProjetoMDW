@@ -1033,7 +1033,7 @@ func test_inventario_menu() -> void:
 	get_tree().root.add_child(menu)
 	await get_tree().process_frame
 	check(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/menus/menu_inicial.tscn", "menu inicial é a cena principal")
-	check(menu._buttons.get_child_count() == 5, "menu com Continuar, Novo jogo, Configurações, Créditos, Sair")
+	check(menu._buttons.get_child_count() == 6, "menu com Continuar, Novo jogo, Expedição, Configurações, Créditos, Sair")
 	menu._difficulty_buttons()
 	await get_tree().process_frame
 	check(menu._buttons.get_child_count() == DB.difficulties.size() + 1, "Novo jogo lista as dificuldades")

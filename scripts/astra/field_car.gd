@@ -5,6 +5,7 @@ const MODEL := preload("res://assets/models/astra/perua.glb")
 var speed: float = 0.0
 var charge: float = 100.0
 var condition: float = 100.0
+var authorization: Callable
 var driver: PlayerController
 var cargo := Inventory.new(10, 65.0)
 
@@ -23,6 +24,8 @@ func _ready() -> void:
 
 
 func board(actor: PlayerController) -> bool:
+	if authorization.is_valid() and not authorization.call():
+		return false
 	if driver or actor.global_position.distance_to(global_position) > 3.4:
 		return false
 	driver = actor

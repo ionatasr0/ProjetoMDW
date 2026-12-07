@@ -1,4 +1,6 @@
 {
+  "astra_cacau": {"title":"Caderno da estação cacaueira","kind":"registro","text":"Os frutos amadurecem em tempos diferentes na mesma fileira. A equipe marcou cada árvore, recolheu as ferramentas e levou os registros para a escola.","knowledge":{"biologia":1},"flags":[]},
+  "astra_lagoa": {"title":"Boletim da estação da lagoa","kind":"registro","text":"A água subiu durante a pane dos sensores. No cais, três moradores ouviram o animal sob a passarela antes de a luz voltar. Guardamos as leituras para o Orion.","knowledge":{"engenharia":1},"flags":[]},
   "bilhete_caio": {
     "title": "Bilhete na geladeira",
     "kind": "bilhete",

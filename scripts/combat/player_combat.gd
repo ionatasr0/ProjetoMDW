@@ -346,11 +346,9 @@ func _on_death() -> void:
 	Events.player_died.emit()
 	var pen := str(Game.difficulty.get("death_penalty", "drop_some"))
 	if pen != "none":
-		for i in Game.inventory.slots.size():
-			var sl: Variant = Game.inventory.slots[i]
-			if sl is Dictionary and str((sl as Dictionary).get("id", "")) != "" and (pen == "drop_all" or i % 2 == 1):
-				Game.inventory.slots[i] = {}
-		Game.inventory.changed.emit()
+		for i in range(Game.inventory.slots.size()-1,-1,-1):
+			if pen == "drop_all" or i % 2 == 1:
+				Game.inventory.take_slot(i)
 	Game.survival.health = Game.survival.max_health * 0.5
 	Game.advance_minutes(120.0)
 	var to: Vector3 = respawn_point.call() if respawn_point.is_valid() else player.global_position

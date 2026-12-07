@@ -6,6 +6,10 @@ const MODELS := {
 	"agua_garrafa": preload("res://assets/models/astra/agua.glb"),
 	"sucata": preload("res://assets/models/astra/sucata.glb")
 }
+const CATEGORIES := {"ferramenta":"ferramenta","componente":"placa","medico":"estojo","consumivel":"alimento",
+	"vestimenta":"bolsa","melhoria":"placa","chave":"documento","recurso":"sucata","arma":"ferramenta"}
+const SPECIFIC := {"pistola":"arma_curta","cano_metal":"cano","bastao_choque":"cano","facao":"lamina",
+	"faca":"lamina","agua_suja":"agua","agua_limpa":"agua","cartao_acesso":"documento","bateria_orion":"bateria"}
 var item_id: String
 var amount: int
 var durability: float
@@ -25,10 +29,11 @@ func _ready() -> void:
 	collision_layer = 32
 	collision_mask = 1
 	lock_rotation = true
-	var model: PackedScene = MODELS.get(item_id, preload("res://assets/models/props/caixa_item.glb"))
+	var model: PackedScene = MODELS.get(item_id)
+	if model == null:
+		var kind := str(CATEGORIES.get(str(DB.item(item_id).get("category","")),"bolsa"))
+		model = load("res://assets/models/astra/"+str(SPECIFIC.get(item_id,kind))+".glb")
 	var mesh := model.instantiate() as Node3D
-	if not MODELS.has(item_id):
-		mesh.scale = Vector3.ONE * .55
 	add_child(mesh)
 	var hit := CollisionShape3D.new()
 	var box := BoxShape3D.new()

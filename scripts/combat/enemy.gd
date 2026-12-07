@@ -7,6 +7,7 @@ extends CharacterBody3D
 signal died(enemy: Enemy)
 
 const MODELS := {
+	"couracado":"res://assets/models/astra/couracado.glb",
 	"silente": "res://assets/models/inimigos/silente.glb",
 	"corredor": "res://assets/models/inimigos/corredor.glb",
 	"brutamontes": "res://assets/models/inimigos/brutamontes.glb",
@@ -16,6 +17,7 @@ const MODELS := {
 const BODY_SCALE := {"corredor": Vector3(0.9, 0.97, 0.9), "brutamontes": Vector3(1.32, 1.22, 1.32)}
 const GROUP := "inimigo"
 
+var ammo_budget := -1  ## Negative selects the original campaign behavior.
 var type_id: String = "silente"
 var spawn_id: String = ""
 var def: Dictionary = {}
@@ -307,7 +309,7 @@ func think() -> void:
 				cover_point = find_cover(tp)
 				if cover_point != null:
 					_set_state("cobertura")
-			if sees and dist <= float(def.get("attack_range", 1.6)) and (not _is_ranged() or _line_clear(tp)):
+			if sees and dist <= _reach() and (not _is_ranged() or _line_clear(tp)):
 				_set_state("ataque")
 			elif not sees and _state_t > 0.5 and _flat_dist(last_seen) < 1.2:
 				_set_state("busca")
@@ -416,7 +418,7 @@ func _target_hidden() -> bool:
 
 
 func _is_ranged() -> bool:
-	return bool(def.get("ranged", false))
+	return bool(def.get("ranged", false)) and ammo_budget != 0
 
 
 func _flat_dist(p: Vector3) -> float:
@@ -450,11 +452,13 @@ func _attack() -> void:
 	if is_dead() or target == null:
 		return
 	var tp := target.global_position
-	var reach := float(def.get("attack_range", 1.6)) + 0.5
+	var reach := _reach() + 0.5
 	var hit := _flat_dist(tp) <= reach and _line_clear(tp)   # parede no meio: o golpe não passa
 	if is_staggered():
 		hit = false
 	if _is_ranged():
+		if ammo_budget > 0:
+			ammo_budget -= 1
 		hit = hit and _line_clear(tp) and rng.randf() < 0.7
 		_tracer(tp + Vector3(0, 1.1, 0))
 		Events.noise.emit(global_position, 10.0)
@@ -603,3 +607,7 @@ func _update_anim(spd: float) -> void:
 	if _anim.current_animation != a and _anim.has_animation(a):
 		_anim.play(a, 0.2)
 	_anim.speed_scale = 1.0 if a == "Idle" else clampf(spd / (1.4 if a == "Walk" else 4.0), 0.6, 1.5)
+
+
+func _reach() -> float:
+	return 1.6 if ammo_budget == 0 else float(def.get("attack_range",1.6))
