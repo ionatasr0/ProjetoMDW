@@ -50,6 +50,8 @@ capim (RGBA), trepadeira (RGBA). Origem: original — `tools/blender/mdw_paint.p
   folhas, galho, pneu, lixeira) geradas no Godot por `tools/godot/build_entulho.gd`.
 - `assets/models/personagens/caio.glb` — **Caio v2**: corpo humano novo gerado por `tools/godot/build_caio.gd` sobre o esqueleto
   e as animações do Caio v1 (`tools/godot/base/caio_base.glb`, do Blender). Ossos renomeados no GLB (`upper_arm_L` etc.).
+- `assets/models/props/bancadas.glb` — mesa quebrada, oficina e bancada de eletrônica (LAB 05), `tools/godot/build_bancadas.gd`.
+- `assets/models/interiores/mercado_interior.glb` — interior do Mercado Público, `tools/godot/build_mercado_interior.gd`.
 - Shaders: `baked_lit` (desgaste + luz pintada), `stylized_lit` (personagens/objetos), `puddle` (poças).
 
 ## Interface / conceito

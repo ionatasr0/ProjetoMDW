@@ -904,7 +904,66 @@
         }
       ],
       "rewards": {
-        "xp": 80
+        "xp": 80,
+        "fragments": {
+          "mecanica": 1
+        }
+      },
+      "next": [
+        "lab_oficina"
+      ]
+    },
+    "lab_oficina": {
+      "chapter": 1,
+      "type": "main",
+      "title": "Montar a oficina",
+      "desc": "Com o assentamento fundado, o Mercado Público precisa de uma oficina para fabricar, consertar e pesquisar.",
+      "orion_start": "Um assentamento sem oficina é só um abrigo. Vamos juntar madeira, pregos e sucata — caixotes e aquele carro velho dão um bom começo.",
+      "objectives": [
+        {
+          "type": "learn",
+          "target": "mecanica_basica",
+          "text": "Estudar Mecânica básica (tablet do Orion)"
+        },
+        {
+          "type": "collect",
+          "target": "madeira",
+          "count": 4,
+          "text": "Juntar madeira"
+        },
+        {
+          "type": "collect",
+          "target": "pregos",
+          "count": 4,
+          "text": "Juntar pregos"
+        },
+        {
+          "type": "collect",
+          "target": "sucata",
+          "count": 6,
+          "text": "Juntar sucata"
+        },
+        {
+          "type": "build",
+          "target": "oficina",
+          "text": "Montar a oficina no mercado",
+          "seq": true
+        },
+        {
+          "type": "craft",
+          "target": "martelo",
+          "text": "Fabricar um martelo",
+          "seq": true
+        },
+        {
+          "type": "flag",
+          "target": "pesquisa_concluida",
+          "text": "Concluir uma pesquisa na oficina",
+          "seq": true
+        }
+      ],
+      "rewards": {
+        "xp": 60
       }
     }
   }

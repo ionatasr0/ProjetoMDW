@@ -45,6 +45,22 @@ func _ready() -> void:
 		ms.apply_state()
 		ms.teleport(MissaoMercado.INTERIOR + Vector3(0.5, 0.05, 1.5))
 		await get_tree().create_timer(0.8).timeout
+	if OS.get_cmdline_user_args().has("--oficina") or OS.get_cmdline_user_args().has("--fabricar"):
+		for f: String in ["orion_encontrado", "orion_ativo", "mercado_aberto", "luzes_mercado", "assentamento_fundado"]:
+			Game.set_flag(f)
+		Game.settlement.create(MissaoMercado.SETTLEMENT_ID, "Mercado Público", "trapiche")
+		Game.knowledge.learn("mecanica_basica", true)
+		for it: String in ["madeira", "sucata", "pregos"]:
+			Game.inventory.add(it, 8)
+		var mo: MissaoMercado = scene.get_node("Missao")
+		mo.apply_state()
+		mo.build_station("oficina")
+		mo.teleport(MissaoMercado.OFICINA_POS + Vector3(1.2, 0.05, -1.4))
+		await get_tree().create_timer(0.8).timeout
+		if OS.get_cmdline_user_args().has("--fabricar"):
+			Game.research.start("pesquisa_alavancas", "bancada")
+			Game.advance_minutes(12.0)
+			mo.use_station("oficina")
 	var tab := ""
 	var pz := ""
 	for a: String in OS.get_cmdline_user_args():

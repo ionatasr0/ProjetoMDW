@@ -18,6 +18,9 @@ var vehicles: Dictionary = {}
 var documents: Dictionary = {}
 var puzzles: Dictionary = {}
 var scan_targets: Dictionary = {}
+var research: Dictionary = {}
+var blueprints: Dictionary = {}
+var salvage: Dictionary = {}
 var orion_lines: Dictionary = {}
 var difficulties: Dictionary = {}
 var regions: Dictionary = {}
@@ -50,6 +53,9 @@ func load_all() -> void:
 	documents = _load("res://data/knowledge/documents.json")
 	puzzles = _load("res://data/config/puzzles.json")
 	scan_targets = _load("res://data/knowledge/scan_targets.json")
+	research = _load("res://data/config/research.json")
+	blueprints = _load("res://data/recipes/blueprints.json")
+	salvage = _load("res://data/config/salvage.json")
 	orion_lines = _load("res://data/dialogues/orion_lines.json")
 	difficulties = _load("res://data/config/difficulty.json")
 	regions.clear()
@@ -155,6 +161,24 @@ func validate() -> PackedStringArray:
 				found = true
 		if not found:
 			errs.append("Conhecimento %s: área inexistente %s" % [kid, n.get("area", "")])
+	for rid in research:
+		var rd: Dictionary = research[rid]
+		for it in rd.get("cost", {}):
+			if not items.has(str(it)):
+				errs.append("Pesquisa %s: item inexistente %s" % [rid, it])
+		for k in rd.get("learn", []) + rd.get("requires", []):
+			if not knowledge.has(str(k)):
+				errs.append("Pesquisa %s: conhecimento inexistente %s" % [rid, k])
+		if str(rd.get("blueprint", "")) != "" and not blueprints.has(str(rd["blueprint"])):
+			errs.append("Pesquisa %s: projeto inexistente %s" % [rid, rd["blueprint"]])
+	for bid in blueprints:
+		for r in blueprints[bid].get("recipes", []):
+			if not recipes.has(str(r)):
+				errs.append("Projeto %s: receita inexistente %s" % [bid, r])
+	for sk in salvage:
+		for it in salvage[sk].get("loot", {}):
+			if not items.has(str(it)):
+				errs.append("Sucata %s: item inexistente %s" % [sk, it])
 	for tid in scan_targets:
 		var st: Dictionary = scan_targets[tid]
 		if area_name(str(st.get("area", ""))) == str(st.get("area", "")):

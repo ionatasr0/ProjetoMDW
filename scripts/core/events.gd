@@ -13,6 +13,10 @@ signal item_dismantled(item_id: String)
 
 # Conhecimento e descobertas
 signal knowledge_learned(node_id: String)
+signal research_started(research_id: String)
+signal research_done(research_id: String)
+signal blueprint_unlocked(blueprint_id: String)
+signal salvaged(spot_kind: String)
 signal knowledge_fragments_changed(area: String, amount: int)
 signal discovery_registered(kind: String, id: String)
 signal document_read(doc_id: String)

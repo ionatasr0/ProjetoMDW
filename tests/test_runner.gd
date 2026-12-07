@@ -15,7 +15,7 @@ func _ready() -> void:
 		test_data_integrity, test_inventory, test_survival, test_knowledge, test_crafting,
 		test_machine_repair, test_quests, test_settlement, test_party, test_dialogue,
 		test_save_roundtrip, test_save_corruption, test_puzzles_solvable, test_regions_layout,
-		test_cena_teste, test_missao_mercado, test_orion_brain, test_orion_cena, test_abandono_visual,
+		test_cena_teste, test_missao_mercado, test_orion_brain, test_orion_cena, test_abandono_visual, test_fabricacao,
 	]
 	for s in suites:
 		_current = s.get_method()
@@ -782,4 +782,86 @@ func test_abandono_visual() -> void:
 			styl += 1
 	check(styl > 0, "Caio com sombreamento estilizado")
 	scene2.queue_free()
+	await get_tree().process_frame
+
+
+## LAB 05 — fabricação: desmanche, bancadas, fabricar com tempo, pesquisa, projetos e a missão "Montar a oficina".
+func test_fabricacao() -> void:
+	var scene: Node = (load("res://scenes/test/cena_teste.tscn") as PackedScene).instantiate()
+	get_tree().root.add_child(scene)
+	for i in 5:
+		await get_tree().physics_frame
+	var mission: MissaoMercado = scene.get_node("Missao")
+	var hud: GameHUD = scene.get_node("UI/HUD")
+	check(DB.research.size() >= 5 and DB.blueprints.size() >= 3 and DB.salvage.size() >= 4, "dados de pesquisa, projetos e desmanche")
+	# estado pós-missão do mercado
+	for f: String in ["orion_encontrado", "orion_ativo", "mercado_aberto", "luzes_mercado", "assentamento_fundado"]:
+		Game.set_flag(f)
+	Game.settlement.create(MissaoMercado.SETTLEMENT_ID, "Mercado Público", "trapiche")
+	check(Game.quests.start("lab_oficina"), "missão Montar a oficina começa")
+	# projeto bloqueia receita mesmo com conhecimento
+	Game.knowledge.learn("eletricidade_basica", true)
+	check(not Game.recipe_known("r_lanterna"), "lanterna travada sem o projeto")
+	check(Crafting.block_reason("r_lanterna", "eletronica").begins_with("Requer projeto"), "motivo: falta o projeto")
+	# 1. estudar mecânica básica
+	Game.knowledge.add_fragments("mecanica", 1)
+	check(Game.study("mecanica_basica") and Game.quests.objective_done("lab_oficina", 0), "estudou mecânica básica")
+	# 2. desmanche: sem ferramenta não dá; com pé de cabra rende material e projeto
+	var r0: bool = await mission.salvage("sv_caixote_1")
+	check(not r0, "caixote pregado exige pé de cabra")
+	Game.inventory.add("pe_de_cabra", 1)
+	for sid: String in MissaoMercado.SALVAGE:
+		await mission.salvage(sid)
+	check(not (await mission.salvage("sv_carro")), "cada ponto só rende uma vez")
+	check(Game.inventory.count("madeira") >= 4 and Game.inventory.count("pregos") >= 4 and Game.inventory.count("sucata") >= 6, "material suficiente para a oficina")
+	check(Game.has_blueprint("projeto_lanterna") and Game.recipe_known("r_lanterna"), "gaveta do escritório tinha o projeto da lanterna")
+	for i in range(1, 4):
+		check(Game.quests.objective_done("lab_oficina", i), "objetivo de coleta %d" % i)
+	# 3. montar a oficina (estrutura do assentamento) — a mesa quebrada vira oficina
+	var mesa := scene.get_node("Missao/oficina_Mesa_Quebrada") as Node3D
+	var ofi := scene.get_node("Missao/oficina_Oficina") as Node3D
+	check(mesa.visible and not ofi.visible, "antes: mesa quebrada")
+	check(not mission.build_station("bancada_eletronica"), "eletrônica exige a oficina antes")
+	check(mission.build_station("oficina") and Game.settlement.is_built(MissaoMercado.SETTLEMENT_ID, "oficina"), "oficina montada")
+	check(ofi.visible and not mesa.visible, "depois: oficina completa no mercado")
+	check(Game.quests.objective_done("lab_oficina", 4), "objetivo: montar a oficina")
+	# 4. fabricar o martelo pela tela da oficina
+	mission.use_station("oficina")
+	var cp: CraftingPanel = hud.crafting
+	check(cp.visible and cp.station == "bancada", "oficina abre a tela de fabricação")
+	check(cp.visible_recipes().has("r_martelo"), "martelo aparece na oficina")
+	for t: Array in CraftingPanel.TABS:
+		cp.open_tab(str(t[0]))
+		check(cp._content.get_child_count() > 0, "aba %s tem conteúdo" % t[0])
+	check(not (await cp.craft_with_time("r_lanterna")), "lanterna não se faz na oficina (precisa da eletrônica)")
+	var ok: bool = await cp.craft_with_time("r_martelo")
+	check(ok and Game.inventory.count("martelo") >= 1 and Game.quests.objective_done("lab_oficina", 5), "fabricou o martelo")
+	# 5. pesquisa anda com o tempo do jogo
+	var rs: ResearchSystem = Game.research
+	check(rs.block_reason("pesquisa_circuitos", "bancada", Game.inventory, Game.knowledge) != "", "pesquisa de eletrônica não roda na oficina")
+	var ff := Game.knowledge.frag("fisica")
+	check(rs.start("pesquisa_alavancas", "bancada"), "começou a pesquisa")
+	check(rs.block_reason("pesquisa_motores", "bancada", Game.inventory, Game.knowledge) != "", "uma pesquisa por vez")
+	Game.advance_minutes(15.0)
+	check(rs.current == "pesquisa_alavancas" and absf(rs.progress() - 0.5) < 0.02, "metade da pesquisa")
+	Game.advance_minutes(16.0)
+	check(rs.is_done("pesquisa_alavancas") and Game.knowledge.frag("fisica") == ff + 2, "pesquisa concluída dá fragmentos")
+	check(Game.quests.is_completed("lab_oficina"), "missão Montar a oficina concluída")
+	# pesquisa que ensina e destrava projeto; save no meio
+	Game.inventory.add("fio_cobre", 3)
+	Game.inventory.add("capacitor", 1)
+	Game.inventory.add("sucata", 2)
+	check(rs.start("pesquisa_motores", "bancada"), "pesquisa de motores")
+	Game.advance_minutes(20.0)
+	var d: Dictionary = Game.to_dict()
+	Game.new_game("sobrevivente")
+	Game.load_from_dict(d)
+	check(Game.research.current == "pesquisa_motores" and absf(Game.research.elapsed - 20.0) < 0.5, "pesquisa em andamento sobrevive ao save")
+	Game.advance_minutes(45.0)
+	check(Game.knowledge.is_learned("motores"), "pesquisa ensinou motores")
+	check(Game.research.start("pesquisa_circuitos", "eletronica") and true, "pesquisa de circuitos na eletrônica")
+	Game.advance_minutes(61.0)
+	check(Game.knowledge.is_learned("circuitos") and Game.has_blueprint("projeto_modulos_orion"), "circuitos + projeto dos módulos do Orion")
+	cp.close()
+	scene.queue_free()
 	await get_tree().process_frame

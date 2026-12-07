@@ -38,6 +38,20 @@ const PANEL_POS := INTERIOR + Vector3(2.6, 1.45, -4.84)
 const SOCKET_POS := INTERIOR + Vector3(1.2, 0.45, -4.86)
 const GEN_POS := INTERIOR + Vector3(4.9, 0.0, -3.5)
 const SETTLE_POS := INTERIOR + Vector3(1.6, 0.0, 0.8)
+const SETTLEMENT_ID := "mercado_publico"
+## LAB 05: bancadas do assentamento e pontos de desmanche (conteúdo em data/config/salvage.json).
+const BANCADAS_GLB := "res://assets/models/props/bancadas.glb"
+const OFICINA_POS := INTERIOR + Vector3(-3.4, 0.0, 3.7)
+const ELETRONICA_POS := INTERIOR + Vector3(4.4, 0.0, 3.7)
+const SALVAGE := {
+	"sv_caixote_1": {"kind": "caixote", "pos": INTERIOR + Vector3(-6.2, 0.0, 2.9)},
+	"sv_caixote_2": {"kind": "caixote", "pos": INTERIOR + Vector3(-5.2, 0.0, 3.3)},
+	"sv_estante": {"kind": "estante", "pos": INTERIOR + Vector3(-6.0, 0.0, -1.2)},
+	"sv_escritorio": {"kind": "escritorio", "pos": INTERIOR + Vector3(-2.6, 0.0, -4.3)},
+	"sv_carro": {"kind": "carro_velho", "pos": Vector3(7.5, 0.0, 3.7)},
+	"sv_sucata_1": {"kind": "sucata_rua", "pos": Vector3(-9.0, 0.0, -4.6)},
+	"sv_sucata_2": {"kind": "sucata_rua", "pos": Vector3(13.5, 0.0, 4.6)},
+}
 const PICKUPS := {
 	"pk_pe_cabra": {"item": "pe_de_cabra", "qty": 1, "pos": Vector3(3.2, 0.15, -4.8)},
 	"pk_vela": {"item": "vela_ignicao", "qty": 1, "pos": INTERIOR + Vector3(-2.4, 0.0, -0.9)},
@@ -58,6 +72,8 @@ var _market_light: OmniLight3D
 var _interior: Node3D
 var _interior_lights: Array[OmniLight3D] = []
 var _busy_plug: bool = false
+var _station_meshes: Dictionary = {}
+var _salvage_nodes: Dictionary = {}
 
 
 func setup(p_player: PlayerController, p_orion: OrionFollower, p_hud: GameHUD, p_env: Node3D) -> void:
@@ -100,6 +116,8 @@ func apply_state() -> void:
 	else:
 		orion.sleep_at(ORION_REST)
 	_set_lights(Game.get_flag("luzes_mercado"))
+	if not _station_meshes.is_empty():
+		_refresh_stations()
 	var cam := get_viewport().get_camera_3d() as CameraRig
 	if cam:
 		cam.snap()
@@ -133,6 +151,7 @@ func _spawn_interior() -> void:
 
 func _spawn_props() -> void:
 	_spawn_interior()
+	_spawn_stations()
 	var caixa: PackedScene = load(CAIXA)
 	for pid: String in PICKUPS:
 		var n := Node3D.new()
@@ -227,6 +246,7 @@ func _candidates() -> Array:
 		out.append(["postes", "Religar os postes da rua (quadro)", _floor_of(PANEL_POS) + Vector3(-0.9, 0, 0.7)])
 	if Game.get_flag("luzes_mercado") and not Game.get_flag("assentamento_fundado"):
 		out.append(["assentamento", "Escolher o lugar do assentamento", SETTLE_POS])
+	_station_candidates(out)
 	return out
 
 
@@ -324,6 +344,12 @@ func interact() -> void:
 			teleport(DOOR_OUT + Vector3(0, 0.1, 0.5))
 		"tomada":
 			_plug_orion()
+		_ when _current.begins_with("montar:"):
+			build_station(_current.substr(7))
+		_ when _current.begins_with("usar:"):
+			use_station(_current.substr(5))
+		_ when _current.begins_with("sv_"):
+			salvage(_current)
 		"assentamento":
 			_choose_settlement()
 		"painel":
@@ -477,6 +503,145 @@ func _open_posts_puzzle() -> void:
 		if ok and id == POSTS_PUZZLE:
 			_set_lights(Game.get_flag("energia_mercado"))
 			Events.toast("Os postes da rua acenderam.", "quest"), CONNECT_ONE_SHOT)
+
+
+# ------------------------------------------------------------------ LAB 05: bancadas e desmanche
+
+## Estações do assentamento (estruturas de data/config/structures.json) e onde ficam no mercado.
+func _stations() -> Array:
+	return [["oficina", "bancada", OFICINA_POS, "Oficina"], ["bancada_eletronica", "eletronica", ELETRONICA_POS, "Bancada_Eletronica"]]
+
+
+func _spawn_stations() -> void:
+	var glb: Node = (load(BANCADAS_GLB) as PackedScene).instantiate()
+	var meshes := {}
+	for n: Node in glb.find_children("*", "MeshInstance3D", true, false):
+		meshes[String(n.name)] = (n as MeshInstance3D).mesh
+	glb.free()
+	for st: Array in _stations():
+		for variant: String in ["Mesa_Quebrada", str(st[3])]:
+			var mi := MeshInstance3D.new()
+			mi.name = "%s_%s" % [st[0], variant]
+			mi.mesh = meshes[variant]
+			add_child(mi)
+			mi.global_position = st[2]
+			Stylize.apply_tree(mi, 0.15, 0.3)
+			_station_meshes[mi.name] = mi
+	# montes de sucata na rua (visual com peças do entulho)
+	var ent: Node = (load(DebrisScatter.GLB) as PackedScene).instantiate()
+	for sid: String in SALVAGE:
+		if str(SALVAGE[sid]["kind"]) != "sucata_rua":
+			continue
+		var pile := Node3D.new()
+		pile.name = sid
+		add_child(pile)
+		pile.global_position = SALVAGE[sid]["pos"]
+		var k := 0
+		for nm: String in ["Pneu", "Lata", "Concreto_Quebrado", "Asfalto_Lasca", "Lixeira_Tombada"]:
+			var src := ent.find_child(nm, true, false) as MeshInstance3D
+			if src:
+				var mi := MeshInstance3D.new()
+				mi.mesh = src.mesh
+				pile.add_child(mi)
+				mi.position = Vector3(cos(k * 1.7) * 0.35, 0, sin(k * 1.7) * 0.35)
+				mi.rotation.y = k * 1.1
+				k += 1
+		Stylize.apply_tree(pile, 0.15, 0.3)
+		_salvage_nodes[sid] = pile
+	ent.free()
+	_refresh_stations()
+
+
+func _refresh_stations() -> void:
+	var sid := SETTLEMENT_ID
+	for st: Array in _stations():
+		var built: bool = Game.settlement.has(sid) and Game.settlement.is_built(sid, str(st[0]))
+		var broken: MeshInstance3D = _station_meshes.get("%s_Mesa_Quebrada" % st[0])
+		var full: MeshInstance3D = _station_meshes.get("%s_%s" % [st[0], st[3]])
+		if broken:
+			broken.visible = not built
+		if full:
+			full.visible = built
+	var ws := world_state()
+	for sid2: String in _salvage_nodes:
+		(_salvage_nodes[sid2] as Node3D).visible = not (ws.get("salvaged", []) as Array).has(sid2)
+
+
+func _station_candidates(out: Array) -> void:
+	if not Game.settlement.has(SETTLEMENT_ID):
+		return
+	for st: Array in _stations():
+		var sname := str(DB.structures.get(str(st[0]), {}).get("name", st[0]))
+		var spot: Vector3 = (st[2] as Vector3) + Vector3(0, 0, -0.9)
+		if Game.settlement.is_built(SETTLEMENT_ID, str(st[0])):
+			out.append(["usar:" + str(st[0]), "Usar: " + sname, spot])
+		else:
+			var req: Array = DB.structures.get(str(st[0]), {}).get("requires", [])
+			var ok := true
+			for r in req:
+				ok = ok and Game.settlement.is_built(SETTLEMENT_ID, str(r))
+			if ok:
+				out.append(["montar:" + str(st[0]), "Montar: " + sname, spot])
+	var ws := world_state()
+	for sid: String in SALVAGE:
+		if (ws.get("salvaged", []) as Array).has(sid):
+			continue
+		var d: Dictionary = DB.salvage.get(str(SALVAGE[sid]["kind"]), {})
+		var tool := str(d.get("tool", ""))
+		var lbl := "Desmontar: " + str(d.get("name", sid))
+		if tool != "" and not Game.inventory.has(tool):
+			lbl += " (precisa de " + DB.item_name(tool) + ")"
+		out.append([sid, lbl, SALVAGE[sid]["pos"]])
+
+
+func build_station(structure: String) -> bool:
+	var reason := Game.settlement.build_block_reason(SETTLEMENT_ID, structure, Game.inventory, Game.knowledge)
+	if reason != "":
+		Events.toast(reason, "warn")
+		return false
+	Game.settlement.build(SETTLEMENT_ID, structure, Game.inventory, Game.knowledge)
+	AudioManager.play_sfx("repair")
+	Events.toast("Montado: " + str(DB.structures[structure].get("name", structure)), "quest")
+	if Game.get_flag("orion_ativo"):
+		Events.orion_say.emit("Agora sim! Com uma bancada dá para fabricar, consertar e pesquisar. Me chama quando quiser estudar alguma coisa nela.", "happy")
+	_refresh_stations()
+	return true
+
+
+func use_station(structure: String) -> void:
+	hud.open_crafting(str(DB.structures.get(structure, {}).get("station", "bancada")))
+
+
+## Desmanche: caixotes, estantes, gavetas, carro velho e montes de sucata viram material.
+func salvage(sid: String) -> bool:
+	var ws := world_state()
+	if not ws.has("salvaged"):
+		ws["salvaged"] = []
+	if (ws["salvaged"] as Array).has(sid):
+		return false
+	var d: Dictionary = DB.salvage.get(str(SALVAGE[sid]["kind"]), {})
+	var tool := str(d.get("tool", ""))
+	if tool != "" and not Game.inventory.has(tool):
+		Events.toast("Precisa de %s para desmontar isso." % DB.item_name(tool), "info")
+		return false
+	_busy = true
+	AudioManager.play_sfx("repair")
+	await get_tree().create_timer(float(d.get("time", 1.0))).timeout
+	var got: PackedStringArray = []
+	var loot: Dictionary = d.get("loot", {})
+	for it: String in loot:
+		var left := Game.inventory.add(it, int(loot[it]))
+		if left > 0:
+			Game.drop_to_storage(it, left)
+		got.append("%s ×%d" % [DB.item_name(it), int(loot[it])])
+	(ws["salvaged"] as Array).append(sid)
+	if str(d.get("blueprint", "")) != "":
+		Game.unlock_blueprint(str(d["blueprint"]))
+	Events.salvaged.emit(str(SALVAGE[sid]["kind"]))
+	Events.toast("Achou: " + ", ".join(got), "info")
+	_refresh_stations()
+	_busy = false
+	return true
 
 
 func save_game() -> void:

@@ -4,6 +4,10 @@ _Atualizado em 2026-12-06 — LAB 03 (Orion) concluído; ver RELATORIO_LAB.md._
 
 ## Etapa atual
 
+**LAB 05 — Fabricação: CONCLUÍDO (2026-12-07)**. Pesquisa, projetos, bancadas no assentamento, tela de fabricação,
+desmanche e a missão "Montar a oficina". Testes **494/0**. Sem APK (pedido). LAB 04 (Combate) pendente. Detalhes: RELATORIO_LAB.md.
+
+
 **Pós-LAB 03 (2026-12-06)**: estilo de cidade abandonada, Caio v2 humanizado e nova primeira missão
 "Entrar no Mercado Público" (robô sem bateria, pé de cabra, interior, tomada, assentamento). Testes **457/0**. Sem APK (pedido).
 Detalhes em RELATORIO_LAB.md. Anterior:

@@ -25,6 +25,9 @@ controle direto. Numeração do proprietário: LAB 00 Auditoria, 01 Fundação, 
 05 Fabricação, 06 Expansão, 07 Reconstrução, 08 Campanha, 09 Polimento, 10 Distribuição. Próximo: LAB 04 (só com ordem).
 Pós-LAB 03: estilo abandonado (desgaste no `baked_lit`, entulho, poças), Caio v2 (`tools/godot/build_caio.gd`), missão
 "Entrar no Mercado Público" com interior (`MissaoMercado.INTERIOR` em y = -50) e escolha de assentamento.
+LAB 05 (Fabricação) concluído: `ResearchSystem` (`Game.research`, anda com `advance_minutes`), projetos (`Game.has_blueprint`),
+`CraftingPanel` (`hud.open_crafting(estação)`), bancadas no mercado (`MissaoMercado.build_station`), desmanche (`salvage`),
+missão `lab_oficina`. LAB 04 (Combate) ainda não feito.
 **Proprietário pediu: sem APK por enquanto → commits com `[skip ci]`.** Assets por script no Godot: `tools/godot/*.gd`.
 
 ## DIREÇÃO DE ARTE OFICIAL (obrigatória)
@@ -69,7 +72,7 @@ data/               items, recipes, knowledge, quests, characters, dialogues, re
 scripts/player      PartySystem, PlayerController, CameraRig
 scripts/npc         DialogueRunner, OrionFollower
 scripts/orion       OrionBrain (lógica local, gancho de IA opcional), Scannable, OrionController (análise/controle)
-scripts/ui          + OrionTablet, PuzzlePanel (LAB 03)
+scripts/ui          + OrionTablet, PuzzlePanel (LAB 03), CraftingPanel (LAB 05)
 scripts/world       BlobShadow
 scripts/ui          VirtualJoystick, PerfPanel
 scripts/test_scene  cena_teste.gd (raiz da cena de teste)
@@ -96,6 +99,7 @@ timeout 180 godot --headless --path . res://tests/test_runner.tscn -- --no-smoke
 # screenshot real (GL Compatibility via Mesa) / renderer Mobile via lavapipe
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720 res://tests/screenshot.tscn -- --out=/tmp/s.png [--walk=1] [--dist=6]
 #   LAB 03: [--orion] (analisa o carro) [--tablet=conhecimento|descobertas|mapa|...] [--puzzle=circuito_postes --hint]
+#   [--interior] (dentro do mercado)  LAB 05: [--oficina] [--fabricar]
 VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a godot --path . --rendering-method mobile --rendering-driver vulkan res://tests/screenshot.tscn -- --out=/tmp/vk.png
 # regenerar assets (Blender como módulo Python 3.13): pip install bpy==5.3.0 numpy pillow
 python tools/blender/build_cena_teste.py ; python tools/blender/build_personagens.py

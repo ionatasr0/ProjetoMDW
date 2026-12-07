@@ -1,0 +1,49 @@
+{
+  "caixote": {
+    "name": "Caixote pregado",
+    "tool": "pe_de_cabra",
+    "time": 1.0,
+    "loot": {
+      "madeira": 2,
+      "pregos": 3
+    }
+  },
+  "carro_velho": {
+    "name": "Desmanchar o carro velho",
+    "tool": "pe_de_cabra",
+    "time": 1.6,
+    "loot": {
+      "sucata": 5,
+      "borracha": 1,
+      "plastico": 1,
+      "fio_cobre": 1
+    }
+  },
+  "estante": {
+    "name": "Estante quebrada",
+    "tool": "",
+    "time": 0.8,
+    "loot": {
+      "madeira": 2,
+      "pregos": 1
+    }
+  },
+  "sucata_rua": {
+    "name": "Monte de sucata",
+    "tool": "",
+    "time": 0.8,
+    "loot": {
+      "sucata": 2
+    }
+  },
+  "escritorio": {
+    "name": "Gaveta do escritório",
+    "tool": "pe_de_cabra",
+    "time": 0.8,
+    "loot": {
+      "capacitor": 1,
+      "lampada": 1
+    },
+    "blueprint": "projeto_lanterna"
+  }
+}

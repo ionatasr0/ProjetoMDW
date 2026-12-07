@@ -15,6 +15,7 @@ var survival: Survival
 var knowledge: KnowledgeSystem
 var quests: QuestSystem
 var settlement: SettlementSystem
+var research: ResearchSystem
 var party: PartySystem
 var world: Dictionary = {}
 var reputation: Dictionary = {}
@@ -45,6 +46,7 @@ func _reset() -> void:
 	knowledge = KnowledgeSystem.new()
 	quests = QuestSystem.new()
 	settlement = SettlementSystem.new()
+	research = ResearchSystem.new()
 	party = PartySystem.new()
 	party.init_defaults()
 	world = {
@@ -94,6 +96,7 @@ func load_from_dict(d: Dictionary) -> void:
 	quests.from_dict(d.get("quests", {}))
 	quests.connect_events()
 	settlement.from_dict(d.get("settlement", {}))
+	research.from_dict(d.get("research", {}))
 	party.from_dict(d.get("party", {}))
 	var w: Dictionary = d.get("world", {})
 	for k in w:
@@ -114,7 +117,7 @@ func to_dict() -> Dictionary:
 	return {
 		"difficulty": difficulty_id, "inventory": inventory.to_dict(), "equipment": equipment.duplicate(true),
 		"hotbar": hotbar.duplicate(), "survival": survival.to_dict(), "knowledge": knowledge.to_dict(),
-		"quests": quests.to_dict(), "settlement": settlement.to_dict(), "party": party.to_dict(),
+		"quests": quests.to_dict(), "settlement": settlement.to_dict(), "research": research.to_dict(), "party": party.to_dict(),
 		"world": world.duplicate(true), "reputation": reputation.duplicate(), "orion": orion.duplicate(true),
 		"day": day, "hour": hour, "weather": weather, "playtime": playtime, "ending": ending,
 	}
@@ -154,6 +157,8 @@ func _process(delta: float) -> void:
 
 func advance_minutes(minutes: float) -> void:
 	hour += minutes / 60.0
+	if research:
+		research.tick(minutes)
 	while hour >= 24.0:
 		hour -= 24.0
 		day += 1
@@ -388,7 +393,23 @@ func study(node_id: String) -> bool:
 
 func recipe_known(recipe_id: String) -> bool:
 	var r: Dictionary = DB.recipes.get(recipe_id, {})
+	if str(r.get("blueprint", "")) != "" and not has_blueprint(str(r["blueprint"])):
+		return false
 	return knowledge.has_all(r.get("knowledge", []))
+
+
+## Projetos (plantas técnicas) achados no mundo ou ganhos em pesquisa destravam receitas avançadas.
+func has_blueprint(bid: String) -> bool:
+	return knowledge.is_discovered("blueprint", bid)
+
+
+func unlock_blueprint(bid: String) -> bool:
+	if not DB.blueprints.has(bid) or has_blueprint(bid):
+		return false
+	knowledge.discover("blueprint", bid, day)
+	Events.blueprint_unlocked.emit(bid)
+	Events.toast("Projeto destravado: " + str(DB.blueprints[bid].get("name", bid)), "knowledge")
+	return true
 
 
 func is_dead() -> bool:

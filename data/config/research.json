@@ -1,0 +1,102 @@
+{
+  "pesquisa_alavancas": {
+    "name": "Alavancas e ferramentas",
+    "desc": "Desmontar o pé de cabra no papel: braço de força, braço de carga, ponto de apoio.",
+    "station": "bancada",
+    "cost": {
+      "sucata": 1
+    },
+    "minutes": 30,
+    "area": "fisica",
+    "fragments": 2,
+    "requires": [],
+    "learn": [],
+    "blueprint": ""
+  },
+  "pesquisa_eletrica": {
+    "name": "Eletricidade com sucata",
+    "desc": "Medir a corrente do gerador com fios e uma lâmpada velha. Corrente, tensão e resistência.",
+    "station": "bancada",
+    "cost": {
+      "fio_cobre": 1,
+      "sucata": 1
+    },
+    "minutes": 45,
+    "area": "eletronica",
+    "fragments": 2,
+    "requires": [],
+    "learn": [
+      "eletricidade_basica"
+    ],
+    "blueprint": ""
+  },
+  "pesquisa_lanterna": {
+    "name": "Engenharia reversa: lanterna",
+    "desc": "Abrir uma lanterna quebrada e desenhar o circuito: pilha, chave, lâmpada.",
+    "station": "bancada",
+    "cost": {
+      "plastico": 1,
+      "fio_cobre": 1
+    },
+    "minutes": 40,
+    "area": "eletronica",
+    "fragments": 1,
+    "requires": [
+      "eletricidade_basica"
+    ],
+    "learn": [],
+    "blueprint": "projeto_lanterna"
+  },
+  "pesquisa_motores": {
+    "name": "Como funciona um motor",
+    "desc": "Desmontar a vela de ignição gasta: compressão, faísca, explosão, escape.",
+    "station": "bancada",
+    "cost": {
+      "sucata": 2
+    },
+    "minutes": 60,
+    "area": "mecanica",
+    "fragments": 2,
+    "requires": [
+      "mecanica_basica"
+    ],
+    "learn": [
+      "motores"
+    ],
+    "blueprint": ""
+  },
+  "pesquisa_circuitos": {
+    "name": "Circuitos impressos",
+    "desc": "Soldar capacitores numa placa de sucata e entender o caminho da corrente.",
+    "station": "eletronica",
+    "cost": {
+      "fio_cobre": 2,
+      "capacitor": 1
+    },
+    "minutes": 60,
+    "area": "eletronica",
+    "fragments": 2,
+    "requires": [
+      "eletricidade_basica"
+    ],
+    "learn": [
+      "circuitos"
+    ],
+    "blueprint": "projeto_modulos_orion"
+  },
+  "pesquisa_filtros": {
+    "name": "Filtros de carvão",
+    "desc": "Por que o carvão ativado prende impurezas: área de superfície enorme.",
+    "station": "quimica",
+    "cost": {
+      "tecido": 1,
+      "vidro": 1
+    },
+    "minutes": 50,
+    "area": "quimica",
+    "fragments": 2,
+    "requires": [],
+    "learn": [],
+    "blueprint": "projeto_mascara_filtro"
+  }
+}

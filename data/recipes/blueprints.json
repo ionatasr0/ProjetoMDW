@@ -1,0 +1,33 @@
+{
+  "projeto_lanterna": {
+    "name": "Projeto: lanterna",
+    "desc": "Esquema de lanterna a pilha desenhado à mão.",
+    "recipes": [
+      "r_lanterna"
+    ]
+  },
+  "projeto_painel_solar": {
+    "name": "Projeto: painel solar",
+    "desc": "Manual técnico de instalação de painéis fotovoltaicos.",
+    "recipes": [
+      "r_painel_solar"
+    ]
+  },
+  "projeto_modulos_orion": {
+    "name": "Projeto: módulos do Orion",
+    "desc": "Diagramas da carcaça do Orion: bateria extra, scanner, luz e propulsor.",
+    "recipes": [
+      "r_bateria_orion",
+      "r_modulo_scanner",
+      "r_modulo_luz",
+      "r_modulo_propulsor"
+    ]
+  },
+  "projeto_mascara_filtro": {
+    "name": "Projeto: máscara com filtro",
+    "desc": "Folheto da defesa civil sobre máscaras de filtro de carvão.",
+    "recipes": [
+      "r_mascara_filtro"
+    ]
+  }
+}

@@ -43,6 +43,7 @@ var _fps_frames: int = 0
 var orion_ctl: OrionController
 var tablet: OrionTablet
 var puzzle: PuzzlePanel
+var crafting: CraftingPanel
 var _scan_btn: RoundButton
 var _ctrl_btn: RoundButton
 var _up_btn: RoundButton
@@ -287,6 +288,9 @@ func _build_orion() -> void:
 	puzzle = PuzzlePanel.new()
 	puzzle.name = "Enigma"
 	add_child(puzzle)
+	crafting = CraftingPanel.new()
+	crafting.name = "Fabricacao"
+	add_child(crafting)
 
 
 ## Liga o controlador do Orion ao HUD (botões, tablet e enigmas usam o mesmo cérebro).
@@ -360,6 +364,12 @@ func show_choice(title: String, text: String, options: Array, on_pick: Callable)
 		bg.queue_free()
 		choice_panel = null)
 	vb.add_child(cancel)
+
+
+## Tela de fabricação numa estação ("none" = à mão).
+func open_crafting(station: String, tab: String = "fabricar") -> CraftingPanel:
+	crafting.open(station, tab)
+	return crafting
 
 
 func open_puzzle(pid: String) -> PuzzlePanel:
@@ -448,6 +458,9 @@ func _build_window() -> void:
 
 # ------------------------------------------------------------ comportamento
 func open_window(kind: String) -> void:
+	if kind == "fabricar" and crafting:
+		open_crafting("none")
+		return
 	if (kind == "orion" or kind == "conhecimento") and tablet:
 		if kind == "orion" and not Game.get_flag("orion_ativo"):
 			Events.toast("O Orion está desligado. Procure-o perto do carro velho.", "info")

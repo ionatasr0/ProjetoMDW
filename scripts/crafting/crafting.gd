@@ -23,6 +23,9 @@ static func block_reason(recipe_id: String, station: String, inv: Inventory = nu
 	for k in r.get("knowledge", []):
 		if not Game.knowledge.is_learned(str(k)):
 			return "Requer conhecimento: " + str(DB.knowledge.get(k, {}).get("name", k))
+	var bp := str(r.get("blueprint", ""))
+	if bp != "" and not Game.has_blueprint(bp):
+		return "Requer projeto: " + str(DB.blueprints.get(bp, {}).get("name", bp))
 	var need_station := str(r.get("station", "none"))
 	if need_station != "none" and need_station != station:
 		# laboratório também atende química e eletrônica
