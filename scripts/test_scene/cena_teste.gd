@@ -31,6 +31,8 @@ var hud: GameHUD
 var mission: MissaoMercado
 var orion_ctl: OrionController
 var debris: DebrisScatter
+var combat: PlayerCombat
+var spawner: EnemySpawner
 
 
 func _ready() -> void:
@@ -66,10 +68,20 @@ func _ready() -> void:
 	add_child(orion_ctl)
 	orion_ctl.setup(orion, player, camera, joystick)
 	hud.attach_orion(orion_ctl)
+	combat = PlayerCombat.new()
+	combat.name = "Combate"
+	add_child(combat)
+	combat.setup(player, hud)
+	hud.combat = combat
+	combat.respawn_point = func() -> Vector3:
+		if Game.settlement.has(MissaoMercado.SETTLEMENT_ID):
+			return MissaoMercado.SETTLE_POS + Vector3(0, 0.1, 0)
+		return Vector3(-6, 0.3, 1)
 	mission = MissaoMercado.new()
 	mission.name = "Missao"
 	add_child(mission)
 	mission.setup(player, orion, hud, env_root)
+	_build_enemies()
 	# visual estilizado (rampa pintada + contorno de luz) em personagens e objetos da missão
 	Stylize.apply_tree(player, 0.4, 0.25)
 	Stylize.apply_tree(orion, 0.35, 0.0)
@@ -156,6 +168,22 @@ static func _albedo_of(src: Material) -> Array:
 		img.fill(Color.WHITE)
 		tex = ImageTexture.create_from_image(img)
 	return [tex, col]
+
+
+## LAB 04: inimigos da Vila do Trapiche (longe do começo; o mercado é zona segura).
+func _build_enemies() -> void:
+	spawner = EnemySpawner.new()
+	spawner.name = "Inimigos"
+	spawner.target = player
+	spawner.spawns = [
+		{"id": "silente_oeste_1", "type": "silente", "pos": Vector3(-22, 0.2, -1.0), "patrol": [Vector3(-22, 0, -1), Vector3(-16, 0, 2), Vector3(-25, 0, 2.5)]},
+		{"id": "silente_oeste_2", "type": "silente", "pos": Vector3(-26, 0.2, -4.6)},
+		{"id": "corredor_leste", "type": "corredor", "pos": Vector3(23, 0.2, 1.5), "patrol": [Vector3(23, 0, 1.5), Vector3(17, 0, -1.5)]},
+		{"id": "saqueador_leste", "type": "saqueador", "pos": Vector3(27, 0.2, -4.4)},
+		{"id": "drone_rua", "type": "drone", "pos": Vector3(15, 2.6, 4.0), "patrol": [Vector3(15, 2.6, 4), Vector3(-5, 2.6, 4), Vector3(-5, 2.6, -2)]},
+		{"id": "brutamontes_beco", "type": "brutamontes", "pos": Vector3(-27, 0.2, 5.0)},
+	]
+	add_child(spawner)
 
 
 ## Entulho e poças: rua abandonada há anos (assets/models/props/entulho.glb).

@@ -9,22 +9,63 @@ extends SceneTree
 const SRC := "res://tools/godot/base/caio_base.glb"   ## Caio v1 do Blender: esqueleto + animações
 const OUT := "res://assets/models/personagens/caio.glb"
 
-const SKIN := Color(0.7, 0.48, 0.34)
-const SKIN_D := Color(0.6, 0.4, 0.28)
-const HAIR := Color(0.12, 0.085, 0.065)
-const BAND := Color(0.06, 0.06, 0.07)
-const HOODIE := Color(0.19, 0.21, 0.26)
-const HOODIE_D := Color(0.14, 0.15, 0.19)
-const SHIRT := Color(0.74, 0.66, 0.52)
-const JEANS := Color(0.27, 0.34, 0.46)
-const JEANS_D := Color(0.22, 0.27, 0.37)
-const SHOE := Color(0.24, 0.22, 0.21)
-const SOLE := Color(0.86, 0.84, 0.78)
-const PACK := Color(0.72, 0.52, 0.22)
-const PACK_D := Color(0.5, 0.36, 0.17)
-const EYE_W := Color(0.93, 0.91, 0.87)
-const IRIS := Color(0.2, 0.12, 0.07)
-const LIPS := Color(0.48, 0.28, 0.22)
+var SKIN := Color(0.7, 0.48, 0.34)
+var SKIN_D := Color(0.6, 0.4, 0.28)
+var HAIR := Color(0.12, 0.085, 0.065)
+var BAND := Color(0.06, 0.06, 0.07)
+var HOODIE := Color(0.19, 0.21, 0.26)
+var HOODIE_D := Color(0.14, 0.15, 0.19)
+var SHIRT := Color(0.74, 0.66, 0.52)
+var JEANS := Color(0.27, 0.34, 0.46)
+var JEANS_D := Color(0.22, 0.27, 0.37)
+var SHOE := Color(0.24, 0.22, 0.21)
+var SOLE := Color(0.86, 0.84, 0.78)
+var PACK := Color(0.72, 0.52, 0.22)
+var PACK_D := Color(0.5, 0.36, 0.17)
+var EYE_W := Color(0.93, 0.91, 0.87)
+var IRIS := Color(0.2, 0.12, 0.07)
+var LIPS := Color(0.48, 0.28, 0.22)
+var OUT_PATH := OUT
+var backpack := true
+var band := true
+var hair_n := 95
+var hood_open := true
+
+## Variantes (inimigos e NPCs) sobre o mesmo corpo/esqueleto: --variant=silente|saqueador
+func _variant(v: String) -> void:
+	match v:
+		"silente":   # infectado pela Síndrome do Silêncio: pele acinzentada, roupa rasgada e suja
+			SKIN = Color(0.5, 0.55, 0.5)
+			SKIN_D = Color(0.4, 0.45, 0.41)
+			HAIR = Color(0.16, 0.15, 0.13)
+			HOODIE = Color(0.36, 0.35, 0.31)
+			HOODIE_D = Color(0.27, 0.26, 0.23)
+			SHIRT = Color(0.4, 0.38, 0.33)
+			JEANS = Color(0.3, 0.27, 0.23)
+			JEANS_D = Color(0.24, 0.21, 0.18)
+			SHOE = Color(0.2, 0.19, 0.18)
+			SOLE = Color(0.3, 0.29, 0.27)
+			EYE_W = Color(0.62, 0.86, 0.82)
+			IRIS = Color(0.75, 0.95, 0.92)
+			LIPS = Color(0.33, 0.33, 0.31)
+			backpack = false
+			band = false
+			hair_n = 35
+			OUT_PATH = "res://assets/models/inimigos/silente.glb"
+		"saqueador":   # sobrevivente hostil: bandana vermelha, jaqueta verde-oliva
+			SKIN = Color(0.62, 0.43, 0.3)
+			SKIN_D = Color(0.52, 0.35, 0.25)
+			BAND = Color(0.62, 0.12, 0.1)
+			HOODIE = Color(0.3, 0.33, 0.2)
+			HOODIE_D = Color(0.22, 0.24, 0.15)
+			SHIRT = Color(0.2, 0.2, 0.2)
+			JEANS = Color(0.17, 0.17, 0.19)
+			JEANS_D = Color(0.12, 0.12, 0.14)
+			PACK = Color(0.28, 0.24, 0.18)
+			PACK_D = Color(0.2, 0.17, 0.13)
+			hair_n = 60
+			OUT_PATH = "res://assets/models/inimigos/saqueador.glb"
+
 
 var V := PackedVector3Array()
 var N := PackedVector3Array()
@@ -38,6 +79,10 @@ var rng := RandomNumberGenerator.new()
 
 func _init() -> void:
 	rng.seed = 7
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--variant="):
+			_variant(a.substr(10))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/models/inimigos"))
 	var sc: Node = (load(SRC) as PackedScene).instantiate()
 	root.add_child(sc)
 	var sk: Skeleton3D = sc.find_children("*", "Skeleton3D", true, false)[0]
@@ -70,8 +115,8 @@ func _init() -> void:
 	var state := GLTFState.new()
 	var err := doc.append_from_scene(sc, state)
 	if err == OK:
-		err = doc.write_to_filesystem(state, ProjectSettings.globalize_path(OUT))
-	print("caio.glb v2: ", error_string(err), " — ", V.size(), " vértices, ", I.size() / 3, " triângulos")
+		err = doc.write_to_filesystem(state, ProjectSettings.globalize_path(OUT_PATH))
+	print(OUT_PATH, ": ", error_string(err), " — ", V.size(), " vértices, ", I.size() / 3, " triângulos")
 	sc.free()
 	quit(0 if err == OK else 1)
 
@@ -252,6 +297,8 @@ func _build() -> void:
 		], 12, true, true, shoe)
 		ellipsoid(Vector3(0.112 * side, 0.02, 0.05), Vector3(0.052, 0.02, 0.13), SOLE, fw, 12, 5)
 	# --- mochila ocre com alças
+	if not backpack:
+		return
 	var pw := _w1("chest")
 	loft([
 		sec(Vector3(0, 1.08, -0.17), 0.125, 0.06, PACK_D, pw),
@@ -298,9 +345,10 @@ func _head(face: Callable) -> void:
 	ellipsoid(hc + Vector3(0, -0.018, 0.112), Vector3(0.016, 0.028, 0.02), SKIN_D, hw, 8, 6)
 	ellipsoid(hc + Vector3(0, -0.06, 0.1), Vector3(0.024, 0.006, 0.01), LIPS, hw, 10, 4)
 	# faixa preta fina na testa
-	loft([sec(hc + Vector3(0, 0.045, 0.002), 0.104, 0.116, BAND, hw), sec(hc + Vector3(0, 0.065, 0.0), 0.101, 0.113, BAND, hw)], 18, false, false)
+	if band:
+		loft([sec(hc + Vector3(0, 0.045, 0.002), 0.104, 0.116, BAND, hw), sec(hc + Vector3(0, 0.065, 0.0), 0.101, 0.113, BAND, hw)], 18, false, false)
 	# cabelo cacheado curto: cachos sobre o topo, nuca e laterais (acima da faixa)
-	for i in 95:
+	for i in hair_n:
 		var u := rng.randf()
 		var v := rng.randf() * TAU
 		var phi := acos(1.0 - u * 1.1)        # concentra no topo

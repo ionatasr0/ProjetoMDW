@@ -10,12 +10,13 @@ var _current := ""
 
 
 func _ready() -> void:
+	EnemySpawner.enabled = false   # só o teste de combate liga os inimigos
 	await get_tree().process_frame
 	var suites: Array[Callable] = [
 		test_data_integrity, test_inventory, test_survival, test_knowledge, test_crafting,
 		test_machine_repair, test_quests, test_settlement, test_party, test_dialogue,
 		test_save_roundtrip, test_save_corruption, test_puzzles_solvable, test_regions_layout,
-		test_cena_teste, test_missao_mercado, test_orion_brain, test_orion_cena, test_abandono_visual, test_fabricacao,
+		test_cena_teste, test_missao_mercado, test_orion_brain, test_orion_cena, test_abandono_visual, test_fabricacao, test_combate,
 	]
 	for s in suites:
 		_current = s.get_method()
@@ -865,3 +866,112 @@ func test_fabricacao() -> void:
 	cp.close()
 	scene.queue_free()
 	await get_tree().process_frame
+
+
+## LAB 04 — combate: IA de estados, percepção, golpes, ponto fraco, tiro, esquiva, fuga, morte, saque e respawn.
+func test_combate() -> void:
+	EnemySpawner.enabled = true
+	Game.new_game("sobrevivente")
+	var scene: Node = (load("res://scenes/test/cena_teste.tscn") as PackedScene).instantiate()
+	get_tree().root.add_child(scene)
+	for i in 5:
+		await get_tree().physics_frame
+	var player: PlayerController = scene.get_node("Jogador")
+	var combat: PlayerCombat = scene.get_node("Combate")
+	var spawner: EnemySpawner = scene.get_node("Inimigos")
+	eq(spawner.alive().size(), 6, "6 inimigos na rua")
+	var s1: Enemy = spawner.get_node("Inimigo_silente_oeste_1")
+	var s2: Enemy = spawner.get_node("Inimigo_silente_oeste_2")
+	check(s1.state in ["patrulha", "repouso"] and s2.state in ["patrulha", "repouso"], "estados iniciais calmos (%s, %s)" % [s1.state, s2.state])
+	# afasta os outros para não interferirem
+	for e: Enemy in spawner.alive():
+		if e != s1 and e != s2:
+			e.process_mode = Node.PROCESS_MODE_DISABLED
+	s2.process_mode = Node.PROCESS_MODE_DISABLED
+	# audição: barulho perto → investigação
+	s1.global_position = Vector3(-14, 0.2, 0)
+	Events.noise.emit(Vector3(-10, 0, 0), 8.0)
+	check(s1.state == "investigacao", "ouviu barulho e foi investigar")
+	# visão: jogador à frente → alerta → perseguição → ataque
+	player.global_position = Vector3(-11, 0.3, 0)
+	s1._model.rotation.y = PI * 0.5   # olhando para +x (para o jogador)
+	s1.think()
+	check(s1.state == "alerta", "viu o jogador: alerta")
+	var hp0 := Game.survival.health
+	for i in 150:
+		await get_tree().physics_frame
+		if Game.survival.health < hp0:
+			break
+	check(Game.survival.health < hp0, "silente alcançou e atacou (vida %.0f → %.0f)" % [hp0, Game.survival.health])
+	# esquiva dá invulnerabilidade
+	Game.survival.stamina = 100.0
+	check(combat.dodge() and combat.invulnerable_t > 0.0, "esquiva com invulnerabilidade")
+	var hp1 := Game.survival.health
+	combat.on_hit(10.0, s1)
+	eq(Game.survival.health, hp1, "golpe durante a esquiva não machuca")
+	combat.invulnerable_t = 0.0
+	# golpe pelas costas dobra o dano no ponto fraco
+	eq(str(CombatLogic.melee_weapon().get("id", "")), "cano_metal", "Caio começa com o cano de metal")
+	Game.equipment["melee"] = {}
+	var w := CombatLogic.melee_weapon()
+	eq(str(w.get("name", "")), "Punhos", "sem arma: punhos")
+	var front := CombatLogic.damage_to_enemy(w, s1.def, false, false)
+	eq(CombatLogic.damage_to_enemy(w, s1.def, true, false), front * 2.0, "ponto fraco: costas dobra o dano")
+	Game.inventory.add("pe_de_cabra", 1)
+	eq(str(CombatLogic.melee_weapon().get("id", "")), "pe_de_cabra", "pé de cabra vira arma improvisada")
+	# bater até matar: saque, XP e missão de matar contam
+	s1.process_mode = Node.PROCESS_MODE_DISABLED
+	s1.global_position = player.global_position + player.facing() * 1.0
+	var xp0: int = int(Game.party.to_dict().get("xp", 0)) if Game.party.to_dict().has("xp") else 0
+	var killed := [""]
+	Events.enemy_killed.connect(func(t: String) -> void: killed[0] = t, CONNECT_ONE_SHOT)
+	for i in 20:
+		combat.cooldown_t = 0.0
+		Game.survival.stamina = 100.0
+		s1.global_position = player.global_position + player.facing() * 1.0
+		combat.attack()
+		if s1.is_dead():
+			break
+	check(s1.is_dead() and killed[0] == "silente", "silente derrotado")
+	check(not s1.is_in_group(Enemy.GROUP), "morto sai do grupo de inimigos")
+	# à distância: estilingue com pedras e mira assistida
+	s2.process_mode = Node.PROCESS_MODE_INHERIT
+	s2.global_position = player.global_position + Vector3(7, 0, 0)
+	Game.inventory.add("estilingue", 1)
+	Game.inventory.add("pedra", 20)
+	check(Game.equip_from_inventory("estilingue"), "equipou o estilingue")
+	check(not CombatLogic.ranged_weapon().is_empty(), "arma de longe pronta (com munição)")
+	var p0 := Game.inventory.count("pedra")
+	combat.cooldown_t = 0.0
+	check(combat.attack() >= 0 and Game.inventory.count("pedra") == p0 - 1, "atirou uma pedra")
+	# fuga com pouca vida (corredor)
+	var c: Enemy = spawner.get_node("Inimigo_corredor_leste")
+	c.process_mode = Node.PROCESS_MODE_INHERIT
+	c.global_position = player.global_position + Vector3(0, 0, 3)
+	c.take_hit(c.max_hp * 0.7, player.global_position, 0.0)
+	c._state_t = 0.5
+	c.think()
+	eq(c.state, "recuo", "corredor ferido recua")
+	# Orion analisa o inimigo
+	var info := OrionBrain.info("enemy", "brutamontes")
+	check(str(info.get("risk", "")).contains("costas"), "Orion conhece o ponto fraco")
+	# morte e volta ao abrigo
+	Game.settlement.create(MissaoMercado.SETTLEMENT_ID, "Mercado Público", "trapiche")
+	combat.invulnerable_t = 0.0
+	combat.on_hit(500.0, c)
+	check(not Game.is_dead() and Game.survival.health > 0.0 and combat.deaths == 1, "levantou depois de cair")
+	check(MissaoMercado.is_inside(player.global_position), "acordou no abrigo (mercado)")
+	# inimigo morto não volta ao recarregar
+	var d: Dictionary = Game.to_dict()
+	scene.queue_free()
+	await get_tree().process_frame
+	Game.load_from_dict(d)
+	var scene2: Node = (load("res://scenes/test/cena_teste.tscn") as PackedScene).instantiate()
+	get_tree().root.add_child(scene2)
+	for i in 3:
+		await get_tree().physics_frame
+	var sp2: EnemySpawner = scene2.get_node("Inimigos")
+	eq(sp2.alive().size(), 5, "o silente morto não renasce")
+	scene2.queue_free()
+	await get_tree().process_frame
+	EnemySpawner.enabled = false

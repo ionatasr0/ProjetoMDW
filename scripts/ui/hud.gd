@@ -44,6 +44,10 @@ var orion_ctl: OrionController
 var tablet: OrionTablet
 var puzzle: PuzzlePanel
 var crafting: CraftingPanel
+var combat: PlayerCombat
+var _attack_btn: RoundButton
+var _dodge_btn: RoundButton
+var _damage_flash: ColorRect
 var _scan_btn: RoundButton
 var _ctrl_btn: RoundButton
 var _up_btn: RoundButton
@@ -194,7 +198,7 @@ func _build_bottom() -> void:
 	add_child(_use_hint)
 	var run := RoundButton.new()
 	run.text = "CORRER"
-	_place_br(run, Vector2(-130, -150), 100)
+	_place_br(run, Vector2(-270, -114), 96)
 	run.button_down.connect(func() -> void:
 		if player:
 			player.run_held = true)
@@ -253,7 +257,7 @@ func _build_orion() -> void:
 	_ctrl_btn = RoundButton.new()
 	_ctrl_btn.text = "PILOTAR"
 	_ctrl_btn.accent = Color(1.0, 0.72, 0.25)
-	_place_br(_ctrl_btn, Vector2(-250, -126), 96)
+	_place_br(_ctrl_btn, Vector2(-374, -238), 86)
 	_ctrl_btn.pressed.connect(func() -> void:
 		if orion_ctl:
 			orion_ctl.toggle_control())
@@ -288,6 +292,24 @@ func _build_orion() -> void:
 	puzzle = PuzzlePanel.new()
 	puzzle.name = "Enigma"
 	add_child(puzzle)
+	_attack_btn = RoundButton.new()
+	_attack_btn.text = "ATACAR"
+	_attack_btn.accent = Color(0.95, 0.4, 0.3)
+	_place_br(_attack_btn, Vector2(-134, -148), 122)
+	_attack_btn.pressed.connect(func() -> void:
+		if combat:
+			combat.attack())
+	_dodge_btn = RoundButton.new()
+	_dodge_btn.text = "ESQUIVA"
+	_place_br(_dodge_btn, Vector2(-378, -122), 90)
+	_dodge_btn.pressed.connect(func() -> void:
+		if combat:
+			combat.dodge())
+	_damage_flash = ColorRect.new()
+	_damage_flash.color = Color(0.8, 0.05, 0.02, 0.0)
+	_damage_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_damage_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_damage_flash)
 	crafting = CraftingPanel.new()
 	crafting.name = "Fabricacao"
 	add_child(crafting)
@@ -307,6 +329,7 @@ func attach_orion(ctl: OrionController) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	_unhandled_key_combat(event)
 	if event.is_action_pressed("tablet") and tablet and not tablet.visible and Game.get_flag("orion_ativo"):
 		tablet.open("missoes")
 		get_viewport().set_input_as_handled()
@@ -372,6 +395,21 @@ func open_crafting(station: String, tab: String = "fabricar") -> CraftingPanel:
 	return crafting
 
 
+func flash_damage() -> void:
+	_damage_flash.color.a = 0.35
+	var tw := create_tween()
+	tw.tween_property(_damage_flash, "color:a", 0.0, 0.4)
+
+
+func _unhandled_key_combat(event: InputEvent) -> void:
+	if combat == null:
+		return
+	if event.is_action_pressed("attack"):
+		combat.attack()
+	elif event.is_action_pressed("dodge"):
+		combat.dodge()
+
+
 func open_puzzle(pid: String) -> PuzzlePanel:
 	if puzzle.open(pid):
 		return puzzle
@@ -405,8 +443,8 @@ func _build_messages() -> void:
 	_orion_bubble = PanelContainer.new()
 	_orion_bubble.add_theme_stylebox_override("panel", _panel(Color(0.12, 0.07, 0.02, 0.85)))
 	_orion_bubble.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_orion_bubble.offset_left = -330
-	_orion_bubble.offset_right = 330
+	_orion_bubble.offset_left = -360
+	_orion_bubble.offset_right = 250
 	_orion_bubble.offset_top = -190
 	_orion_bubble.offset_bottom = -100
 	_orion_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE

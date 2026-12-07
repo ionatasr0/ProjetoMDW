@@ -52,6 +52,8 @@ capim (RGBA), trepadeira (RGBA). Origem: original — `tools/blender/mdw_paint.p
   e as animações do Caio v1 (`tools/godot/base/caio_base.glb`, do Blender). Ossos renomeados no GLB (`upper_arm_L` etc.).
 - `assets/models/props/bancadas.glb` — mesa quebrada, oficina e bancada de eletrônica (LAB 05), `tools/godot/build_bancadas.gd`.
 - `assets/models/interiores/mercado_interior.glb` — interior do Mercado Público, `tools/godot/build_mercado_interior.gd`.
+- `assets/models/inimigos/silente.glb`, `saqueador.glb` — variantes do corpo do Caio v2 (`build_caio.gd --variant=silente|saqueador`);
+  `drone.glb` — `tools/godot/build_drone.gd`. Arma na mão do Caio: caixa simples TEMPORÁRIA (`PlayerCombat._update_hand`).
 - Shaders: `baked_lit` (desgaste + luz pintada), `stylized_lit` (personagens/objetos), `puddle` (poças).
 
 ## Interface / conceito

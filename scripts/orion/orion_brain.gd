@@ -76,6 +76,15 @@ static func info(kind: String, id: String) -> Dictionary:
 				return {}
 			return {"name": str(m.get("name", id)), "kind": "equipamento", "area": str(m.get("area", "")),
 				"fragments": 1, "analysis": str(m.get("desc", "")), "risk": "", "mood": "processing"}
+		"enemy":
+			var en: Dictionary = DB.enemies.get(id, {})
+			if en.is_empty():
+				return {}
+			var weak := {"back": "costas", "head": "cabeça", "electric": "choque elétrico"}
+			return {"name": str(en.get("name", id)), "kind": "ameaça", "area": "biologia" if str(en.get("body", "")) == "human" else "eletronica",
+				"fragments": 1, "analysis": str(en.get("analysis", en.get("desc", ""))),
+				"risk": "Ponto fraco: %s. Dano %d, vida %d." % [weak.get(str(en.get("weak", "")), "?"), int(en.get("damage", 0)), int(en.get("health", 0))],
+				"mood": "alert"}
 		"target":
 			var t: Dictionary = DB.scan_targets.get(id, {})
 			if t.is_empty():

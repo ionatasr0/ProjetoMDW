@@ -27,7 +27,10 @@ Pós-LAB 03: estilo abandonado (desgaste no `baked_lit`, entulho, poças), Caio 
 "Entrar no Mercado Público" com interior (`MissaoMercado.INTERIOR` em y = -50) e escolha de assentamento.
 LAB 05 (Fabricação) concluído: `ResearchSystem` (`Game.research`, anda com `advance_minutes`), projetos (`Game.has_blueprint`),
 `CraftingPanel` (`hud.open_crafting(estação)`), bancadas no mercado (`MissaoMercado.build_station`), desmanche (`salvage`),
-missão `lab_oficina`. LAB 04 (Combate) ainda não feito.
+missão `lab_oficina`.
+LAB 04 (Combate) concluído: `scripts/combat/` (CombatLogic, Enemy com IA de estados, EnemySpawner, PlayerCombat),
+inimigos `assets/models/inimigos/`. Testes que não são de combate rodam com `EnemySpawner.enabled = false`.
+Próximo combinado: gerar APK depois que o proprietário conectar o Google Drive.
 **Proprietário pediu: sem APK por enquanto → commits com `[skip ci]`.** Assets por script no Godot: `tools/godot/*.gd`.
 
 ## DIREÇÃO DE ARTE OFICIAL (obrigatória)
@@ -73,7 +76,8 @@ scripts/player      PartySystem, PlayerController, CameraRig
 scripts/npc         DialogueRunner, OrionFollower
 scripts/orion       OrionBrain (lógica local, gancho de IA opcional), Scannable, OrionController (análise/controle)
 scripts/ui          + OrionTablet, PuzzlePanel (LAB 03), CraftingPanel (LAB 05)
-scripts/world       BlobShadow
+scripts/combat      CombatLogic, Enemy, EnemySpawner, PlayerCombat (LAB 04)
+scripts/world       BlobShadow, DebrisScatter, Stylize
 scripts/ui          VirtualJoystick, PerfPanel
 scripts/test_scene  cena_teste.gd (raiz da cena de teste)
 scenes/test         cena_teste.tscn (cena principal atual)

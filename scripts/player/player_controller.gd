@@ -16,6 +16,11 @@ var joystick: Node = null          ## VirtualJoystick opcional (get_vector())
 var camera: Camera3D = null
 var run_held: bool = false         ## botão de correr (toque)
 var input_enabled: bool = true     ## false enquanto o jogador pilota o Orion ou usa o tablet
+var _dash_t: float = 0.0           ## esquiva: tempo restante do impulso
+var _dash_v: Vector3 = Vector3.ZERO
+var _noise_t: float = 0.0
+var is_running: bool = false
+var combat: Node = null            ## PlayerCombat (LAB 04): recebe os golpes dos inimigos
 var model: Node3D
 var anim: AnimationPlayer
 var _current_anim: String = ""
@@ -71,6 +76,15 @@ func _physics_process(delta: float) -> void:
 		target_speed = run_speed if running else lerpf(walk_speed * 0.5, walk_speed, clampf(mag / run_threshold, 0.0, 1.0))
 	var hv := Vector3(velocity.x, 0.0, velocity.z)
 	hv = hv.move_toward(dir.normalized() * target_speed, accel * delta)
+	if _dash_t > 0.0:
+		_dash_t -= delta
+		hv = _dash_v
+	is_running = running and target_speed > walk_speed
+	if is_running:   # correr faz barulho: inimigos por perto ouvem
+		_noise_t -= delta
+		if _noise_t <= 0.0:
+			_noise_t = 0.5
+			Events.noise.emit(global_position, 6.0)
 	velocity.x = hv.x
 	velocity.z = hv.z
 	if not is_on_floor():
@@ -82,6 +96,23 @@ func _physics_process(delta: float) -> void:
 		var want: float = atan2(hv.x, hv.z)  # modelo olha para +Z (frente do GLB)
 		model.rotation.y = lerp_angle(model.rotation.y, want, clampf(turn_speed * delta, 0.0, 1.0))
 	_update_anim(hv.length())
+
+
+## Golpe de inimigo (Enemy._attack).
+func receive_hit(amount: float, from: Node3D) -> void:
+	if combat and combat.has_method("on_hit"):
+		combat.call("on_hit", amount, from)
+
+
+## Esquiva: impulso curto numa direção (o combate cuida da invulnerabilidade).
+func dash(dir: Vector3, speed: float = 9.0, time: float = 0.22) -> void:
+	dir.y = 0.0
+	if dir.length() < 0.01:
+		dir = -facing()
+	_dash_v = dir.normalized() * speed
+	_dash_t = time
+	if model:
+		model.rotation.y = atan2(_dash_v.x, _dash_v.z)
 
 
 func facing() -> Vector3:

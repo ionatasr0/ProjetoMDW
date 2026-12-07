@@ -33,6 +33,9 @@ signal world_state_changed
 
 # Combate
 signal enemy_killed(enemy_type: String)
+signal noise(position: Vector3, radius: float)
+signal enemy_damaged(enemy_type: String, amount: float)
+signal player_attacked(weapon_id: String)
 signal player_damaged(amount: float)
 signal player_died
 signal player_respawned

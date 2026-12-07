@@ -4,6 +4,10 @@ _Atualizado em 2026-12-06 — LAB 03 (Orion) concluído; ver RELATORIO_LAB.md._
 
 ## Etapa atual
 
+**LAB 04 — Combate: CONCLUÍDO (2026-12-07)**. Inimigos com IA de estados, armas, dano, esquiva, morte/abrigo, saque e XP.
+Testes **515/0**. Sem APK (próximo passo, depois do Google Drive). LABs feitos: 00, 01, 01b, 03, 04, 05. Detalhes: RELATORIO_LAB.md.
+
+
 **LAB 05 — Fabricação: CONCLUÍDO (2026-12-07)**. Pesquisa, projetos, bancadas no assentamento, tela de fabricação,
 desmanche e a missão "Montar a oficina". Testes **494/0**. Sem APK (pedido). LAB 04 (Combate) pendente. Detalhes: RELATORIO_LAB.md.
 

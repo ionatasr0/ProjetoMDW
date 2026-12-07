@@ -1,42 +1,41 @@
 # RELATÓRIO DE LAB — MDW
 
-**Sessão:** 2026-12-07 · **LAB 05 — Fabricação** (ordem do proprietário; LAB 04 Combate ainda não feito)
-**Branch:** `ccr-8cc94732-wp5bxw` · **Parada:** LAB 05 concluído. Commit com `[skip ci]` (proprietário pediu sem APK por enquanto).
+**Sessão:** 2026-12-07 · **LAB 04 — Combate** · **Branch:** `ccr-8cc94732-wp5bxw`
+**Parada:** LAB 04 concluído. Commit com `[skip ci]` (APK depois que o proprietário conectar o Google Drive).
 
 ## 1. O que foi implementado
 
-| Item do LAB 05 | Implementação |
+| Item do LAB 04 | Implementação |
 |---|---|
-| Receitas | 40 receitas (já existiam) agora jogáveis pela tela de fabricação; receitas travadas aparecem com o que falta |
-| Bancadas | Oficina e bancada de eletrônica **montadas no Mercado Público** (estruturas do assentamento); mesa quebrada vira bancada; modelos originais `assets/models/props/bancadas.glb` (`tools/godot/build_bancadas.gd`) |
-| Reparação | Aba Reparar: equipamentos (durabilidade, custo) e estado das máquinas |
-| Projetos | `data/recipes/blueprints.json` (4 projetos); receitas avançadas exigem o projeto (`Game.has_blueprint`); achados no mundo ou por pesquisa |
-| Pesquisa | `scripts/crafting/research.gd` + `data/config/research.json` (6 pesquisas): gasta material, anda com o **tempo do jogo**, dá fragmentos, ensina conhecimento e/ou destrava projeto; salva no meio |
+| Inimigos | `scripts/combat/enemy.gd` (CharacterBody3D) + `EnemySpawner`: 6 na rua (2 silentes, corredor, saqueador, drone, brutamontes); mortos não renascem (salvo em `Game.world`) |
+| Inteligência artificial | Estados: repouso, patrulha, investigação, alerta, perseguição, ataque, recuo, busca. Visão (alcance, campo de visão, linha de visão, pior à noite) e audição (`Events.noise`: correr, golpes, tiros). Pensa a cada 0,2 s (1 s se longe) |
+| Armas | `CombatLogic`: arma equipada, pé de cabra improvisado ou punhos; à distância com munição e **mira assistida**; durabilidade gasta e quebra |
+| Dano | Ponto fraco dos dados (costas ×2, cabeça crítico, choque elétrico), dificuldade, armadura da roupa; empurrão; flash vermelho; esquiva com invulnerabilidade; morte → acorda no abrigo e perde parte da mochila (dificuldade) |
+| Animações | Andar/correr/parado nos inimigos (mesmo esqueleto do Caio); golpe e investida procedurais; queda ao morrer; hélices do drone; arma na mão do Caio |
+| Progressão | XP por inimigo, saque sorteado pelos drops, `enemy_killed` para missões, Orion analisa inimigos e diz o ponto fraco |
 
-- **Tela de fabricação** `scripts/ui/crafting_panel.gd`: abas Fabricar (categorias, tenho/preciso, requisitos, tempo de fabricação),
-  Desmontar, Reparar, Pesquisa (barra de progresso) e Projetos. Botão **Fabricar** do HUD abre "à mão"; cada bancada abre a sua estação.
-- **Achar coisas para construir**: 7 pontos de desmanche (`data/config/salvage.json`): caixotes e gaveta (pé de cabra),
-  estante, **carro velho**, montes de sucata na rua. A gaveta do escritório tem o projeto da lanterna.
-- **Missão nova `lab_oficina` — "Montar a oficina"** (começa ao concluir "Entrar no Mercado Público"): estudar Mecânica básica →
-  juntar madeira, pregos e sucata → montar a oficina → fabricar um martelo → concluir uma pesquisa.
+- Modelos originais: `assets/models/inimigos/silente.glb`, `saqueador.glb` (variantes de `tools/godot/build_caio.gd --variant=`),
+  `drone.glb` (`tools/godot/build_drone.gd`). Corredor e brutamontes = silente em outra escala.
+- HUD: botões ATACAR (J) e ESQUIVA (espaço), barra de vida sobre inimigos feridos, botões do canto direito reorganizados.
 
 ## 2. Testado de verdade
-- Testes: **494 passaram, 0 falharam** (antes 457). Nova suíte `test_fabricacao`: missão inteira, desmanche com/sem ferramenta,
-  bancada de eletrônica exige oficina, fabricação com tempo, todas as abas, pesquisa em metade/fim, uma por vez,
-  pesquisa salva no meio e retomada, projetos destravando receitas, `DB.validate()` dos dados novos.
-- Capturas (Xvfb): `docs/screenshots/lab05_oficina.png`, `lab05_fabricar.png`.
+- Testes: **515 passaram, 0 falharam** (antes 494). Nova suíte `test_combate`: estados iniciais, audição → investigação,
+  visão → alerta → perseguição → ataque real ao jogador, esquiva sem dano, golpe pelas costas ×2, pé de cabra como arma,
+  matar com saque e evento, estilingue gastando pedra, corredor ferido recua, Orion e ponto fraco, morte e volta ao abrigo,
+  inimigo morto não renasce depois de carregar. Os outros testes rodam com inimigos desligados (`EnemySpawner.enabled`).
+- Capturas: `docs/screenshots/lab04_silente.png`, `lab04_hud_combate.png`.
 
 ## 3. Não testado
-- No celular (sem APK nesta fase, a pedido); toque e rolagem da tela de fabricação no M34.
-- Desempenho.
+- No celular (sem APK). Equilíbrio de dificuldade (dano/vida) só por números, sem jogar de verdade.
+- Inimigos não têm animação própria de ataque (golpe procedural).
 
 ## 4. Erros / limitações
-- Bancada de eletrônica exige `circuitos` + item `circuito`: caminho longo no começo (proposital; pesquisa de circuitos ajuda).
-- Pontos de desmanche dentro do mercado não somem depois de usados (caixotes fazem parte do GLB do interior).
+- Sem malha de navegação: inimigos desviam de obstáculos de forma simples (podem travar em cantos).
+- Triângulo preto grande à esquerda da tela (indicador antigo de objetivo) continua — rever no polimento.
 - Pendências anteriores: colunas do interior claras; falas citam Lagoa Mundaú.
 
 ## 5. Compilação / APK
-Sem APK (`[skip ci]`). Último APK gerado: LAB 03.
+Sem APK (`[skip ci]`). Próximo passo combinado: gerar APK depois de conectar o Google Drive.
 
 ## 6. Próxima ação
-Com ordem do proprietário: LAB 04 (Combate: inimigos, armas, IA) ou gerar APK para testar fabricação no M34.
+Gerar APK (remover `[skip ci]` num commit ou disparar o workflow) e testar combate e fabricação no M34.

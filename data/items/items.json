@@ -1393,6 +1393,14 @@
     "value": 12,
     "color": "#6d4c3d",
     "area": "fisica",
-    "analysis": "Alavanca: com o apoio perto da carga, uma força pequena na ponta longa vira uma força grande na ponta curta."
+    "analysis": "Alavanca: com o apoio perto da carga, uma força pequena na ponta longa vira uma força grande na ponta curta.",
+    "weapon": {
+      "type": "melee",
+      "damage": 14,
+      "range": 1.6,
+      "speed": 0.55,
+      "stamina": 10,
+      "knockback": 2.0
+    }
   }
 }
