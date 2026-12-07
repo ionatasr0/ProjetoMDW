@@ -29,41 +29,43 @@ func _init() -> void:
 	rng.seed = 2412
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	# chão de base sob a cidade (um pouco abaixo do chão assado da cena)
-	_box(Vector3(-75, -0.17, -30), Vector3(150, 0.1, 110), GROUND)
+	_box(Vector3(0, -0.17, -30), Vector3(300, 0.1, 110), GROUND)
 	# praia na borda (o mar fica em volta)
-	_box(Vector3(-150, -0.2, -30), Vector3(4, 0.1, 110), SAND)
-	_box(Vector3(-75, -0.2, -86), Vector3(154, 0.1, 4), SAND)
-	# rua que continua para oeste (x < -30), com calçadas e faixa amarela
-	_box(Vector3(-90, -0.11, 0), Vector3(120, 0.04, 8), ASPHALT)
-	for side in [-1.0, 1.0]:
-		_box(Vector3(-90, -0.05, side * 5.5), Vector3(120, 0.16, 3), SIDEWALK)
-	var x := -32.0
-	while x > -150.0:
-		_box(Vector3(x, -0.08, 0), Vector3(2.0, 0.02, 0.18), STRIPE)
-		x -= 4.0
-	# fileiras dos dois lados da rua estendida
-	for side in [-1.0, 1.0]:
-		x = -31.0
-		while x > -146.0:
-			var w := rng.randf_range(7.0, 12.0)
-			_house(Vector3(x - w * 0.5, 0, side * 11.5), w, side < 0.0)
-			if rng.randf() < 0.35:
-				_palm(Vector3(x - w - 0.5, 0, side * 7.2))
-			elif rng.randf() < 0.5:
-				_post(Vector3(x - 0.5, 0, side * 6.6))
-			x -= w + rng.randf_range(0.0, 1.5)
+	for sx in [-1.0, 1.0]:
+		_box(Vector3(sx * 150, -0.2, -30), Vector3(4, 0.1, 110), SAND)
+	_box(Vector3(0, -0.2, -86), Vector3(304, 0.1, 4), SAND)
+	# a rua continua para os dois lados (x < -30 e x > 30), com calçadas e faixa amarela
+	for dir in [-1.0, 1.0]:
+		_box(Vector3(dir * 90, -0.11, 0), Vector3(120, 0.04, 8), ASPHALT)
+		for side in [-1.0, 1.0]:
+			_box(Vector3(dir * 90, -0.05, side * 5.5), Vector3(120, 0.16, 3), SIDEWALK)
+		var x := 32.0
+		while x < 150.0:
+			_box(Vector3(dir * x, -0.08, 0), Vector3(2.0, 0.02, 0.18), STRIPE)
+			x += 4.0
+		# fileiras dos dois lados da rua estendida
+		for side in [-1.0, 1.0]:
+			x = 31.0
+			while x < 146.0:
+				var w := rng.randf_range(7.0, 12.0)
+				_house(Vector3(dir * (x + w * 0.5), 0, side * 11.5), w, side < 0.0)
+				if rng.randf() < 0.35:
+					_palm(Vector3(dir * (x + w + 0.5), 0, side * 7.2))
+				elif rng.randf() < 0.5:
+					_post(Vector3(dir * (x + 0.5), 0, side * 6.6))
+				x += w + rng.randf_range(0.0, 1.5)
 	# quarteirões atrás dos prédios do lado norte da cena (telhados vistos ao fundo)
 	for row in 4:
-		x = 28.0
+		var x2 := 140.0
 		var z := -27.0 - row * 13.0
-		while x > -140.0:
+		while x2 > -140.0:
 			var w2 := rng.randf_range(8.0, 14.0)
-			_house(Vector3(x - w2 * 0.5, 0, z), w2, true)
-			x -= w2 + rng.randf_range(0.5, 3.0)
-		for k in 6:
-			_palm(Vector3(rng.randf_range(-140, 28), 0, z - 6.5 + rng.randf_range(-1, 1)))
-	# torre de igreja fictícia, ao fundo
-	_church(Vector3(-38, 0, -48))
+			_house(Vector3(x2 - w2 * 0.5, 0, z), w2, true)
+			x2 -= w2 + rng.randf_range(0.5, 3.0)
+		for k in 10:
+			_palm(Vector3(rng.randf_range(-140, 140), 0, z - 6.5 + rng.randf_range(-1, 1)))
+	# torre de igreja fictícia, ao fundo (do lado que a câmera vê)
+	_church(Vector3(42, 0, -48))
 	st.index()
 	var mesh := st.commit()
 	var mat := StandardMaterial3D.new()

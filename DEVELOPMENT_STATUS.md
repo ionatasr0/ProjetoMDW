@@ -112,3 +112,4 @@ fabricação, restauração de máquinas, missões, enigmas de circuito, assenta
 - Câmera baixa (FOV 52°, 21°, 12 m) com céu tropical; cidade de fundo + mar (`horizonte.glb`, ~38 mil vértices, 2 malhas, sem sombra).
 - Ícones vetoriais para todos os itens (hotbar e mochila); botões redondos com ícone; botão CURAR com contador.
 - Testes 527/0. Não medido no celular.
+- Câmera corrigida para giro -45° (igual à referência); horizonte estendido para leste. Testes 527/0.

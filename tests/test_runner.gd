@@ -486,7 +486,7 @@ func test_cena_teste() -> void:
 	eq(snappedf(scene.get_viewport().scaling_3d_scale, 0.01), 0.6, "escala 3D ajustável")
 	perf.set_render_scale(0.75)
 	var cam: CameraRig = scene.get_node("Camera")
-	eq(cam.yaw_deg, 45.0, "câmera girada 45°")
+	eq(cam.yaw_deg, -45.0, "câmera girada -45° (como a referência)")
 	cam.set_zoom(99.0, true)
 	check(cam.distance <= cam.max_distance, "zoom limitado")
 	check(scene.get_node("UI/HUD") != null, "HUD presente")

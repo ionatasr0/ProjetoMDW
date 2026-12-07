@@ -5,7 +5,7 @@ extends Camera3D
 ## Zoom por pinça (dois dedos) ou roda do mouse, com limites e suavização.
 ## Publica a posição do jogador no global de shader `mdw_focus` (janela de visão).
 
-@export var yaw_deg: float = 45.0
+@export var yaw_deg: float = -45.0       ## como a referência: prédios do lado norte à esquerda, rua subindo à direita
 @export var pitch_deg: float = 21.0
 @export var distance: float = 12.0          ## referência do proprietário: jogador ≈ 1/6 da altura, céu no fundo
 @export var min_distance: float = 8.0

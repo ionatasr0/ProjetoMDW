@@ -4,9 +4,9 @@ Referência: `assets/concept/referencia_hud_rua.png`. Decisões do proprietário
 (Ilhéus) só quando a região existir.
 
 ## Implementado
-- Câmera como a referência: FOV 52°, inclinação 21°, distância 12 m, mira a 1,8 m, far 140 m (`camera_rig.gd`).
+- Câmera como a referência: giro -45° (corrigido a pedido: estava espelhada), FOV 52°, inclinação 21°, distância 12 m, mira a 1,8 m, far 140 m (`camera_rig.gd`).
 - Céu tropical procedural e névoa azulada leve (`cena_teste.gd`).
-- `tools/godot/build_horizonte.gd` → `horizonte.glb`: rua continuando para oeste com calçadas e faixa amarela,
+- `tools/godot/build_horizonte.gd` → `horizonte.glb`: rua continuando para leste e oeste com calçadas e faixa amarela,
   fileiras de casarões de 1–2 andares com telhado de barro, janelas, ar-condicionado, trepadeiras, quarteirões ao fundo,
   torre de igreja fictícia, postes, coqueiros, praia e mar. 2 malhas em vertex color, sem sombra, sem colisão.
 - `ItemIcons`: ícone vetorial para todos os 94 itens (hotbar e inventário).
@@ -25,7 +25,8 @@ Referência: `assets/concept/referencia_hud_rua.png`. Decisões do proprietário
 - Diferenças que ainda faltam para a referência: personagens/Orion mais detalhados, carro enferrujado, barreiras e cones na rua,
   placas verdes de direção, retrato pintado, minimapa com ruas, inimigos/arma de fogo no HUD com munição.
 - Casarões do fundo são caixas com cor (sem textura pintada) — bons de longe, simples de perto.
-- Ainda há borda: andando muito para leste ou sul dá para ver o mar perto.
+- Com o giro novo, coqueiros/objetos do lado sul podem ficar entre a câmera e o jogador (o pontilhado foi feito para o giro antigo; conferir).
+- Ainda há borda: andando muito para o sul dá para ver o mar perto.
 - Pendências antigas: colunas claras do interior, pontos de desmanche não somem, inimigos sem navmesh, "Lagoa Mundaú".
 
 ## Compilação / APK

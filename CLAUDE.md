@@ -40,7 +40,7 @@ Menu inicial com lobby (`scenes/menus/menu_inicial.tscn`, cena principal; jogo e
 
 - **3D estilizado pintado à mão (hand-painted)**, cores quentes, sol tropical, cidade colonial nordestina
   **FICTÍCIA** abandonada (nada de nomes/brasões reais), vegetação tomando os prédios. Substitui pixelado/low-poly chapado.
-- **Câmera como a referência do proprietário** (`assets/concept/referencia_hud_rua.png`): FOV 52°, inclinação 21°, giro 45°,
+- **Câmera como a referência do proprietário** (`assets/concept/referencia_hud_rua.png`): FOV 52°, inclinação 21°, giro **-45°** (prédios do norte à esquerda, rua subindo à direita),
   distância 12 m (8–18 por pinça), mira a 1,8 m — `camera_rig.gd`. Céu procedural + cidade de fundo `horizonte.glb`.
   Objetos entre câmera e jogador: pontilhados via `shaders/see_through.gdshaderinc` (global `mdw_focus`).
 - HUD: estética própria inspirada na referência; FPS sempre visível no topo. Cidade fictícia: "Vila do Trapiche".
