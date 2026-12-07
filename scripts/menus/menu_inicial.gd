@@ -59,6 +59,7 @@ func _build_world() -> void:
 	caio.position = Vector3(-0.7, 0, 0.2)
 	caio.rotation.y = 0.7
 	Stylize.apply_tree(caio, 0.45, 0.2)
+	CharAnims.apply(caio)
 	var ap := caio.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if ap:
 		ap.play("Idle")

@@ -24,6 +24,7 @@ var combat: Node = null            ## PlayerCombat (LAB 04): recebe os golpes do
 var model: Node3D
 var anim: AnimationPlayer
 var _current_anim: String = ""
+var _action_t: float = 0.0        ## animação de ação (esquiva, soco, dano) tocando por cima da locomoção
 var _gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
 
 
@@ -43,6 +44,7 @@ func _ready() -> void:
 	model = packed.instantiate() as Node3D
 	model.name = "Modelo"
 	add_child(model)
+	CharAnims.apply(model)
 	anim = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if anim:
 		for n: String in ["Idle", "Walk", "Run"]:
@@ -111,6 +113,7 @@ func dash(dir: Vector3, speed: float = 9.0, time: float = 0.22) -> void:
 		dir = -facing()
 	_dash_v = dir.normalized() * speed
 	_dash_t = time
+	play_action("Esquiva", time + 0.15, 2.4)
 	if model:
 		model.rotation.y = atan2(_dash_v.x, _dash_v.z)
 
@@ -122,6 +125,9 @@ func facing() -> Vector3:
 func _update_anim(speed: float) -> void:
 	if anim == null:
 		return
+	if _action_t > 0.0:
+		_action_t -= get_physics_process_delta_time()
+		return
 	if speed < 0.25:
 		_play("Idle")
 		anim.speed_scale = 1.0
@@ -131,6 +137,17 @@ func _update_anim(speed: float) -> void:
 	else:
 		_play("Run")
 		anim.speed_scale = clampf(speed / run_speed, 0.8, 1.3)
+
+
+## Ação curta (Esquiva, Soco, Dano — animações CC0 da Universal Animation Library); volta à locomoção depois.
+func play_action(n: String, time: float, speed: float = 1.0) -> void:
+	if anim == null or not anim.has_animation(n):
+		return
+	_current_anim = n
+	_action_t = time
+	anim.speed_scale = speed
+	anim.play(n, 0.08)
+	anim.seek(0.0, true)
 
 
 func _play(n: String) -> void:

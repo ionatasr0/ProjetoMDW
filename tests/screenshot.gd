@@ -30,9 +30,11 @@ func _ready() -> void:
 	if walk > 0.0:
 		var joy: VirtualJoystick = scene.get_node("UI/Joystick")
 		joy._center = Vector2(150, 500)
-		joy._move(Vector2(150 + joy.radius * 0.7, 500 - joy.radius * 0.3))
+		var hold := OS.get_cmdline_user_args().has("--hold")   # captura ainda correndo
+		joy._move(Vector2(150 + joy.radius * (1.0 if hold else 0.7), 500 - joy.radius * 0.3))
 		await get_tree().create_timer(walk).timeout
-		joy._reset()
+		if not hold:
+			joy._reset()
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--at="):
 			var xz: PackedStringArray = a.substr(5).split(",")

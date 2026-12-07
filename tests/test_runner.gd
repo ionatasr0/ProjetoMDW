@@ -1012,6 +1012,10 @@ func test_inventario_menu() -> void:
 	check(inv.discard_selected() and Game.inventory.count("garrafa_vazia") == n_before - 1, "botão Descartar remove 1")
 	inv.close()
 	check(not inv.visible, "inventário fecha")
+	var pl: PlayerController = scene.get_node("Jogador")
+	for an: String in ["Run", "Walk", "Idle", "Esquiva", "Soco", "Morte"]:
+		check(pl.anim != null and pl.anim.has_animation(an), "Caio com animação CC0 %s" % an)
+	check(pl.anim.get_animation("Run").track_get_key_count(0) > 10, "corrida CC0 tem quadros de verdade")
 	var sem_icone := 0
 	for id: String in DB.items:
 		if ItemIcons.shape_of(id) == "":

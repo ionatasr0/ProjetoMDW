@@ -119,3 +119,8 @@ fabricação, restauração de máquinas, missões, enigmas de circuito, assenta
   casca-grossa (crostas minerais), saqueador (colete com bolsos, pano no rosto, joelheiras, coturno); olhos brilhando nos infectados.
 - Rua: barreiras de concreto listradas (com colisão), cones e placa verde (Centro / Porto / Mercado Público).
 - Testes 527/0.
+
+## 2026-12-07 — Caio v3 + animações CC0
+- Caio pela ficha do proprietário; animações da Universal Animation Library (Quaternius, CC0) adaptadas ao esqueleto
+  (corrida, caminhada, parado, sprint, rolamento, soco, dano, morte) — Caio, inimigos humanos e lobby.
+- Esquiva toca o rolamento; golpe toca o soco; inimigos socam e caem com animação. Testes 534/0.

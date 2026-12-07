@@ -13,22 +13,22 @@ var SKIN := Color(0.7, 0.48, 0.34)
 var SKIN_D := Color(0.6, 0.4, 0.28)
 var HAIR := Color(0.12, 0.085, 0.065)
 var BAND := Color(0.06, 0.06, 0.07)
-var HOODIE := Color(0.19, 0.21, 0.26)
-var HOODIE_D := Color(0.14, 0.15, 0.19)
-var SHIRT := Color(0.74, 0.66, 0.52)
-var JEANS := Color(0.27, 0.34, 0.46)
-var JEANS_D := Color(0.22, 0.27, 0.37)
-var SHOE := Color(0.24, 0.22, 0.21)
-var SOLE := Color(0.86, 0.84, 0.78)
-var PACK := Color(0.72, 0.52, 0.22)
-var PACK_D := Color(0.5, 0.36, 0.17)
+var HOODIE := Color(0.25, 0.21, 0.19)       ## moletom marrom-carvão (ficha)
+var HOODIE_D := Color(0.19, 0.16, 0.14)
+var SHIRT := Color(0.72, 0.58, 0.42)
+var JEANS := Color(0.42, 0.37, 0.25)        ## calça cargo cáqui-oliva
+var JEANS_D := Color(0.34, 0.3, 0.2)
+var SHOE := Color(0.38, 0.22, 0.12)          ## bota de couro marrom
+var SOLE := Color(0.17, 0.13, 0.1)
+var PACK := Color(0.74, 0.52, 0.26)
+var PACK_D := Color(0.55, 0.38, 0.18)
 var EYE_W := Color(0.93, 0.91, 0.87)
 var IRIS := Color(0.2, 0.12, 0.07)
 var LIPS := Color(0.48, 0.28, 0.22)
 var OUT_PATH := OUT
 var backpack := true
 var band := true
-var hair_n := 95
+var hair_n := 150
 var hood_open := true
 var kind := "caio"     ## caio | silente | corredor | brutamontes | saqueador (detalhes extras + desgaste)
 
@@ -365,6 +365,30 @@ func _extras() -> void:
 	var hw := _w1("head")
 	var crust := Color(0.38, 0.42, 0.46)   ## carbonato cinza-azulado
 	match kind:
+		"caio":
+			var thigh_l := _w1("thigh.L")
+			var thigh_r := _w1("thigh.R")
+			# bolsos cargo nas laterais das coxas (com aba)
+			for side: float in [1.0, -1.0]:
+				var tw := thigh_l if side > 0 else thigh_r
+				ellipsoid(Vector3(0.158 * side, 0.7, 0.012), Vector3(0.022, 0.07, 0.055), JEANS_D, tw, 8, 6)
+				ellipsoid(Vector3(0.162 * side, 0.765, 0.012), Vector3(0.024, 0.014, 0.058), JEANS_D.darkened(0.1), tw, 8, 4)
+				# cano da bota e cadarço
+				var L := "L" if side > 0 else "R"
+				loft([sec(Vector3(0.11 * side, 0.06, -0.02), 0.058, 0.062, SHOE, _w1("foot." + L)), sec(Vector3(0.11 * side, 0.17, -0.015), 0.056, 0.06, SHOE.darkened(0.1), _w1("shin." + L))], 12, false, true)
+				ellipsoid(Vector3(0.112 * side, 0.1, 0.05), Vector3(0.022, 0.012, 0.04), Color(0.55, 0.4, 0.25), _w1("foot." + L), 6, 4)
+				# punho do moletom e cordão do capuz
+				ellipsoid(Vector3(0.272 * side, 0.94, 0.02), Vector3(0.05, 0.028, 0.048), HOODIE_D, _w1("forearm." + L), 10, 5)
+				loft([sec(Vector3(0.045 * side, 1.47, 0.105), 0.005, 0.005, Color(0.8, 0.74, 0.62), cw), sec(Vector3(0.05 * side, 1.33, 0.125), 0.005, 0.005, Color(0.8, 0.74, 0.62), cw)], 4, true, true)
+				# bolsos do moletom (canguru dividido pelo zíper aberto)
+				ellipsoid(Vector3(0.1 * side, 1.09, 0.1), Vector3(0.06, 0.04, 0.01), HOODIE.darkened(0.06), _w2("hips", "spine", 0.6), 8, 4)
+				# zíper (fita metálica nas bordas da abertura)
+				loft([sec(Vector3(0.05 * side, 1.0, 0.112), 0.006, 0.004, Color(0.6, 0.58, 0.52), _w2("hips", "spine", 0.5)), sec(Vector3(0.075 * side, 1.46, 0.1), 0.006, 0.004, Color(0.6, 0.58, 0.52), cw)], 4, true, true)
+			# mochila: bolso lateral e fivelas
+			if backpack:
+				for side2: float in [1.0, -1.0]:
+					ellipsoid(Vector3(0.14 * side2, 1.17, -0.18), Vector3(0.025, 0.06, 0.045), PACK_D, cw, 8, 5)
+				ellipsoid(Vector3(0, 1.3, -0.255), Vector3(0.02, 0.03, 0.01), Color(0.25, 0.2, 0.14), cw, 6, 4)
 		"silente":
 			# agregados minerais pequenos no pescoço/ombro e cabelo ralo bagunçado
 			for i in 7:
@@ -476,6 +500,6 @@ func _head(face: Callable) -> void:
 		if d.y < -0.1:
 			continue
 		var p := hc + Vector3(d.x * 0.105, d.y * 0.13 + 0.004, d.z * 0.117)
-		var r := rng.randf_range(0.022, 0.032)
+		var r := rng.randf_range(0.024, 0.036)
 		var cc := HAIR.lightened(rng.randf_range(0.0, 0.08))
 		ellipsoid(p, Vector3(r, r * 0.85, r), cc, hw, 7, 5)

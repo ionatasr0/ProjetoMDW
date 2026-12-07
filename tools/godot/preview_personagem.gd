@@ -25,6 +25,7 @@ func _init() -> void:
 	sun.look_at_from_position(Vector3.ZERO, Vector3(-0.5, -0.8, -0.6), Vector3.UP)
 	for k in 2:
 		var c: Node3D = (load("res://assets/models/personagens/caio.glb") as PackedScene).instantiate()
+		CharAnims.apply(c)
 		w.add_child(c)
 		c.position = Vector3(-0.45 + k * 0.9, 0, 0)
 		c.rotation.y = 0.0 if k == 0 else PI

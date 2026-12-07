@@ -98,6 +98,8 @@ func _melee(w: Dictionary, aim: Enemy) -> int:
 	cooldown_t = float(w.get("speed", 0.45))
 	if aim:
 		_face(aim.global_position)
+	if player and player.has_method("play_action"):
+		player.call("play_action", "Soco", cooldown_t, 1.6)
 	_swing_anim()
 	AudioManager.play_sfx("hit")
 	Events.noise.emit(player.global_position, 7.0)

@@ -44,6 +44,7 @@ var _bar_fg: MeshInstance3D
 var _flash_t: float = 0.0
 var _gravity: float = 9.8
 var flying: bool = false
+var _action_t: float = 0.0
 
 
 static func create(p_type: String, pos: Vector3, p_patrol: Array = [], p_spawn_id: String = "") -> Enemy:
@@ -92,6 +93,8 @@ func _build_model() -> void:
 	Stylize.apply_tree(_model, 0.3, 0.25)
 	if not flying:
 		_model.add_child(BlobShadow.make(0.55, 0.45))
+	if not flying:
+		CharAnims.apply(_model)
 	_anim = _model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if str(def.get("category", "")) == "infectado":
 		_add_glowing_eyes(Color.from_string(str(def.get("eyes", "#9fd8d0")), Color(0.6, 0.9, 0.85)))
@@ -307,6 +310,10 @@ func _face(p: Vector3) -> void:
 
 func _attack() -> void:
 	_attack_cd = float(def.get("attack_cooldown", 1.5))
+	if _anim and not flying and not bool(def.get("ranged", false)) and _anim.has_animation("Soco"):
+		_anim.play("Soco", 0.08)
+		_anim.speed_scale = 1.3
+		_action_t = 0.6
 	if _model:   # avanço do golpe (animação procedural)
 		var tw := create_tween()
 		tw.tween_property(_model, "position", _forward() * 0.35, 0.12)
@@ -380,12 +387,16 @@ func _die() -> void:
 	Events.enemy_killed.emit(type_id)
 	if not got.is_empty():
 		Events.toast("Saque: " + ", ".join(got), "info")
-	if _anim:
-		_anim.stop()
 	var tw := create_tween()
+	if _anim and _anim.has_animation("Morte"):
+		_anim.speed_scale = 1.2
+		_anim.play("Morte", 0.1)      # queda animada (CC0, Universal Animation Library)
+		tw.tween_interval(1.4)
+	elif _anim:
+		_anim.stop()
 	if flying:
 		tw.tween_property(self, "position:y", 0.2, 0.6)
-	else:
+	elif _anim == null or not _anim.has_animation("Morte"):
 		tw.tween_property(_model, "rotation:x", -PI * 0.5, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_interval(6.0)
 	tw.tween_property(_model, "position:y", -1.0, 1.5)
@@ -431,11 +442,12 @@ func _physics_process(delta: float) -> void:
 	if hv.length() > 0.5 and global_position.distance_to(before) < hv.length() * delta * 0.2 and _model:
 		_knock = hv.normalized().rotated(Vector3.UP, PI * 0.5) * 2.0   # preso: desvia de lado
 	_flash_t -= delta
+	_action_t -= delta
 	_update_anim(Vector2(hv.x, hv.z).length())
 
 
 func _update_anim(spd: float) -> void:
-	if _anim == null:
+	if _anim == null or state == "morto" or _action_t > 0.0:
 		return
 	var a := "Idle" if spd < 0.3 else ("Walk" if spd < 2.6 else "Run")
 	if _anim.current_animation != a and _anim.has_animation(a):

@@ -37,6 +37,10 @@ Menu inicial com lobby (`scenes/menus/menu_inicial.tscn`, cena principal; jogo e
 Visual v2: inimigos por tipo (`build_caio.gd --variant=silente|corredor|brutamontes|saqueador`, olhos emissivos em
 `Enemy._add_glowing_eyes`), peças de rua `tools/godot/build_props_rua.gd` → `props/rua.glb` (`cena_teste.STREET_PROPS`).
 Revisão de inimigos: `tools/godot/preview_inimigos.tscn`.
+Caio v3 pela ficha `assets/concept/ficha_caio.png` (moletom marrom de zíper, calça cargo, bota). Animações **CC0** da
+Universal Animation Library (Quaternius): `tools/godot/retarget_ual.gd` (biblioteca baixada à parte, fora do repo) →
+`assets/animations/ual_anims.res`, aplicadas em jogo por `CharAnims.apply(model)` (Run/Walk/Idle/Sprint/Esquiva/Soco/Dano/Morte).
+NÃO regravar `tools/godot/base/caio_base.glb` pelo GLTFDocument: o esqueleto vira nós vazios.
 **Proprietário pediu: sem APK por enquanto → commits com `[skip ci]`.** Assets por script no Godot: `tools/godot/*.gd`.
 
 ## DIREÇÃO DE ARTE OFICIAL (obrigatória)
@@ -85,7 +89,7 @@ scripts/npc         DialogueRunner, OrionFollower
 scripts/orion       OrionBrain (lógica local, gancho de IA opcional), Scannable, OrionController (análise/controle)
 scripts/ui          + OrionTablet, PuzzlePanel (LAB 03), CraftingPanel (LAB 05)
 scripts/combat      CombatLogic, Enemy, EnemySpawner, PlayerCombat (LAB 04)
-scripts/world       BlobShadow, DebrisScatter, Stylize
+scripts/world       BlobShadow, DebrisScatter, Stylize, CharAnims
 scripts/ui          VirtualJoystick, PerfPanel, InventoryPanel
 scripts/menus       MenuInicial (lobby)
 scenes/menus        menu_inicial.tscn (cena principal)
