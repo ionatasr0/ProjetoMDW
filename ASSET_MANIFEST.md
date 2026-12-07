@@ -80,3 +80,5 @@ godot --headless --path . --import
 ## Expedição Astra
 
 Os distritos, a perua, o acumulador, o cantil e as ferragens em `assets/models/astra` são GLBs originais da IN LABS. A fonte reproduzível é `tools/astra/build_coast.py` (Python, NumPy e trimesh). As fachadas e o mobiliário são agrupados separadamente para revelar o interior durante a exploração. A máscara de desgaste é a do projeto.
+
+A expansão inclui os pátios da estrada cacaueira e do campus, o couraçado de estuário fictício, os aeródromos, o avião e os modelos de suprimentos, todos originais em `assets/models/astra/`. Para regenerar os GLBs e colisores, executar `python tools/astra/build_coast.py` na raiz com NumPy, SciPy e trimesh. As travessas reutilizam o entulho, as barreiras, os cones, o desgaste e as texturas pintadas do acervo oficial. As capturas em `docs/screenshots/astra_*.png` são quadros da aplicação renderizada em Godot 4.6.2.

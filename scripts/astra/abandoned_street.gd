@@ -27,6 +27,7 @@ func _ready() -> void:
 	for x in [-20,0,20]:
 		street.box(Vector3(x,.244,-21.54),Vector3(.52,.015,.52),Color("#656960"))
 	add_child(MeshKit.mesh_instance(street.commit(),MeshKit.world_material()))
+	_loading_yards()
 	_wreck()
 	_barriers()
 	_sign(Vector3(WEST+3,.05,-17.0),NAMES[sector])
@@ -53,6 +54,11 @@ func _wreck() -> void:
 	car.rotation.z = -.1
 	car.position.y = -.13
 	wreck.add_child(car)
+	var rust := ShaderMaterial.new()
+	rust.shader = preload("res://shaders/astra_wreck.gdshader")
+	rust.set_shader_parameter("wear",preload("res://assets/materials/decay_mask.png"))
+	for node in car.find_children("*","MeshInstance3D",true,false):
+		(node as MeshInstance3D).material_override = rust
 	_solid(wreck,Vector3(0,.65,0),Vector3(1.8,1.35,3.9))
 
 
@@ -102,3 +108,38 @@ func _solid(parent: Node3D, center: Vector3, size: Vector3) -> void:
 	hit.shape = box
 	hit.position = center
 	body.add_child(hit)
+
+# Back entrances face the service road. Keep all detail south of the circulation lane.
+func _loading_yards() -> void:
+	var details := MeshKit.Builder.new()
+	var metal := Color("#4c645f")
+	var trim := Color("#97886d")
+	for x: float in [-36,-13,3,36]:
+		var z := -15.74
+		details.box(Vector3(x,1.38,z),Vector3(3.4,2.72,.12),Color("#313d3d"))
+		for i in 14:
+			var width := 3.12 if i!=2 else 2.68
+			details.box(Vector3(x,.26+i*.17,z-.10),Vector3(width,.125,.095),metal.lightened(.03*(i%3)))
+		details.box(Vector3(x,2.88,z-.4),Vector3(4.15,.12,1.05),trim,Basis(Vector3.RIGHT,-.12))
+		for dx: float in [-2.7,2.7]:
+			details.prism(Vector3(x+dx,.08,z-.07),.071,3.3,Color("#6e695a"),8)
+			details.box(Vector3(x+dx,2.09,z-.11),Vector3(.54,.43,.13),Color("#434b48"))
+			for i in 3:
+				details.box(Vector3(x+dx,1.95+i*.1,z-.2),Vector3(.49,.033,.06),trim)
+	# A roofed workbench, rear fence and torn rails distinguish the survey station from the street.
+	var station_x := -12.0 if sector.begins_with("ilheus") else 12.0
+	for dx: float in [-2.0,2.0]:
+		var at := Vector3(station_x+dx,.23,-22.45)
+		details.prism(at,.085,2.65,metal,8)
+		_solid(self,at+Vector3.UP*1.28,Vector3(.18,2.56,.18))
+	details.box(Vector3(station_x,2.95,-21.95),Vector3(4.8,.14,2.35),Color("#926f58"),Basis(Vector3.RIGHT,-.11))
+	for i in 15:
+		details.box(Vector3(station_x-2.2+i*.31,3.04,-21.95),Vector3(.055,.048,2.35),trim,Basis(Vector3.RIGHT,-.11))
+	for x in range(-21,22,3):
+		details.box(Vector3(x,.93,-23.5),Vector3(.13,1.85,.13),Color("#665d4b"))
+		if x in [-9,12]:
+			continue
+		for y: float in [.52,1.18]:
+			details.box(Vector3(x+1.5,y,-23.5),Vector3(3.04,.17,.09),Color("#877557"))
+		_solid(self,Vector3(x+1.5,.69,-23.5),Vector3(3,1.38,.12))
+	add_child(MeshKit.mesh_instance(details.commit(),MeshKit.world_material()))
