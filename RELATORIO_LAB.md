@@ -1,41 +1,34 @@
-# RELATÓRIO DE LAB — MDW
+# RELATÓRIO — Bloco "Inventário clicável + Menu de início" (2026-12-07)
 
-**Sessão:** 2026-12-07 · **LAB 04 — Combate** · **Branch:** `ccr-8cc94732-wp5bxw`
-**Parada:** LAB 04 concluído. Commit com `[skip ci]` (APK depois que o proprietário conectar o Google Drive).
+## Implementado
+- `scripts/ui/inventory_panel.gd` (`InventoryPanel`): grade tocável da mochila (cor do item, quantidade, barra de durabilidade),
+  linha de equipamentos (toque = desequipar), painel de detalhes com Usar / Equipar / Desmontar / Descartar 1.
+  Aberto por `hud.open_window("inventario")` (substitui a lista de texto antiga).
+- `scenes/menus/menu_inicial.tscn` + `scripts/menus/menu_inicial.gd` (`MenuInicial`) — **nova cena principal**:
+  vinheta IN LABS, lobby 3D (Caio, Orion flutuando, fogueira com luz tremulando, entulho, câmera girando),
+  Continuar (desativado sem save) / Novo jogo (lista as dificuldades do DB) / Configurações (FPS 30-60, escala 3D, volume) / Créditos / Sair.
+- Referência visual nova do proprietário salva em `assets/concept/referencia_hud_rua.png`.
 
-## 1. O que foi implementado
+## Testado de verdade
+- Suíte headless: **525 passaram, 0 falharam** (novo `test_inventario_menu`: abrir, selecionar, usar água, equipar cano, descartar, fechar; menu com 5 botões e dificuldades).
+- Screenshot real (Xvfb/Mesa) do menu com lobby.
 
-| Item do LAB 04 | Implementação |
-|---|---|
-| Inimigos | `scripts/combat/enemy.gd` (CharacterBody3D) + `EnemySpawner`: 6 na rua (2 silentes, corredor, saqueador, drone, brutamontes); mortos não renascem (salvo em `Game.world`) |
-| Inteligência artificial | Estados: repouso, patrulha, investigação, alerta, perseguição, ataque, recuo, busca. Visão (alcance, campo de visão, linha de visão, pior à noite) e audição (`Events.noise`: correr, golpes, tiros). Pensa a cada 0,2 s (1 s se longe) |
-| Armas | `CombatLogic`: arma equipada, pé de cabra improvisado ou punhos; à distância com munição e **mira assistida**; durabilidade gasta e quebra |
-| Dano | Ponto fraco dos dados (costas ×2, cabeça crítico, choque elétrico), dificuldade, armadura da roupa; empurrão; flash vermelho; esquiva com invulnerabilidade; morte → acorda no abrigo e perde parte da mochila (dificuldade) |
-| Animações | Andar/correr/parado nos inimigos (mesmo esqueleto do Caio); golpe e investida procedurais; queda ao morrer; hélices do drone; arma na mão do Caio |
-| Progressão | XP por inimigo, saque sorteado pelos drops, `enemy_killed` para missões, Orion analisa inimigos e diz o ponto fraco |
+## Não testado
+- Inventário e menu no celular (toque real, tamanho dos botões no M34). Vulkan/Mobile. Desempenho.
+- Screenshot do painel de inventário (só teste lógico).
 
-- Modelos originais: `assets/models/inimigos/silente.glb`, `saqueador.glb` (variantes de `tools/godot/build_caio.gd --variant=`),
-  `drone.glb` (`tools/godot/build_drone.gd`). Corredor e brutamontes = silente em outra escala.
-- HUD: botões ATACAR (J) e ESQUIVA (espaço), barra de vida sobre inimigos feridos, botões do canto direito reorganizados.
+## Erros / limitações conhecidas
+- Pé de cabra não é equipável (é ferramenta da porta; o combate já o usa como arma improvisada da mochila).
+- Ícones dos itens ainda são blocos de cor (sem ícones desenhados).
+- Pendências anteriores: colunas internas claras, triângulo preto à esquerda do HUD, pontos de desmanche não somem, inimigos sem navmesh, "Lagoa Mundaú" nas falas.
 
-## 2. Testado de verdade
-- Testes: **515 passaram, 0 falharam** (antes 494). Nova suíte `test_combate`: estados iniciais, audição → investigação,
-  visão → alerta → perseguição → ataque real ao jogador, esquiva sem dano, golpe pelas costas ×2, pé de cabra como arma,
-  matar com saque e evento, estilingue gastando pedra, corredor ferido recua, Orion e ponto fraco, morte e volta ao abrigo,
-  inimigo morto não renasce depois de carregar. Os outros testes rodam com inimigos desligados (`EnemySpawner.enabled`).
-- Capturas: `docs/screenshots/lab04_silente.png`, `lab04_hud_combate.png`.
+## Compilação / APK
+- Sem APK (commit com `[skip ci]`).
 
-## 3. Não testado
-- No celular (sem APK). Equilíbrio de dificuldade (dano/vida) só por números, sem jogar de verdade.
-- Inimigos não têm animação própria de ataque (golpe procedural).
-
-## 4. Erros / limitações
-- Sem malha de navegação: inimigos desviam de obstáculos de forma simples (podem travar em cantos).
-- Triângulo preto grande à esquerda da tela (indicador antigo de objetivo) continua — rever no polimento.
-- Pendências anteriores: colunas do interior claras; falas citam Lagoa Mundaú.
-
-## 5. Compilação / APK
-Sem APK (`[skip ci]`). Próximo passo combinado: gerar APK depois de conectar o Google Drive.
-
-## 6. Próxima ação
-Gerar APK (remover `[skip ci]` num commit ou disparar o workflow) e testar combate e fabricação no M34.
+## Próxima ação (aguarda ordem)
+- Proprietário pediu: **deixar o jogo como a referência `referencia_hud_rua.png`** (rua colonial com prédios de 2 andares,
+  telhado de barro, trepadeiras, asfalto rachado com faixa amarela, placas verdes, carro enferrujado, barreiras, cones; HUD com
+  retrato + barras de vida/energia/sede/radiação, botões laterais Inventário/Construção/Civilização/Pesquisa/Orion, minimapa
+  redondo com cidade e hora, painel de missão, hotbar com ícones e barra de durabilidade, botões de mira/arma/correr/granada/kit).
+- Conflitos a decidir: na referência o Orion tem **rodas** (regra atual: sem rodas, flutuando) e o prédio usa nome e brasão reais.
+- Depois: combate, desempenho, personagem, assets (bloco já pedido).

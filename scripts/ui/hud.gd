@@ -44,6 +44,7 @@ var orion_ctl: OrionController
 var tablet: OrionTablet
 var puzzle: PuzzlePanel
 var crafting: CraftingPanel
+var inventory_panel: InventoryPanel
 var combat: PlayerCombat
 var _attack_btn: RoundButton
 var _dodge_btn: RoundButton
@@ -310,6 +311,9 @@ func _build_orion() -> void:
 	_damage_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_damage_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_damage_flash)
+	inventory_panel = InventoryPanel.new()
+	inventory_panel.name = "Inventario"
+	add_child(inventory_panel)
 	crafting = CraftingPanel.new()
 	crafting.name = "Fabricacao"
 	add_child(crafting)
@@ -498,6 +502,9 @@ func _build_window() -> void:
 func open_window(kind: String) -> void:
 	if kind == "fabricar" and crafting:
 		open_crafting("none")
+		return
+	if kind == "inventario" and inventory_panel:
+		inventory_panel.open()
 		return
 	if (kind == "orion" or kind == "conhecimento") and tablet:
 		if kind == "orion" and not Game.get_flag("orion_ativo"):

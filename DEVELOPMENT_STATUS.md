@@ -102,3 +102,8 @@ fabricação, restauração de máquinas, missões, enigmas de circuito, assenta
 2. Decidir o renderer padrão com base nesses números.
 3. Refinar arte v0 → v1: textura pintada nos personagens, ornamentos coloniais (frontões, arcos), mais variedade de props.
 4. Construir regiões reais (`RegionBuilder` a partir de `data/regions/*.json`) com o mesmo pipeline de GLB + bake.
+
+
+## 2026-12-07 — Inventário clicável + menu de início
+- Inventário em grade tocável com ações (`InventoryPanel`). Menu inicial com lobby 3D é a cena principal (`scenes/menus/menu_inicial.tscn`).
+- Testes: 525/0. Próximo (com ordem): visual e HUD no estilo de `assets/concept/referencia_hud_rua.png`.

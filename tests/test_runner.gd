@@ -16,7 +16,7 @@ func _ready() -> void:
 		test_data_integrity, test_inventory, test_survival, test_knowledge, test_crafting,
 		test_machine_repair, test_quests, test_settlement, test_party, test_dialogue,
 		test_save_roundtrip, test_save_corruption, test_puzzles_solvable, test_regions_layout,
-		test_cena_teste, test_missao_mercado, test_orion_brain, test_orion_cena, test_abandono_visual, test_fabricacao, test_combate,
+		test_cena_teste, test_missao_mercado, test_orion_brain, test_orion_cena, test_abandono_visual, test_fabricacao, test_combate, test_inventario_menu,
 	]
 	for s in suites:
 		_current = s.get_method()
@@ -975,3 +975,54 @@ func test_combate() -> void:
 	scene2.queue_free()
 	await get_tree().process_frame
 	EnemySpawner.enabled = false
+
+
+func test_inventario_menu() -> void:
+	EnemySpawner.enabled = false
+	Game.new_game("sobrevivente")
+	var scene: Node = (load("res://scenes/test/cena_teste.tscn") as PackedScene).instantiate()
+	get_tree().root.add_child(scene)
+	for i in 4:
+		await get_tree().physics_frame
+	var hud: GameHUD = scene.get_node("UI/HUD")
+	hud.open_window("inventario")
+	var inv := hud.inventory_panel
+	check(inv != null and inv.visible, "inventário abre como painel clicável")
+	check(inv._grid.get_child_count() == Game.inventory.slots.size(), "uma célula por espaço da mochila")
+	Game.inventory.add("agua_garrafa", 1)
+	var idx := -1
+	for i in Game.inventory.slots.size():
+		if not inv._slot(i).is_empty() and str(inv._slot(i)["id"]) == "agua_garrafa":
+			idx = i
+	inv.select(idx)
+	check(inv.selected == idx and inv._detail.get_child_count() >= 3, "tocar num item mostra detalhes e ações")
+	var thirst_before: float = Game.survival.thirst
+	Game.survival.thirst = 40.0
+	check(inv.use_selected() and Game.survival.thirst > 40.0, "botão Usar bebe a água (sede %.0f → %.0f)" % [40.0, Game.survival.thirst])
+	Game.survival.thirst = thirst_before
+	Game.inventory.add("cano_metal", 1)
+	for i in Game.inventory.slots.size():
+		if not inv._slot(i).is_empty() and str(inv._slot(i)["id"]) == "cano_metal":
+			inv.select(i)
+	check(inv.equip_selected() and Game.equipped_id("melee") == "cano_metal", "botão Equipar põe o cano na mão")
+	var n_before := Game.inventory.count("garrafa_vazia")
+	for i in Game.inventory.slots.size():
+		if not inv._slot(i).is_empty() and str(inv._slot(i)["id"]) == "garrafa_vazia":
+			inv.select(i)
+	check(inv.discard_selected() and Game.inventory.count("garrafa_vazia") == n_before - 1, "botão Descartar remove 1")
+	inv.close()
+	check(not inv.visible, "inventário fecha")
+	scene.queue_free()
+	await get_tree().process_frame
+	# menu inicial
+	var menu: MenuInicial = (load("res://scenes/menus/menu_inicial.tscn") as PackedScene).instantiate()
+	get_tree().root.add_child(menu)
+	await get_tree().process_frame
+	check(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/menus/menu_inicial.tscn", "menu inicial é a cena principal")
+	check(menu._buttons.get_child_count() == 5, "menu com Continuar, Novo jogo, Configurações, Créditos, Sair")
+	menu._difficulty_buttons()
+	await get_tree().process_frame
+	check(menu._buttons.get_child_count() == DB.difficulties.size() + 1, "Novo jogo lista as dificuldades")
+	menu.queue_free()
+	await get_tree().process_frame
+	EnemySpawner.enabled = true

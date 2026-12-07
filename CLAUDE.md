@@ -31,6 +31,8 @@ missão `lab_oficina`.
 LAB 04 (Combate) concluído: `scripts/combat/` (CombatLogic, Enemy com IA de estados, EnemySpawner, PlayerCombat),
 inimigos `assets/models/inimigos/`. Testes que não são de combate rodam com `EnemySpawner.enabled = false`.
 Próximo combinado: gerar APK depois que o proprietário conectar o Google Drive.
+Menu inicial com lobby (`scenes/menus/menu_inicial.tscn`, cena principal; jogo em `cena_teste.tscn`) e inventário clicável
+(`scripts/ui/inventory_panel.gd`). Próximo pedido: visual/HUD como `assets/concept/referencia_hud_rua.png`.
 **Proprietário pediu: sem APK por enquanto → commits com `[skip ci]`.** Assets por script no Godot: `tools/godot/*.gd`.
 
 ## DIREÇÃO DE ARTE OFICIAL (obrigatória)
@@ -78,7 +80,9 @@ scripts/orion       OrionBrain (lógica local, gancho de IA opcional), Scannable
 scripts/ui          + OrionTablet, PuzzlePanel (LAB 03), CraftingPanel (LAB 05)
 scripts/combat      CombatLogic, Enemy, EnemySpawner, PlayerCombat (LAB 04)
 scripts/world       BlobShadow, DebrisScatter, Stylize
-scripts/ui          VirtualJoystick, PerfPanel
+scripts/ui          VirtualJoystick, PerfPanel, InventoryPanel
+scripts/menus       MenuInicial (lobby)
+scenes/menus        menu_inicial.tscn (cena principal)
 scripts/test_scene  cena_teste.gd (raiz da cena de teste)
 scenes/test         cena_teste.tscn (cena principal atual)
 assets/models       GLBs originais (cena_teste/, personagens/) + lightmaps
