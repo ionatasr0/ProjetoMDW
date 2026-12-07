@@ -3,11 +3,11 @@
 #   mdw-dev-compat.apk  → renderer Compatibility (OpenGL ES 3)
 #   mdw-dev-mobile.apk  → renderer Mobile (Vulkan)
 # O Android SDK é o pré-instalado no runner do GitHub (nada é baixado localmente).
-name: APK de desenvolvimento
+name: Astra · APK experimental
 
 on:
   push:
-    branches: ["**"]
+    branches: ["labs/astra-world-expansion"]
     paths-ignore: ["**.md", "assets/concept/**", "tools/**"]
   workflow_dispatch:
 
@@ -21,6 +21,7 @@ env:
 
 jobs:
   apk:
+    if: github.ref == 'refs/heads/labs/astra-world-expansion'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -100,7 +101,7 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
           sed -i 's#^renderer/rendering_method=.*#renderer/rendering_method="mobile"#; s#^renderer/rendering_method.mobile=.*#renderer/rendering_method.mobile="mobile"#' project.godot
           sed -i 's#^config/features=.*#config/features=PackedStringArray("4.6", "Mobile")#' project.godot
-          sed -i 's#^package/unique_name=.*#package/unique_name="com.inlabs.mdw.dev.vk"#; s#^package/name=.*#package/name="MDW Dev Vulkan"#' export_presets.cfg
+          sed -i 's#^package/unique_name=.*#package/unique_name="com.inlabs.mdw.astra.vk"#; s#^package/name=.*#package/name="MDW Astra Vulkan"#' export_presets.cfg
           grep -n "rendering_method\|config/features" project.godot
           ~/godot/godot --headless --path . --import
           ~/godot/godot --headless --path . --export-debug "Android" build/mdw-dev-mobile.apk
@@ -122,6 +123,6 @@ jobs:
       - name: Publicar APKs
         uses: actions/upload-artifact@v4
         with:
-          name: mdw-dev-apks-${{ github.run_number }}
+          name: mdw-astra-apks-${{ github.run_number }}
           path: build/*.apk
           retention-days: 14
