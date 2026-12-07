@@ -76,3 +76,7 @@ godot --headless --path . --import
 | assets/models/props/rua.glb | Barreira de concreto, cone, placa verde de direção | Original, `tools/godot/build_props_rua.gd` | IN LABS |
 | assets/animations/ual_anims.res | Animações Run, Sprint, Walk, Idle, Esquiva (Roll), Soco (Punch_Jab), Dano (Hit_Chest), Morte (Death01), adaptadas ao esqueleto do Caio | Universal Animation Library — Quaternius, **CC0 1.0** (espelho github.com/J-Ponzo/gltf-universal-animation-library); adaptação `tools/godot/retarget_ual.gd` | Quaternius (CC0) |
 | assets/models/personagens/caio.glb (v3) | Caio pela ficha do proprietário | Original, `tools/godot/build_caio.gd` | IN LABS |
+
+## Expedição Astra
+
+Os distritos, a perua, o acumulador, o cantil e as ferragens em `assets/models/astra` são GLBs originais da IN LABS. A fonte reproduzível é `tools/astra/build_coast.py` (Python, NumPy e trimesh). As fachadas e o mobiliário são agrupados separadamente para revelar o interior durante a exploração. A máscara de desgaste é a do projeto.
