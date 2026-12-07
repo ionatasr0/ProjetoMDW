@@ -45,7 +45,9 @@ NÃO regravar `tools/godot/base/caio_base.glb` pelo GLTFDocument: o esqueleto vi
 `PlayerCombat` com golpe em 3 tempos (`swing`, `finish_swing()` nos testes), combo de 3, pesado, bloqueio/aparo
 (`set_block`), paredes bloqueiam golpe/tiro; `Enemy.stagger`, reação `Dano`, aviso a aliados (`_call_allies`),
 antenas de desvio (`_steer`), cobertura (`find_cover`, estado `cobertura`); `CameraRig.shake`; `DamageNumber`;
-configs `aim_assist`, `vibration`, `damage_numbers`. Próximo: Fase B (itens físicos) — só com ordem.
+configs `aim_assist`, `vibration`, `damage_numbers`. Complemento: `Enemy._show_telegraph` (aviso "!"), `CombatLogic.CLASSES` (leve/medio/pesado, campo `class`), hit-stop.
+Estudo de combate/mapa/base: `docs/estudo_referencias.md` (setores 64 m, 5×5 carregados, 3×3 ativos).
+Próximo: Fase B (itens físicos) — só com ordem.
 A ordem confirma Ilhéus e Maceió como cidades reais do mapa (Fase C).
 **Proprietário pediu: sem APK por enquanto → commits com `[skip ci]`.** Assets por script no Godot: `tools/godot/*.gd`.
 

@@ -306,7 +306,7 @@ func _build_orion() -> void:
 	_attack_btn.text = "ATACAR"
 	_attack_btn.icon = "aim"
 	_attack_btn.accent = Color(0.95, 0.4, 0.3)
-	_place_br(_attack_btn, Vector2(-134, -148), 122)
+	_place_br(_attack_btn, Vector2(-160, -168), 150)   # botão principal maior (padrão dos ARPGs de celular)
 	_attack_btn.pressed.connect(func() -> void:
 		if combat:
 			combat.attack())

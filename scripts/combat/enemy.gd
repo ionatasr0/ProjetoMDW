@@ -50,6 +50,10 @@ var _avoid: Vector3 = Vector3.ZERO      ## desvio de obstáculo em curso
 var _avoid_t: float = 0.0
 var cover_point: Variant = null         ## Vector3 da cobertura escolhida (atiradores feridos)
 const ALLY_CALL_RANGE := 16.0
+const WINDUP_MELEE := 0.5          ## tempo de aviso antes do golpe (justo para esquivar/aparar)
+const WINDUP_RANGED := 0.4
+var telegraphing: bool = false
+var _warn: Label3D
 const FEELER := 1.3
 
 
@@ -386,6 +390,27 @@ func _ray_free(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vector3) ->
 	return space.intersect_ray(q).is_empty()
 
 
+## Aviso visual do ataque: "!" laranja sobre a cabeça durante a preparação.
+func _show_telegraph(t: float) -> void:
+	if _warn == null:
+		_warn = Label3D.new()
+		_warn.text = "!"
+		_warn.font_size = 96
+		_warn.pixel_size = 0.006
+		_warn.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_warn.no_depth_test = true
+		_warn.modulate = Color(1.0, 0.55, 0.1)
+		_warn.outline_size = 12
+		_warn.position.y = 2.45 if not flying else 0.9
+		add_child(_warn)
+	_warn.visible = true
+	var tw := create_tween()
+	_warn.scale = Vector3.ONE * 0.6
+	tw.tween_property(_warn, "scale", Vector3.ONE, t * 0.5)
+	tw.tween_interval(t * 0.5)
+	tw.tween_callback(func() -> void: _warn.visible = false)
+
+
 func _target_hidden() -> bool:
 	return target is PlayerController and MissaoMercado.is_inside(target.global_position) != MissaoMercado.is_inside(global_position)
 
@@ -412,11 +437,16 @@ func _attack() -> void:
 		_anim.play("Soco", 0.08)
 		_anim.speed_scale = 1.3
 		_action_t = 0.6
-	if _model:   # avanço do golpe (animação procedural)
+	var windup := WINDUP_MELEE if not _is_ranged() else WINDUP_RANGED
+	telegraphing = true
+	_show_telegraph(windup)
+	if _model:   # aviso: recua o corpo na preparação, depois avança no golpe
 		var tw := create_tween()
-		tw.tween_property(_model, "position", _forward() * 0.35, 0.12)
+		tw.tween_property(_model, "position", -_forward() * 0.15, windup * 0.8)
+		tw.tween_property(_model, "position", _forward() * 0.35, 0.1)
 		tw.tween_property(_model, "position", Vector3.ZERO, 0.2)
-	await get_tree().create_timer(0.35 if not _is_ranged() else 0.25).timeout
+	await get_tree().create_timer(windup).timeout
+	telegraphing = false
 	if is_dead() or target == null:
 		return
 	var tp := target.global_position

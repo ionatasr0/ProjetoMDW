@@ -725,7 +725,7 @@
     "equip": "melee",
     "durability": 120,
     "weapon": {
-      "type": "melee",
+      "class": "medio", "type": "melee",
       "damage": 16,
       "range": 1.9,
       "speed": 0.55,
@@ -752,7 +752,7 @@
     "equip": "melee",
     "durability": 90,
     "weapon": {
-      "type": "melee",
+      "class": "leve", "type": "melee",
       "damage": 12,
       "range": 1.4,
       "speed": 0.32,
@@ -779,7 +779,7 @@
     "equip": "melee",
     "durability": 150,
     "weapon": {
-      "type": "melee",
+      "class": "medio", "type": "melee",
       "damage": 24,
       "range": 2.0,
       "speed": 0.5,
@@ -806,7 +806,7 @@
     "equip": "melee",
     "durability": 80,
     "weapon": {
-      "type": "melee",
+      "class": "pesado", "type": "melee",
       "damage": 19,
       "range": 2.4,
       "speed": 0.75,
@@ -833,7 +833,7 @@
     "equip": "melee",
     "durability": 140,
     "weapon": {
-      "type": "melee",
+      "class": "pesado", "type": "melee",
       "damage": 20,
       "range": 1.6,
       "speed": 0.6,
@@ -861,7 +861,7 @@
     "equip": "melee",
     "durability": 70,
     "weapon": {
-      "type": "melee",
+      "class": "medio", "type": "melee",
       "damage": 18,
       "range": 2.8,
       "speed": 0.6,
@@ -888,7 +888,7 @@
     "equip": "melee",
     "durability": 100,
     "weapon": {
-      "type": "melee",
+      "class": "medio", "type": "melee",
       "damage": 20,
       "range": 1.9,
       "speed": 0.55,
@@ -1395,7 +1395,7 @@
     "area": "fisica",
     "analysis": "Alavanca: com o apoio perto da carga, uma força pequena na ponta longa vira uma força grande na ponta curta.",
     "weapon": {
-      "type": "melee",
+      "class": "medio", "type": "melee",
       "damage": 14,
       "range": 1.6,
       "speed": 0.55,

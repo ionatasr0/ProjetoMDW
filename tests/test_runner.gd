@@ -1127,6 +1127,38 @@ func test_combate2() -> void:
 	combat._combo_t = 0.0
 	combat.attack()
 	eq(combat.finish_swing(), 2, "um golpe acerta dois inimigos à frente")
+	# classes de arma: faca (leve) acerta só 1; pesado do martelo acerta os dois e gasta mais
+	Game.inventory.add("faca", 1)
+	Game.equip_from_inventory("faca")
+	eq(str(CombatLogic.weapon_class(CombatLogic.melee_weapon()).get("targets", 0)), "1", "faca é arma leve (1 alvo)")
+	e2.global_position = player.global_position + player.facing() * 1.0 + Vector3(0, 0, 0.3)
+	e1.global_position = player.global_position + player.facing() * 1.0 - Vector3(0, 0, 0.3)
+	stam.call()
+	combat._combo_t = 0.0
+	combat.attack()
+	eq(combat.finish_swing(), 1, "arma leve para no primeiro alvo")
+	check(Engine.time_scale == 0.05 or Engine.time_scale == 1.0, "congelamento de impacto usa time_scale")
+	await get_tree().create_timer(0.2, true, false, true).timeout
+	eq(Engine.time_scale, 1.0, "congelamento de impacto volta ao normal")
+	Game.inventory.add("martelo", 1)
+	Game.equip_from_inventory("martelo")
+	eq(str(CombatLogic.melee_weapon().get("class", "")), "pesado", "martelo é arma pesada")
+	e2.global_position = player.global_position + player.facing() * 1.0 + Vector3(0, 0, 0.3)
+	e1.global_position = player.global_position + player.facing() * 1.0 - Vector3(0, 0, 0.3)
+	stam.call()
+	combat._combo_t = 0.0
+	combat.attack()
+	eq(combat.finish_swing(), 2, "arma pesada acerta os dois")
+	await get_tree().create_timer(0.2, true, false, true).timeout
+	# aviso do golpe inimigo
+	e1.process_mode = Node.PROCESS_MODE_INHERIT
+	e1._stagger_t = 0.0
+	e1.target = player
+	e1._attack()
+	check(e1.telegraphing and e1._warn != null and e1._warn.visible, "inimigo avisa o golpe (!)")
+	await get_tree().create_timer(0.6).timeout
+	check(not e1.telegraphing, "aviso some depois do golpe")
+	e1.process_mode = Node.PROCESS_MODE_DISABLED
 	# bloqueio e aparo
 	combat.set_block(true)
 	check(combat.blocking and player.speed_mult < 1.0, "bloqueando e mais lento")

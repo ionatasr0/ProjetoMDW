@@ -37,6 +37,7 @@ var swing: Dictionary = {}          ## golpe em andamento: w, heavy, t, hit_at, 
 var _combo_t: float = 0.0
 var _block_t: float = 0.0
 var last_hits: int = 0
+var _hitstop_until: int = 0
 
 
 func setup(p_player: PlayerController, p_hud: GameHUD) -> void:
@@ -110,11 +111,12 @@ func attack(heavy: bool = false) -> int:
 
 
 func _start_melee(w: Dictionary, aim: Enemy, heavy: bool) -> int:
-	var cost := float(w.get("stamina", 6.0)) * (2.0 if heavy else 1.0)
+	var wc := CombatLogic.weapon_class(w)
+	var cost := float(w.get("stamina", 6.0)) * (2.0 if heavy else 1.0) * float(wc["stamina"])
 	if not Game.survival.spend_stamina(cost):
 		Events.toast("Sem fôlego!", "warn")
 		return -1
-	var spd := float(w.get("speed", 0.45))
+	var spd := float(w.get("speed", 0.45)) * float(wc["speed"])
 	if heavy:
 		combo_step = 0
 	elif _combo_t > 0.0:
@@ -167,8 +169,20 @@ func _resolve_melee(sw: Dictionary) -> int:
 	var fwd := player.facing()
 	var reach := float(w.get("range", 1.3)) + 0.45
 	var mult := 1.8 if heavy else (1.4 if step == 3 else 1.0)
-	var kb := float(w.get("knockback", 1.0)) * (2.2 if heavy else (1.6 if step == 3 else 1.0))
+	var wc := CombatLogic.weapon_class(w)
+	var kb := float(w.get("knockback", 1.0)) * (2.2 if heavy else (1.6 if step == 3 else 1.0)) * float(wc["knock"])
+	var arc := float(wc["arc"]) + (20.0 if heavy else 0.0)
+	var max_targets := int(wc["targets"]) + (1 if heavy else 0)
+	# mais perto primeiro: a arma para no número de alvos da classe
+	var cands: Array = []
 	for n: Node in enemies():
+		var e0 := n as Enemy
+		if e0 and not e0.is_dead():
+			cands.append(e0)
+	cands.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.global_position.distance_squared_to(p) < b.global_position.distance_squared_to(p))
+	for n: Node in cands:
+		if hits >= max_targets:
+			break
 		var e := n as Enemy
 		if e == null or e.is_dead():
 			continue
@@ -176,7 +190,7 @@ func _resolve_melee(sw: Dictionary) -> int:
 		to.y = 0.0
 		if to.length() > reach or absf(e.global_position.y - p.y) > 2.5:
 			continue
-		if to.length() > 0.4 and rad_to_deg(fwd.angle_to(to.normalized())) > MELEE_ARC:
+		if to.length() > 0.4 and rad_to_deg(fwd.angle_to(to.normalized())) > arc:
 			continue
 		if not _clear(p, e.global_position):
 			continue   # parede/objeto no meio: o golpe não atravessa
@@ -245,12 +259,21 @@ func _swing_anim(windup: float, heavy: bool) -> void:
 
 ## Sensação de impacto: tremor curto da câmera, vibração (opcional), número de dano (opcional), faíscas leves.
 func _impact_fx(at: Vector3, dmg: float, strong: bool) -> void:
+	_hit_stop(0.07 if strong else 0.04)
 	if player.camera and player.camera.has_method("shake"):
 		player.camera.call("shake", 0.18 if strong else 0.08)
 	if bool(Settings.get_value("vibration")):
 		Input.vibrate_handheld(60 if strong else 30)
 	if bool(Settings.get_value("damage_numbers")):
 		DamageNumber.spawn(get_tree().current_scene if get_tree().current_scene else player.get_parent(), at + Vector3(0, 2.0, 0), dmg, strong)
+
+
+## Congela o jogo por uma fração de segundo no impacto (dá peso ao golpe); usa tempo real.
+func _hit_stop(t: float) -> void:
+	if not is_inside_tree() or Engine.time_scale < 1.0:
+		return
+	Engine.time_scale = 0.05
+	_hitstop_until = Time.get_ticks_msec() + int(t * 1000.0)
 
 
 # ------------------------------------------------------------------ bloqueio
@@ -313,6 +336,11 @@ func on_hit(amount: float, from: Node3D) -> void:
 
 
 ## Morte: volta ao abrigo com parte da vida; a dificuldade decide o que fica para trás.
+func _exit_tree() -> void:
+	if _hitstop_until > 0:
+		Engine.time_scale = 1.0
+
+
 func _on_death() -> void:
 	deaths += 1
 	Events.player_died.emit()
@@ -335,6 +363,9 @@ func _on_death() -> void:
 
 
 func _process(delta: float) -> void:
+	if _hitstop_until > 0 and Time.get_ticks_msec() >= _hitstop_until:
+		_hitstop_until = 0
+		Engine.time_scale = 1.0
 	cooldown_t -= delta
 	invulnerable_t -= delta
 	_combo_t -= delta

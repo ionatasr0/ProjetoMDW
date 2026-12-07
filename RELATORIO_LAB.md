@@ -25,7 +25,14 @@ Inimigos (`scripts/combat/enemy.gd`):
   espera ~2,5 s e volta a atirar.
 HUD: botões PESADO (ícone de impacto) e DEFENDER (escudo); CURAR subiu.
 
-## Testado de verdade (suíte headless: **556 passaram, 0 falharam**; novo `test_combate2`)
+## Complemento da Fase A (lições do estudo — `docs/estudo_referencias.md`)
+- Aviso do golpe inimigo: "!" laranja + recuo do corpo por 0,5 s (0,4 s à distância) antes do golpe — dá para esquivar/aparar.
+- Classes de arma (dados `class` em `items.json`): leve (faca, punhos), média (cano, facão, lança, bastão, pé de cabra),
+  pesada (martelo, remo) — velocidade, fôlego, arco e nº de alvos por golpe diferentes.
+- Congelamento de impacto (hit-stop) de 0,04–0,07 s; botão ATACAR maior (150 px).
+
+## Testado de verdade (suíte headless: **564 passaram, 0 falharam**; `test_combate2`)
+- Complemento: faca acerta só 1 alvo; martelo pesado acerta 2; hit-stop volta ao normal; inimigo mostra o aviso e ele some.
 - Sem dano antes da janela; acerto na janela; fora do alcance não acerta; **parede bloqueia o golpe**;
   combo chega ao 3º e o 3º é mais forte e atordoa; pesado gasta mais, dá mais dano e atordoa;
   **um golpe acerta dois inimigos à frente**; bloqueio reduz dano; aparo zera o dano e atordoa; soltar a guarda;

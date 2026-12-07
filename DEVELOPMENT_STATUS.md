@@ -130,3 +130,4 @@ fabricação, restauração de máquinas, missões, enigmas de circuito, assenta
   paredes bloqueiam golpes e tiros (jogador e inimigo); reação/atordoamento do inimigo; tremor de câmera, vibração e
   números de dano (configuráveis); IA: aviso entre saqueadores, guincho dos infectados, desvio de obstáculos, cobertura.
 - Testes 556/0. Fases B, C e D pendentes.
+- Complemento Fase A: aviso do golpe inimigo, classes de arma leve/média/pesada, hit-stop, ATACAR maior. Estudo em `docs/estudo_referencias.md`. Testes 564/0.

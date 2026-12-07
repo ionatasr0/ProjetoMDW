@@ -3,13 +3,27 @@ extends RefCounted
 ## Regras de combate (LAB 04) sem cena: arma em uso, dano (ponto fraco, dificuldade), dano no jogador e drops.
 ## Tudo vem dos dados: items.json ("weapon") e characters/enemies.json.
 
-const PUNHO := {"id": "", "name": "Punhos", "type": "melee", "damage": 6.0, "range": 1.25, "speed": 0.45, "stamina": 5.0, "knockback": 0.6}
+const PUNHO := {"id": "", "name": "Punhos", "type": "melee", "class": "leve", "damage": 6.0, "range": 1.25, "speed": 0.45, "stamina": 5.0, "knockback": 0.6}
 const BACKSTAB := 2.0      ## ponto fraco "back" atingido por trás
 const HEADSHOT := 1.6      ## ponto fraco "head" (acerto crítico à distância)
 const ELECTRIC := 2.5      ## ponto fraco "electric" contra bastão de choque
 
 
 ## Arma corpo a corpo em uso: a equipada; senão o pé de cabra da mochila (improvisado); senão os punhos.
+## Classes de arma corpo a corpo (identidade além do dano):
+## leve — rápida, gasta pouco fôlego, acerta 1 alvo, arco estreito; média — equilibrada, até 2 alvos;
+## pesada — lenta, gasta mais, arco largo, empurra longe e acerta até 3 alvos.
+const CLASSES := {
+	"leve": {"speed": 0.8, "stamina": 0.75, "targets": 1, "arc": 55.0, "knock": 0.8},
+	"medio": {"speed": 1.0, "stamina": 1.0, "targets": 2, "arc": 75.0, "knock": 1.0},
+	"pesado": {"speed": 1.3, "stamina": 1.4, "targets": 3, "arc": 100.0, "knock": 1.6},
+}
+
+
+static func weapon_class(w: Dictionary) -> Dictionary:
+	return CLASSES.get(str(w.get("class", "medio")), CLASSES["medio"])
+
+
 static func melee_weapon() -> Dictionary:
 	var e: Dictionary = Game.equipment.get("melee", {})
 	if not e.is_empty():
