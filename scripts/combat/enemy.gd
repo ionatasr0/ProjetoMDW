@@ -45,6 +45,12 @@ var _flash_t: float = 0.0
 var _gravity: float = 9.8
 var flying: bool = false
 var _action_t: float = 0.0
+var _stagger_t: float = 0.0
+var _avoid: Vector3 = Vector3.ZERO      ## desvio de obstáculo em curso
+var _avoid_t: float = 0.0
+var cover_point: Variant = null         ## Vector3 da cobertura escolhida (atiradores feridos)
+const ALLY_CALL_RANGE := 16.0
+const FEELER := 1.3
 
 
 static func create(p_type: String, pos: Vector3, p_patrol: Array = [], p_spawn_id: String = "") -> Enemy:
@@ -165,8 +171,29 @@ func is_dead() -> bool:
 func _set_state(s: String) -> void:
 	if state == s:
 		return
+	var calm := state in ["repouso", "patrulha", "investigacao", "busca", ""]
 	state = s
 	_state_t = 0.0
+	if calm and s == "alerta":
+		_call_allies()
+
+
+## Comunicação: humanos gritam e passam a ÚLTIMA posição vista do Caio para aliados por perto (não a atual);
+## infectados soltam um guincho — quem ouvir vem ver de onde veio o som.
+func _call_allies() -> void:
+	if not is_inside_tree() or flying:
+		return
+	var cat := str(def.get("category", ""))
+	if cat == "humano":
+		for n: Node in get_tree().get_nodes_in_group(GROUP):
+			var e := n as Enemy
+			if e == null or e == self or e.is_dead() or str(e.def.get("category", "")) != "humano":
+				continue
+			if e.global_position.distance_to(global_position) <= ALLY_CALL_RANGE and e.state in ["repouso", "patrulha", "busca"]:
+				e.last_seen = last_seen
+				e._set_state("investigacao")
+	elif cat == "infectado":
+		Events.noise.emit(global_position, 9.0)
 
 
 # ------------------------------------------------------------------ percepção
@@ -198,7 +225,7 @@ func _line_clear(p: Vector3) -> bool:
 
 
 func _on_noise(pos: Vector3, radius: float) -> void:
-	if is_dead() or state in ["perseguicao", "ataque", "recuo"]:
+	if is_dead() or state in ["alerta", "perseguicao", "ataque", "recuo", "cobertura"]:
 		return
 	var hear := float(def.get("hearing", 10.0)) / 10.0
 	if pos.distance_to(global_position) <= radius * hear:
@@ -257,9 +284,25 @@ func think() -> void:
 			_face(last_seen)
 			if _state_t > 0.6:
 				_set_state("perseguicao" if sees else "busca")
+		"cobertura":
+			_speed = run
+			if cover_point == null:
+				_set_state("perseguicao")
+			else:
+				_move_to = cover_point
+				if _flat_dist(cover_point as Vector3) < 0.7:
+					_move_to = null
+					_face(tp)
+					if _state_t > 2.5:   # sai da cobertura para atirar
+						cover_point = null
+						_set_state("perseguicao")
 		"perseguicao":
 			_speed = run
 			_move_to = last_seen
+			if _is_ranged() and str(def.get("category", "")) == "humano" and hp < max_hp * 0.6 and cover_point == null and _state_t > 0.3:
+				cover_point = find_cover(tp)
+				if cover_point != null:
+					_set_state("cobertura")
 			if sees and dist <= float(def.get("attack_range", 1.6)) and (not _is_ranged() or _line_clear(tp)):
 				_set_state("ataque")
 			elif not sees and _state_t > 0.5 and _flat_dist(last_seen) < 1.2:
@@ -286,6 +329,61 @@ func think() -> void:
 				_set_state("patrulha" if not patrol.is_empty() else "repouso")
 			elif _move_to == null or _flat_dist(_move_to as Vector3) < 0.8:
 				_move_to = last_seen + Vector3(rng.randf_range(-3, 3), 0, rng.randf_range(-3, 3))
+
+
+## Cobertura: ponto a até 6 m de onde a linha até o Caio fica bloqueada por algo sólido.
+func find_cover(threat: Vector3) -> Variant:
+	if not is_inside_tree():
+		return null
+	var space := get_world_3d().direct_space_state
+	var best: Variant = null
+	var best_d := INF
+	for i in 12:
+		var a := TAU * i / 12.0
+		for r: float in [2.5, 4.5, 6.0]:
+			var p := global_position + Vector3(cos(a), 0, sin(a)) * r
+			var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.0, 0), threat + Vector3(0, 1.0, 0))
+			q.collision_mask = 1
+			q.exclude = [get_rid()]
+			if space.intersect_ray(q).is_empty():
+				continue
+			var q2 := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.8, 0), p + Vector3(0, 0.8, 0))
+			q2.collision_mask = 1
+			q2.exclude = [get_rid()]
+			if not space.intersect_ray(q2).is_empty():
+				continue   # não dá para chegar em linha reta
+			var d := p.distance_to(global_position)
+			if d < best_d:
+				best_d = d
+				best = p
+	return best
+
+
+## Navegação: antenas à frente; se houver parede/carro/árvore, escolhe o desvio livre mais próximo do rumo.
+func _steer(dir: Vector3, delta: float) -> Vector3:
+	if flying or not is_inside_tree():
+		return dir
+	_avoid_t -= delta
+	if _avoid_t > 0.0:
+		return _avoid
+	var space := get_world_3d().direct_space_state
+	var from := global_position + Vector3(0, 0.6, 0)
+	if _ray_free(space, from, dir):
+		return dir
+	for ang: float in [0.6, -0.6, 1.2, -1.2, 1.8, -1.8]:
+		var d2 := dir.rotated(Vector3.UP, ang)
+		if _ray_free(space, from, d2):
+			_avoid = d2
+			_avoid_t = 0.35
+			return d2
+	return dir
+
+
+func _ray_free(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(from, from + dir * FEELER)
+	q.collision_mask = 1
+	q.exclude = [get_rid()]
+	return space.intersect_ray(q).is_empty()
 
 
 func _target_hidden() -> bool:
@@ -323,7 +421,9 @@ func _attack() -> void:
 		return
 	var tp := target.global_position
 	var reach := float(def.get("attack_range", 1.6)) + 0.5
-	var hit := _flat_dist(tp) <= reach
+	var hit := _flat_dist(tp) <= reach and _line_clear(tp)   # parede no meio: o golpe não passa
+	if is_staggered():
+		hit = false
 	if _is_ranged():
 		hit = hit and _line_clear(tp) and rng.randf() < 0.7
 		_tracer(tp + Vector3(0, 1.1, 0))
@@ -360,6 +460,10 @@ func take_hit(amount: float, from: Vector3, knockback: float = 1.0) -> void:
 	_bar_fg.scale.x = hp / max_hp
 	_bar_fg.position.x = -0.43 * (1.0 - hp / max_hp)
 	_flash_t = 0.12
+	if _anim and not flying and hp > 0.0 and _anim.has_animation("Dano"):
+		_anim.play("Dano", 0.05)      # reação ao impacto
+		_anim.speed_scale = 1.5
+		_action_t = 0.3
 	var away := global_position - from
 	away.y = 0.0
 	_knock = away.normalized() * knockback * 2.0
@@ -368,6 +472,19 @@ func take_hit(amount: float, from: Vector3, knockback: float = 1.0) -> void:
 		_set_state("alerta")
 	if hp <= 0.0:
 		_die()
+
+
+## Atordoado (golpe pesado, 3º golpe do combo, aparo): para de pensar e de atacar por `t` segundos.
+func stagger(t: float) -> void:
+	if is_dead():
+		return
+	_stagger_t = maxf(_stagger_t, t)
+	_attack_cd = maxf(_attack_cd, t + 0.3)
+	_move_to = null
+
+
+func is_staggered() -> bool:
+	return _stagger_t > 0.0
 
 
 func _die() -> void:
@@ -412,16 +529,19 @@ func _physics_process(delta: float) -> void:
 	_attack_cd -= delta
 	_state_t += delta
 	_think_t -= delta
-	if _think_t <= 0.0:
+	_stagger_t -= delta
+	if _stagger_t > 0.0:
+		_think_t = maxf(_think_t, 0.05)
+	elif _think_t <= 0.0:
 		var far := target != null and global_position.distance_to(target.global_position) > 35.0
 		_think_t = 1.0 if far else think_every
 		think()
 	var hv := Vector3.ZERO
-	if _move_to != null and state not in ["ataque", "alerta", "repouso"]:
+	if _move_to != null and state not in ["ataque", "alerta", "repouso"] and _stagger_t <= 0.0:
 		var to: Vector3 = (_move_to as Vector3) - global_position
 		to.y = 0.0
 		if to.length() > 0.3:
-			hv = to.normalized() * _speed
+			hv = _steer(to.normalized(), delta) * _speed
 			if _model:
 				_model.rotation.y = lerp_angle(_model.rotation.y, atan2(hv.x, hv.z), clampf(8.0 * delta, 0.0, 1.0))
 	hv += _knock

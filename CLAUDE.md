@@ -41,6 +41,12 @@ Caio v3 pela ficha `assets/concept/ficha_caio.png` (moletom marrom de zíper, ca
 Universal Animation Library (Quaternius): `tools/godot/retarget_ual.gd` (biblioteca baixada à parte, fora do repo) →
 `assets/animations/ual_anims.res`, aplicadas em jogo por `CharAnims.apply(model)` (Run/Walk/Idle/Sprint/Esquiva/Soco/Dano/Morte).
 NÃO regravar `tools/godot/base/caio_base.glb` pelo GLTFDocument: o esqueleto vira nós vazios.
+**WORLD EXPERIENCE 2.0** (ordem em `docs/ordem_world_experience_2.txt`; Fases A→D, uma por vez). Fase A (combate) feita:
+`PlayerCombat` com golpe em 3 tempos (`swing`, `finish_swing()` nos testes), combo de 3, pesado, bloqueio/aparo
+(`set_block`), paredes bloqueiam golpe/tiro; `Enemy.stagger`, reação `Dano`, aviso a aliados (`_call_allies`),
+antenas de desvio (`_steer`), cobertura (`find_cover`, estado `cobertura`); `CameraRig.shake`; `DamageNumber`;
+configs `aim_assist`, `vibration`, `damage_numbers`. Próximo: Fase B (itens físicos) — só com ordem.
+A ordem confirma Ilhéus e Maceió como cidades reais do mapa (Fase C).
 **Proprietário pediu: sem APK por enquanto → commits com `[skip ci]`.** Assets por script no Godot: `tools/godot/*.gd`.
 
 ## DIREÇÃO DE ARTE OFICIAL (obrigatória)

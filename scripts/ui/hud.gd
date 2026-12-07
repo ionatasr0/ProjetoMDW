@@ -34,6 +34,8 @@ var _use_btn: RoundButton
 var _use_hint: Label
 var _hotbar: Hotbar
 var _heal_btn: RoundButton
+var _heavy_btn: RoundButton
+var _block_btn: RoundButton
 const HEAL_ITEMS: Array[String] = ["kit_medico", "bandagem", "analgesico"]
 var _minimap: Minimap
 var _window: PanelContainer
@@ -308,6 +310,24 @@ func _build_orion() -> void:
 	_attack_btn.pressed.connect(func() -> void:
 		if combat:
 			combat.attack())
+	_heavy_btn = RoundButton.new()
+	_heavy_btn.text = "PESADO"
+	_heavy_btn.icon = "heavy"
+	_heavy_btn.accent = Color(1.0, 0.6, 0.25)
+	_place_br(_heavy_btn, Vector2(-120, -256), 84)
+	_heavy_btn.pressed.connect(func() -> void:
+		if combat:
+			combat.attack(true))
+	_block_btn = RoundButton.new()
+	_block_btn.text = "DEFENDER"
+	_block_btn.icon = "shield"
+	_place_br(_block_btn, Vector2(-378, -222), 84)
+	_block_btn.button_down.connect(func() -> void:
+		if combat:
+			combat.set_block(true))
+	_block_btn.button_up.connect(func() -> void:
+		if combat:
+			combat.set_block(false))
 	_dodge_btn = RoundButton.new()
 	_dodge_btn.text = "ESQUIVA"
 	_dodge_btn.icon = "dodge"
@@ -319,7 +339,7 @@ func _build_orion() -> void:
 	_heal_btn.text = "CURAR"
 	_heal_btn.icon = "item:kit_medico"
 	_heal_btn.accent = Color(0.95, 0.5, 0.45)
-	_place_br(_heal_btn, Vector2(-120, -300), 84)
+	_place_br(_heal_btn, Vector2(-120, -352), 84)
 	_heal_btn.pressed.connect(quick_heal)
 	_refresh_action_icons()
 	_damage_flash = ColorRect.new()
@@ -884,6 +904,12 @@ class RoundButton extends Control:
 				draw_arc(c, s * 0.7, PI * 0.15, PI * 1.25, 18, col, w, true)
 				var tip := c + Vector2(cos(PI * 1.25), sin(PI * 1.25)) * s * 0.7
 				draw_colored_polygon(PackedVector2Array([tip + Vector2(-s * 0.35, 0), tip + Vector2(s * 0.15, -s * 0.3), tip + Vector2(s * 0.1, s * 0.25)]), col)
+			"shield":  # escudo
+				draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.7, -s * 0.75), c + Vector2(s * 0.7, -s * 0.75), c + Vector2(s * 0.62, s * 0.1), c + Vector2(0, s * 0.85), c + Vector2(-s * 0.62, s * 0.1)]), col)
+			"heavy":   # duas setas de impacto
+				for k in 2:
+					var y := (k - 0.5) * s * 0.55
+					draw_polyline(PackedVector2Array([c + Vector2(-s * 0.6, y - s * 0.3), c + Vector2(0, y + s * 0.15), c + Vector2(s * 0.6, y - s * 0.3)]), col, w * 1.2, true)
 			"aim":   # mira
 				draw_arc(c, s * 0.7, 0, TAU, 32, col, w * 0.7, true)
 				for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:

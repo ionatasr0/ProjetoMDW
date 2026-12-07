@@ -91,6 +91,13 @@ func snap() -> void:
 	_apply()
 
 
+var _shake: float = 0.0
+
+## Tremor curto (impacto). Fraco de propósito: não atrapalha a visão.
+func shake(amount: float) -> void:
+	_shake = maxf(_shake, amount)
+
+
 func _apply() -> void:
 	var yaw: float = deg_to_rad(yaw_deg)
 	var pitch: float = deg_to_rad(pitch_deg)
@@ -98,3 +105,10 @@ func _apply() -> void:
 	var f := _focus + Vector3.UP * look_height
 	global_position = f + off
 	look_at(f, Vector3.UP)
+	if _shake > 0.001:
+		h_offset = randf_range(-1.0, 1.0) * _shake
+		v_offset = randf_range(-1.0, 1.0) * _shake * 0.6
+		_shake = move_toward(_shake, 0.0, get_process_delta_time() * 0.9)
+	elif h_offset != 0.0:
+		h_offset = 0.0
+		v_offset = 0.0

@@ -8,6 +8,7 @@ const MODEL_SCENE := "res://assets/models/personagens/caio.glb"
 
 @export var walk_speed: float = 2.4
 @export var run_speed: float = 5.2
+var speed_mult: float = 1.0           ## bloqueio deixa o Caio mais lento
 @export var accel: float = 14.0
 @export var turn_speed: float = 12.0
 @export var run_threshold: float = 0.9
@@ -75,7 +76,7 @@ func _physics_process(delta: float) -> void:
 	var running: bool = run_held or Input.is_action_pressed("run") or mag >= run_threshold
 	var target_speed: float = 0.0
 	if mag > 0.08:
-		target_speed = run_speed if running else lerpf(walk_speed * 0.5, walk_speed, clampf(mag / run_threshold, 0.0, 1.0))
+		target_speed = (run_speed if running else lerpf(walk_speed * 0.5, walk_speed, clampf(mag / run_threshold, 0.0, 1.0))) * speed_mult
 	var hv := Vector3(velocity.x, 0.0, velocity.z)
 	hv = hv.move_toward(dir.normalized() * target_speed, accel * delta)
 	if _dash_t > 0.0:

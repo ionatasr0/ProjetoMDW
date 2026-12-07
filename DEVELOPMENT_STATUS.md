@@ -124,3 +124,9 @@ fabricação, restauração de máquinas, missões, enigmas de circuito, assenta
 - Caio pela ficha do proprietário; animações da Universal Animation Library (Quaternius, CC0) adaptadas ao esqueleto
   (corrida, caminhada, parado, sprint, rolamento, soco, dano, morte) — Caio, inimigos humanos e lobby.
 - Esquiva toca o rolamento; golpe toca o soco; inimigos socam e caem com animação. Testes 534/0.
+
+## 2026-12-07 — World Experience 2.0 · Fase A (Combat Experience 2.0)
+- Golpe em 3 tempos com janela de acerto; combo leve de 3; golpe pesado; bloqueio com aparo perfeito; avanço do corpo;
+  paredes bloqueiam golpes e tiros (jogador e inimigo); reação/atordoamento do inimigo; tremor de câmera, vibração e
+  números de dano (configuráveis); IA: aviso entre saqueadores, guincho dos infectados, desvio de obstáculos, cobertura.
+- Testes 556/0. Fases B, C e D pendentes.

@@ -16,7 +16,7 @@ func _ready() -> void:
 		test_data_integrity, test_inventory, test_survival, test_knowledge, test_crafting,
 		test_machine_repair, test_quests, test_settlement, test_party, test_dialogue,
 		test_save_roundtrip, test_save_corruption, test_puzzles_solvable, test_regions_layout,
-		test_cena_teste, test_missao_mercado, test_orion_brain, test_orion_cena, test_abandono_visual, test_fabricacao, test_combate, test_inventario_menu,
+		test_cena_teste, test_missao_mercado, test_orion_brain, test_orion_cena, test_abandono_visual, test_fabricacao, test_combate, test_inventario_menu, test_combate2,
 	]
 	for s in suites:
 		_current = s.get_method()
@@ -930,6 +930,7 @@ func test_combate() -> void:
 		Game.survival.stamina = 100.0
 		s1.global_position = player.global_position + player.facing() * 1.0
 		combat.attack()
+		combat.finish_swing()
 		if s1.is_dead():
 			break
 	check(s1.is_dead() and killed[0] == "silente", "silente derrotado")
@@ -1037,5 +1038,148 @@ func test_inventario_menu() -> void:
 	await get_tree().process_frame
 	check(menu._buttons.get_child_count() == DB.difficulties.size() + 1, "Novo jogo lista as dificuldades")
 	menu.queue_free()
+	await get_tree().process_frame
+	EnemySpawner.enabled = true
+
+
+## Combat Experience 2.0: janela de acerto, paredes, alcance, combo, pesado, bloqueio/aparo, vários inimigos.
+func test_combate2() -> void:
+	EnemySpawner.enabled = false
+	Game.new_game("sobrevivente")
+	var scene: Node = (load("res://scenes/test/cena_teste.tscn") as PackedScene).instantiate()
+	get_tree().root.add_child(scene)
+	for i in 4:
+		await get_tree().physics_frame
+	var player: PlayerController = scene.get_node("Jogador")
+	var combat: PlayerCombat = scene.get_node("Combate")
+	player.global_position = Vector3(-2, 0.1, 0.5)
+	player.model.rotation.y = PI * 0.5            # olhando para +x
+	await get_tree().physics_frame
+	var mk := func(pos: Vector3) -> Enemy:
+		var e := Enemy.create("brutamontes", pos)
+		scene.add_child(e)
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+		return e
+	var e1: Enemy = mk.call(player.global_position + Vector3(1.2, 0, 0))
+	await get_tree().physics_frame
+	e1.global_position = player.global_position + Vector3(1.2, 0, 0)
+	var stam := func() -> void:
+		Game.survival.stamina = 100.0
+		combat.cooldown_t = 0.0
+	stam.call()
+	var hp0 := e1.hp
+	check(combat.attack() == 0, "golpe iniciado")
+	eq(e1.hp, hp0, "sem dano antes da janela de acerto")
+	combat.finish_swing()
+	check(e1.hp < hp0, "acertou na janela (%.0f → %.0f)" % [hp0, e1.hp])
+	# longe demais: nada
+	e1.global_position = player.global_position + Vector3(4.5, 0, 0)
+	stam.call()
+	var hp1 := e1.hp
+	combat.attack()
+	eq(combat.finish_swing(), 0, "fora do alcance da arma não acerta")
+	eq(e1.hp, hp1, "nenhum dano a distância indevida")
+	# parede no meio
+	e1.global_position = player.global_position + Vector3(1.5, 0, 0)
+	var wall := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(0.2, 3, 3)
+	cs.shape = bs
+	wall.add_child(cs)
+	scene.add_child(wall)
+	wall.global_position = player.global_position + Vector3(0.75, 1.0, 0)
+	await get_tree().physics_frame
+	stam.call()
+	combat.attack()
+	eq(combat.finish_swing(), 0, "parede bloqueia o golpe")
+	wall.queue_free()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	# combo de 3: o 3º é mais forte
+	e1.global_position = player.global_position + Vector3(1.2, 0, 0)
+	var dmgs: Array[float] = []
+	for k in 3:
+		stam.call()
+		combat.attack()
+		var before := e1.hp
+		combat.finish_swing()
+		dmgs.append(before - e1.hp)
+	check(combat.combo_step == 3, "combo chegou ao 3º golpe")
+	check(dmgs[2] > dmgs[0] * 1.3, "3º golpe mais forte (%.1f > %.1f)" % [dmgs[2], dmgs[0]])
+	check(e1.is_staggered(), "3º golpe atordoa")
+	# pesado: mais dano e atordoa
+	e1._stagger_t = 0.0
+	combat._combo_t = 0.0
+	stam.call()
+	var st0 := Game.survival.stamina
+	check(combat.attack(true) == 0, "golpe pesado iniciado")
+	check(Game.survival.stamina < st0 - 8.0, "pesado gasta mais fôlego")
+	var b2 := e1.hp
+	combat.finish_swing()
+	check(b2 - e1.hp > dmgs[0] * 1.5 and e1.is_staggered(), "pesado: mais dano (%.1f) e atordoa" % (b2 - e1.hp))
+	# vários inimigos no arco
+	var e2: Enemy = mk.call(Vector3.ZERO)
+	await get_tree().physics_frame
+	e2.global_position = player.global_position + Vector3(1.1, 0, 0.6)
+	e1.global_position = player.global_position + Vector3(1.1, 0, -0.5)
+	stam.call()
+	combat._combo_t = 0.0
+	combat.attack()
+	eq(combat.finish_swing(), 2, "um golpe acerta dois inimigos à frente")
+	# bloqueio e aparo
+	combat.set_block(true)
+	check(combat.blocking and player.speed_mult < 1.0, "bloqueando e mais lento")
+	combat._block_t = 1.0
+	Game.survival.health = 100.0
+	e1.global_position = player.global_position + player.facing() * 1.2
+	combat.on_hit(20.0, e1)
+	check(Game.survival.health >= 94.0, "bloqueio reduz o dano (vida %.0f)" % Game.survival.health)
+	combat._block_t = 0.0
+	e2._stagger_t = 0.0
+	var h2 := Game.survival.health
+	e2.global_position = player.global_position + player.facing() * 1.2
+	combat.on_hit(20.0, e2)
+	check(Game.survival.health == h2 and e2.is_staggered(), "aparo perfeito: sem dano e inimigo atordoado")
+	combat.set_block(false)
+	check(not combat.blocking and player.speed_mult == 1.0, "soltou a guarda")
+	# inimigo atrás da parede não acerta o Caio
+	var wall2 := StaticBody3D.new()
+	var cs2 := CollisionShape3D.new()
+	cs2.shape = bs
+	wall2.add_child(cs2)
+	scene.add_child(wall2)
+	e1._stagger_t = 0.0
+	e1.global_position = player.global_position + Vector3(1.5, 0, 0)
+	wall2.global_position = player.global_position + Vector3(0.75, 1.0, 0)
+	await get_tree().physics_frame
+	check(not e1._line_clear(player.global_position), "inimigo enxerga a parede entre ele e o Caio")
+	# IA: saqueador chama aliados com a ÚLTIMA posição vista; infectado guincha
+	var r1 := Enemy.create("saqueador", player.global_position + Vector3(-6, 0, 6))
+	var r2 := Enemy.create("saqueador", player.global_position + Vector3(-12, 0, 8))
+	scene.add_child(r1)
+	scene.add_child(r2)
+	r1.process_mode = Node.PROCESS_MODE_DISABLED
+	r2.process_mode = Node.PROCESS_MODE_DISABLED
+	await get_tree().physics_frame
+	r1.last_seen = Vector3(3, 0, 3)
+	r1._set_state("alerta")
+	check(r2.state == "investigacao" and r2.last_seen.is_equal_approx(Vector3(3, 0, 3)), "saqueador avisou o aliado (vai investigar a última posição vista)")
+	var heard := [false]
+	var cb := func(_p: Vector3, _r: float) -> void: heard[0] = true
+	Events.noise.connect(cb)
+	e2._set_state("repouso")
+	e2._set_state("alerta")
+	Events.noise.disconnect(cb)
+	check(heard[0], "infectado guincha ao ver o Caio")
+	# navegação: desvia da parede em vez de empurrar
+	wall2.global_position = r1.global_position + Vector3(0.9, 1.0, 0)
+	await get_tree().physics_frame
+	var dir := r1._steer(Vector3(1, 0, 0), 0.016)
+	check(dir.dot(Vector3(1, 0, 0)) < 0.95 and r1._ray_free(r1.get_world_3d().direct_space_state, r1.global_position + Vector3(0, 0.6, 0), dir), "antena desvia do obstáculo")
+	# cobertura: atirador ferido acha ponto escondido atrás da parede
+	var cov: Variant = r1.find_cover(r1.global_position + Vector3(8, 0, 0))
+	check(cov != null, "atirador acha cobertura atrás da parede")
+	scene.queue_free()
 	await get_tree().process_frame
 	EnemySpawner.enabled = true

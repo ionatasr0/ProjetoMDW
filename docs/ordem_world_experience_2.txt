@@ -1,0 +1,509 @@
+MY DAYS AFTER WORLD — WORLD EXPERIENCE 2.0
+
+Executor: Claude
+Desenvolvedora: IN LABS
+Prioridade: Alta
+Áreas: Combate, itens, exploração e mapa.
+Plataforma: Android.
+
+1. Objetivo principal
+
+Realizar uma ampla reformulação dos sistemas de combate, objetos encontrados no chão e construção do mundo de My Days After World.
+
+Antes de realizar alterações, inspecione toda a implementação atual, identifique problemas estruturais e preserve as funcionalidades existentes.
+
+Não reconstruir o projeto do zero. Trabalhar sobre a versão mais recente do jogo.
+
+2. Reformulação do combate
+
+O combate deverá apresentar movimentação natural, respostas imediatas aos comandos e interações físicas convincentes.
+
+Combate corpo a corpo
+
+Implementar ou aprimorar:
+
+- Animações completas de ataque.
+- Transições suaves entre movimentação e combate.
+- Combos de ataques.
+- Ataques leves e pesados.
+- Esquivas direcionais.
+- Bloqueios.
+- Reações ao impacto.
+- Consumo de energia.
+- Diferentes alcances conforme o equipamento.
+- Pequeno deslocamento corporal durante os ataques.
+- Detecção precisa de colisões.
+
+Os ataques devem atingir os inimigos somente quando houver contato válido durante a animação.
+
+Evitar ataques que causem dano a distância indevida, animações excessivamente rápidas ou personagens que permaneçam completamente imóveis ao atacar.
+
+Combate à distância
+
+- Sistema de mira manual e assistência de mira opcional.
+- Direcionamento correto do personagem.
+- Animações de disparo e recarga.
+- Efeitos visuais e sonoros.
+- Reações dos inimigos.
+- Diferentes comportamentos para cada categoria de arma.
+- Sistema de munição e energia.
+- Colisões com paredes, objetos e obstáculos.
+- Efeitos fictícios de plasma, radiação e energia experimental.
+- Uso de equipamentos defensivos.
+
+Cada arma deverá possuir identidade própria, evitando que todas funcionem como o mesmo equipamento com alterações de dano.
+
+Sensação de impacto
+
+Aprimorar a resposta visual e sonora dos combates através de:
+
+- Vibração opcional do celular.
+- Pequenos efeitos de câmera.
+- Partículas leves.
+- Animações de reação.
+- Sons específicos para diferentes superfícies.
+- Indicadores opcionais de dano.
+- Efeitos direcionais.
+
+Evitar efeitos exagerados que prejudiquem a visibilidade ou o desempenho.
+
+3. Inteligência dos inimigos
+
+Os inimigos do MDW não são criaturas ou personagens incapazes de raciocinar.
+
+Facções humanas deverão possuir conhecimento, equipamentos, veículos, robôs e tecnologias próprias.
+
+Implementar comportamentos como:
+
+- Patrulhamento.
+- Investigação de ruídos.
+- Percepção visual.
+- Utilização de coberturas.
+- Recuo quando estiverem em desvantagem.
+- Comunicação entre integrantes.
+- Proteção de aliados.
+- Utilização de equipamentos.
+- Resposta às tecnologias do jogador.
+- Busca por recursos.
+- Defesa de territórios.
+
+Os inimigos não deverão conhecer automaticamente a localização do jogador.
+
+Criaturas e animais deverão possuir comportamentos específicos de suas espécies, incluindo territorialidade, fuga, perseguição e repouso.
+
+Implementar navegação inteligente para evitar inimigos presos em paredes, árvores, veículos e outros obstáculos.
+
+4. Combate em equipe
+
+Permitir que os companheiros participem efetivamente das batalhas.
+
+Cada integrante deverá possuir comportamento adequado à sua especialidade.
+
+Orion deverá auxiliar na identificação de ameaças, análise de equipamentos e comunicação com os demais integrantes.
+
+Adicionar comandos contextuais:
+
+- Acompanhar.
+- Aguardar.
+- Defender.
+- Recuar.
+- Interagir.
+- Priorizar determinado objetivo.
+
+Os aliados deverão evitar bloquear a movimentação do jogador e permanecer amontoados durante a exploração.
+
+5. Reformulação dos itens dropados no chão
+
+Os itens encontrados no mundo deverão existir fisicamente no ambiente, com modelos tridimensionais reconhecíveis.
+
+Não utilizar simplesmente cubos coloridos, esferas luminosas ou textos flutuantes como representação definitiva dos objetos.
+
+Criar representações visuais para:
+
+- Armas.
+- Ferramentas.
+- Componentes eletrônicos.
+- Baterias.
+- Alimentos.
+- Medicamentos.
+- Documentos.
+- Livros.
+- Mochilas.
+- Equipamentos tecnológicos.
+- Recursos de construção.
+- Peças mecânicas.
+- Objetos desconhecidos.
+
+Comportamento físico
+
+Quando um objeto for descartado ou derrubado:
+
+- Deverá aparecer próximo ao personagem.
+- Cair naturalmente sobre a superfície.
+- Respeitar colisões.
+- Apresentar dimensões coerentes.
+- Possuir rotação e posicionamento naturais.
+- Permanecer no local após estabilizar.
+- Não atravessar o chão ou paredes.
+- Não ficar flutuando indevidamente.
+
+Utilizar física simplificada e desativar cálculos desnecessários após a estabilização do objeto.
+
+Interação com itens
+
+Ao aproximar-se de um objeto, apresentar uma interface contextual discreta contendo:
+
+- Nome.
+- Quantidade.
+- Estado de conservação.
+- Opção de coletar.
+- Opção de analisar com Orion, quando disponível.
+
+Permitir coletar objetos individualmente ou coletar vários itens próximos.
+
+Não exigir precisão excessiva nos controles por toque.
+
+Distribuição natural
+
+Os objetos deverão ser encontrados em locais coerentes.
+
+Exemplos:
+
+- Medicamentos em hospitais e farmácias.
+- Ferramentas em oficinas.
+- Livros em escolas e bibliotecas.
+- Alimentos em mercados e residências.
+- Componentes eletrônicos em laboratórios.
+- Peças mecânicas em veículos e indústrias.
+- Tecnologias experimentais em instalações científicas.
+
+Evitar espalhar itens aleatoriamente por todas as ruas.
+
+Adicionar objetos em mesas, prateleiras, armários, caixas, veículos, móveis e outros locais exploráveis.
+
+6. Escaneamento com Orion
+
+Integrar os objetos encontrados ao sistema de conhecimento.
+
+Quando o jogador encontrar uma tecnologia desconhecida, deverá poder solicitar seu escaneamento.
+
+O escaneamento deverá:
+
+- Identificar o objeto.
+- Apresentar propriedades dentro do universo fictício do jogo.
+- Registrar a descoberta.
+- Desbloquear conhecimentos.
+- Desbloquear projetos de engenharia reversa quando aplicável.
+- Identificar danos ou necessidade de reparação.
+- Apresentar possibilidades de reaproveitamento.
+
+Nem todos os objetos deverão ser compreendidos imediatamente.
+
+Tecnologias avançadas poderão exigir pesquisas adicionais e participação do engenheiro.
+
+7. Reformulação do mapa
+
+O mundo do MDW deverá transmitir a sensação de uma civilização brasileira que entrou em colapso.
+
+As cidades confirmadas são:
+
+- Ilhéus — Bahia.
+- Maceió — Alagoas.
+
+Preservar as áreas existentes que estiverem funcionando corretamente e ampliar sua qualidade visual, diversidade e possibilidades de exploração.
+
+Não construir apenas terrenos planos com edifícios genéricos repetidos.
+
+Identidade urbana brasileira
+
+Adicionar:
+
+- Ruas pavimentadas.
+- Calçadas.
+- Meio-fio.
+- Faixas de pedestres.
+- Semáforos.
+- Postes elétricos.
+- Redes de iluminação.
+- Placas de trânsito em português.
+- Praças.
+- Residências.
+- Condomínios.
+- Edifícios comerciais.
+- Mercados.
+- Farmácias.
+- Igrejas.
+- Escolas.
+- Hospitais.
+- Oficinas.
+- Postos de combustível.
+- Terminais de ônibus.
+- Veículos abandonados.
+
+Criar diferenças arquitetônicas entre bairros residenciais, comerciais, industriais, históricos e costeiros.
+
+Ilhéus
+
+Representar elementos característicos da região:
+
+- Vegetação tropical.
+- Arquitetura histórica.
+- Áreas costeiras.
+- Porto.
+- Região aeroportuária.
+- Áreas rurais.
+- Fazendas de cacau.
+- Ruas com diferentes níveis de urbanização.
+
+Maceió
+
+Representar:
+
+- Orla marítima.
+- Lagoas.
+- Bairros residenciais.
+- Avenidas urbanas.
+- Edifícios de diferentes alturas.
+- Hospitais.
+- Centros comerciais.
+- Universidades.
+- Áreas industriais.
+- Infraestrutura de transporte.
+
+As cidades poderão ser condensadas para atender às limitações do Android, mas deverão possuir características reconhecíveis.
+
+8. Ambientação pós-catástrofe
+
+Adicionar sinais de que o mundo já foi habitado.
+
+- Veículos abandonados.
+- Edifícios deteriorados.
+- Vidros danificados.
+- Vegetação crescendo entre construções.
+- Móveis abandonados.
+- Objetos pessoais.
+- Documentos antigos.
+- Equipamentos desligados.
+- Estruturas parcialmente danificadas.
+- Áreas inundadas.
+- Sinais de antigas tentativas de sobrevivência.
+
+Não transformar todas as construções em ruínas idênticas.
+
+Algumas regiões deverão estar bem preservadas, enquanto outras apresentarão danos severos.
+
+As condições ambientais deverão contar pequenas histórias sobre o que aconteceu naquele local.
+
+9. Interiores exploráveis
+
+Aprimorar a possibilidade de entrar em construções.
+
+Adicionar interiores funcionais em locais relevantes:
+
+- Casas.
+- Lojas.
+- Hospitais.
+- Escolas.
+- Oficinas.
+- Laboratórios.
+- Depósitos.
+- Delegacias.
+- Instalações industriais.
+
+Implementar:
+
+- Portas funcionais.
+- Janelas.
+- Mobília.
+- Iluminação interna.
+- Recipientes interativos.
+- Objetos coletáveis.
+- Escadas quando aplicável.
+- Diferentes salas.
+- Obstáculos.
+- Ocultação de telhados e paredes que bloqueiem a visão.
+
+A exploração de interiores deverá funcionar naturalmente com a câmera isométrica.
+
+Não criar fachadas vazias para representar todos os edifícios.
+
+10. Terreno e exploração
+
+Eliminar a aparência excessivamente plana e artificial do mapa.
+
+Adicionar:
+
+- Elevações.
+- Pequenos desníveis.
+- Rampas.
+- Encostas.
+- Diferentes tipos de terreno.
+- Vegetação diversificada.
+- Caminhos alternativos.
+- Áreas costeiras.
+- Passagens estreitas.
+- Trilhas.
+- Estruturas abandonadas fora das regiões urbanas.
+
+Garantir que personagens e veículos consigam navegar pelas áreas destinadas à circulação.
+
+Corrigir buracos, colisões invisíveis, objetos atravessados e desníveis impossíveis de transpor.
+
+11. Reconstrução dinâmica
+
+O mapa deverá reagir ao progresso da civilização do jogador.
+
+Preparar estruturas para diferentes estados:
+
+- Abandonada.
+- Danificada.
+- Em reconstrução.
+- Restaurada.
+- Aprimorada tecnologicamente.
+
+Uma rua inicialmente abandonada poderá posteriormente apresentar iluminação funcional, veículos circulando, sobreviventes trabalhando e edifícios recuperados.
+
+As alterações deverão permanecer após salvar e carregar o jogo.
+
+12. Mapa e navegação
+
+Melhorar o minimapa e implementar ou aprimorar o mapa geral.
+
+Adicionar:
+
+- Localização do jogador.
+- Marcadores personalizados.
+- Pontos de interesse.
+- Regiões descobertas.
+- Áreas ainda desconhecidas.
+- Missões.
+- Assentamentos.
+- Instalações científicas.
+- Rotas disponíveis.
+- Localização de veículos conhecidos.
+
+O conhecimento geográfico deverá crescer conforme o jogador explora o mundo.
+
+Preparar a arquitetura para expansão futura por automóveis e aeronaves após o encontro com o engenheiro.
+
+13. Eventos dinâmicos
+
+O mapa não deverá ser completamente estático.
+
+Preparar sistemas para:
+
+- Animais desconhecidos.
+- Encontros com sobreviventes.
+- Patrulhas de civilizações rivais.
+- Doenças fictícias.
+- Anomalias naturais.
+- Tempestades.
+- Falhas de infraestrutura.
+- Descobertas tecnológicas.
+- Missões emergentes.
+
+Esses eventos deverão respeitar a região, a progressão narrativa e o desenvolvimento das civilizações.
+
+14. Direção artística
+
+Preservar a estética aprovada para My Days After World:
+
+3D semirrealista retrô, inspirado na geração PS2/PS3, com câmera isométrica elevada.
+
+Não utilizar:
+
+- Fotorrealismo excessivo.
+- Estética de brinquedo.
+- Personagens caricatos.
+- Pixel art 2D.
+- Cenários formados exclusivamente por primitivas geométricas.
+- Texturas excessivamente detalhadas que comprometam o desempenho.
+
+Priorizar geometria moderada, texturas estilizadas, proporções humanas coerentes, iluminação agradável e identidade visual brasileira.
+
+15. Otimização
+
+Todas as melhorias deverão considerar dispositivos Android intermediários.
+
+Implementar quando necessário:
+
+- Carregamento do mapa por setores.
+- LOD.
+- Frustum culling.
+- Object pooling.
+- Instanciamento de objetos repetidos.
+- Colisões simplificadas.
+- Desativação da física de objetos em repouso.
+- Atualização seletiva de inimigos distantes.
+- Limitação de partículas.
+- Gerenciamento eficiente de texturas.
+- Carregamento assíncrono.
+
+Civilizações distantes deverão ser simuladas de maneira simplificada, sem exigir que todos os personagens e objetos permaneçam carregados simultaneamente.
+
+Utilizar o Galaxy M34 5G como uma das referências de desempenho.
+
+Buscar estabilidade em 30 FPS e oferecer 60 FPS quando o hardware permitir.
+
+16. Testes obrigatórios
+
+Validar:
+
+- Combate contra um inimigo.
+- Combate contra múltiplos inimigos.
+- Combate com companheiros.
+- Colisões durante ataques.
+- Mira e movimentação.
+- Descarte de itens.
+- Coleta de itens.
+- Persistência dos objetos.
+- Escaneamento com Orion.
+- Exploração de interiores.
+- Navegação dos NPCs.
+- Carregamento de setores.
+- Salvamento e recuperação do mapa.
+- Consumo de memória.
+- Compilação Android.
+
+Verificar especialmente problemas de duplicação de itens, ataques atravessando paredes, inimigos presos, objetos desaparecendo e quedas bruscas de FPS.
+
+17. Ordem de execução
+
+Fase A — Combat Experience 2.0
+
+Reformular combate, animações, impactos e inteligência dos adversários.
+
+Fase B — Physical Items 2.0
+
+Reformular modelos, física, distribuição, coleta e escaneamento dos objetos.
+
+Fase C — World Experience 2.0
+
+Aprimorar mapa, arquitetura, interiores, ambientação e exploração.
+
+Fase D — Integração e otimização
+
+Integrar os sistemas, corrigir problemas, executar testes e gerar uma nova build Android.
+
+18. Ordem final
+
+Não entregar apenas sugestões, documentação ou protótipos isolados.
+
+Implementar as melhorias diretamente no projeto existente.
+
+Não declarar funcionalidades concluídas quando estiverem representadas apenas por interfaces, placeholders ou códigos não integrados.
+
+Caso alguma funcionalidade dependa de recursos indisponíveis, registrar a limitação e continuar com as demais implementações.
+
+Ao final, fornecer:
+
+- Relatório de alterações.
+- Arquivos modificados.
+- Sistemas implementados.
+- Resultados dos testes efetivamente executados.
+- Problemas restantes.
+- Build Android, caso a compilação esteja disponível.
+
+IN LABS — MY DAYS AFTER WORLD
+
+OPERAÇÃO WORLD EXPERIENCE 2.0 AUTORIZADA.

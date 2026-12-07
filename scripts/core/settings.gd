@@ -19,6 +19,8 @@ const DEFAULTS := {
 	"view_distance": 75.0,
 	"particles": 0.7,
 	"fps_cap": 30,
+	"aim_assist": true,         ## mira assistida nas armas de longe
+	"damage_numbers": true,     ## números de dano sobre o inimigo
 	"vol_master": 0.9,
 	"vol_music": 0.6,
 	"vol_ambient": 0.8,

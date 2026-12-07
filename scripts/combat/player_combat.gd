@@ -1,8 +1,12 @@
 class_name PlayerCombat
 extends Node
-## Combate do jogador (LAB 04): ATACAR (corpo a corpo ou à distância com mira assistida), ESQUIVA (impulso
-## com invulnerabilidade), receber dano (com flash na tela), morte e volta ao abrigo conforme a dificuldade.
-## Arma na mão aparece no osso do antebraço direito.
+## Combate do jogador — Combat Experience 2.0:
+## - Golpe em 3 tempos (preparação → janela de acerto → recuperação): só acerta quem estiver em contato válido
+##   DURANTE a janela (alcance da arma, arco à frente, nada entre o Caio e o alvo — paredes bloqueiam).
+## - Golpe leve encadeia combo de 3 (o 3º é mais forte); golpe pesado: preparação longa, mais dano, derruba.
+## - Pequeno avanço do corpo no golpe; esquiva direcional com invulnerabilidade; bloqueio com aparo perfeito.
+## - Impacto: tremor de câmera, vibração (opcional), números de dano (opcional), reação do inimigo.
+## - Distância: mira assistida (opcional) e tiro bloqueado por paredes.
 
 signal attacked(weapon: Dictionary, hits: int)
 
@@ -10,6 +14,11 @@ const MELEE_ARC := 75.0          ## graus para cada lado
 const AIM_RANGE_MELEE := 3.2     ## vira sozinho para o inimigo mais perto
 const DODGE_STAMINA := 18.0
 const IFRAMES := 0.35
+const COMBO_WINDOW := 0.55        ## tempo depois da recuperação para encadear o próximo golpe leve
+const BLOCK_REDUCTION := 0.75     ## dano bloqueado de frente
+const BLOCK_ARC := 70.0
+const PARRY_WINDOW := 0.25        ## bloqueio feito na hora certa: aparo (inimigo atordoado)
+const BLOCK_STAMINA := 10.0
 
 var player: PlayerController
 var hud: GameHUD
@@ -22,6 +31,12 @@ var _hand_mesh: MeshInstance3D
 var _hand_item: String = "-"
 var _hand_t: float = 0.0
 var rng := RandomNumberGenerator.new()
+var combo_step: int = 0
+var blocking: bool = false
+var swing: Dictionary = {}          ## golpe em andamento: w, heavy, t, hit_at, end, step, resolved
+var _combo_t: float = 0.0
+var _block_t: float = 0.0
+var last_hits: int = 0
 
 
 func setup(p_player: PlayerController, p_hud: GameHUD) -> void:
@@ -77,37 +92,82 @@ func _face(p: Vector3) -> void:
 
 # ------------------------------------------------------------------ ataque
 
-## Usa a arma de longe se houver munição e o alvo estiver além do alcance corpo a corpo; senão bate.
-## Retorna quantos inimigos acertou (-1 se não pôde atacar).
-func attack() -> int:
-	if cooldown_t > 0.0 or Game.is_dead():
+## Usa a arma de longe se houver munição e o alvo estiver além do alcance corpo a corpo; senão golpeia.
+## Retorna -1 se não deu para atacar; no corpo a corpo, 0 = golpe iniciado (o acerto vem na janela).
+func attack(heavy: bool = false) -> int:
+	if Game.is_dead() or blocking:
+		return -1
+	if not swing.is_empty() and not bool(swing.get("resolved", false)):
+		return -1
+	if cooldown_t > 0.0:
 		return -1
 	var rw := CombatLogic.ranged_weapon()
 	var near := nearest_enemy(AIM_RANGE_MELEE)
-	if not rw.is_empty() and near == null:
-		var far := nearest_enemy(float(rw.get("range", 15.0)), true)
-		if far:
-			return _shoot(rw, far)
-	return _melee(CombatLogic.melee_weapon(), near)
+	if not rw.is_empty() and near == null and not heavy:
+		var far := nearest_enemy(float(rw.get("range", 15.0)), true) if bool(Settings.get_value("aim_assist")) else null
+		return _shoot(rw, far)
+	return _start_melee(CombatLogic.melee_weapon(), near, heavy)
 
 
-func _melee(w: Dictionary, aim: Enemy) -> int:
-	if not Game.survival.spend_stamina(float(w.get("stamina", 6.0))):
+func _start_melee(w: Dictionary, aim: Enemy, heavy: bool) -> int:
+	var cost := float(w.get("stamina", 6.0)) * (2.0 if heavy else 1.0)
+	if not Game.survival.spend_stamina(cost):
 		Events.toast("Sem fôlego!", "warn")
 		return -1
-	cooldown_t = float(w.get("speed", 0.45))
+	var spd := float(w.get("speed", 0.45))
+	if heavy:
+		combo_step = 0
+	elif _combo_t > 0.0:
+		combo_step = (combo_step % 3) + 1
+	else:
+		combo_step = 1
+	var windup := spd * (0.75 if heavy else 0.32)
+	var total := spd * (1.9 if heavy else 1.0) + (0.12 if combo_step == 3 else 0.0)
+	swing = {"w": w, "heavy": heavy, "t": 0.0, "hit_at": windup, "end": total, "step": combo_step, "resolved": false}
+	cooldown_t = total
 	if aim:
 		_face(aim.global_position)
 	if player and player.has_method("play_action"):
-		player.call("play_action", "Soco", cooldown_t, 1.6)
-	_swing_anim()
-	AudioManager.play_sfx("hit")
-	Events.noise.emit(player.global_position, 7.0)
+		player.call("play_action", "Soco", total, (1.0 if heavy else 1.6) / maxf(spd / 0.45, 0.6))
+	_swing_anim(windup, heavy)
 	Events.player_attacked.emit(str(w.get("id", "")))
+	return 0
+
+
+## Avança o golpe até o fim (usado pelos testes e quando o jogo pausa no meio).
+func finish_swing() -> int:
+	if swing.is_empty():
+		return 0
+	_tick_swing(float(swing["end"]) + 0.01)
+	return last_hits
+
+
+func _tick_swing(delta: float) -> void:
+	if swing.is_empty():
+		return
+	var t0 := float(swing["t"])
+	swing["t"] = t0 + delta
+	if not bool(swing["resolved"]) and float(swing["t"]) >= float(swing["hit_at"]):
+		swing["resolved"] = true
+		last_hits = _resolve_melee(swing)
+	if float(swing["t"]) >= float(swing["end"]):
+		_combo_t = COMBO_WINDOW if not bool(swing["heavy"]) else 0.0
+		swing = {}
+
+
+## Janela de acerto: contato válido agora (alcance da arma + arco + linha livre — parede bloqueia).
+func _resolve_melee(sw: Dictionary) -> int:
+	var w: Dictionary = sw["w"]
+	var heavy: bool = sw["heavy"]
+	var step: int = sw["step"]
+	AudioManager.play_sfx("hit")
+	Events.noise.emit(player.global_position, 9.0 if heavy else 7.0)
 	var hits := 0
 	var p := player.global_position
 	var fwd := player.facing()
 	var reach := float(w.get("range", 1.3)) + 0.45
+	var mult := 1.8 if heavy else (1.4 if step == 3 else 1.0)
+	var kb := float(w.get("knockback", 1.0)) * (2.2 if heavy else (1.6 if step == 3 else 1.0))
 	for n: Node in enemies():
 		var e := n as Enemy
 		if e == null or e.is_dead():
@@ -118,11 +178,17 @@ func _melee(w: Dictionary, aim: Enemy) -> int:
 			continue
 		if to.length() > 0.4 and rad_to_deg(fwd.angle_to(to.normalized())) > MELEE_ARC:
 			continue
-		var behind := e._forward().dot(to.normalized()) > 0.3   # o inimigo está de costas para o golpe
-		e.take_hit(CombatLogic.damage_to_enemy(w, e.def, behind, false), p, float(w.get("knockback", 1.0)))
+		if not _clear(p, e.global_position):
+			continue   # parede/objeto no meio: o golpe não atravessa
+		var behind := e._forward().dot(to.normalized()) > 0.3
+		var dmg := CombatLogic.damage_to_enemy(w, e.def, behind, false) * mult
+		e.take_hit(dmg, p, kb)
+		if heavy or step == 3:
+			e.stagger(0.6 if heavy else 0.35)
+		_impact_fx(e.global_position, dmg, heavy)
 		hits += 1
 	if hits > 0 and str(w.get("id", "")) != "" and not bool(w.get("improvised", false)):
-		CombatLogic.wear_weapon("melee", 1.0)
+		CombatLogic.wear_weapon("melee", 1.5 if heavy else 1.0)
 	attacked.emit(w, hits)
 	return hits
 
@@ -130,31 +196,74 @@ func _melee(w: Dictionary, aim: Enemy) -> int:
 func _shoot(w: Dictionary, e: Enemy) -> int:
 	cooldown_t = float(w.get("speed", 0.5)) + 0.15
 	Game.inventory.remove(str(w.get("ammo", "")), 1)
-	_face(e.global_position)
+	var p := player.global_position
+	var aim_to := e.global_position if e else p + player.facing() * float(w.get("range", 15.0))
+	_face(aim_to)
 	AudioManager.play_sfx("shot" if float(w.get("noise", 0.5)) >= 0.8 else "hit")
-	Events.noise.emit(player.global_position, 4.0 + 20.0 * float(w.get("noise", 0.5)))
+	Events.noise.emit(p, 4.0 + 20.0 * float(w.get("noise", 0.5)))
 	Events.player_attacked.emit(str(w.get("id", "")))
-	var d := player.global_position.distance_to(e.global_position)
+	if player and player.has_method("play_action"):
+		player.call("play_action", "Soco", 0.25, 2.0)
+	if e == null:
+		attacked.emit(w, 0)
+		return 0
+	if not _clear(p, e.global_position):
+		attacked.emit(w, 0)   # o tiro bate na parede
+		return 0
+	var d := p.distance_to(e.global_position)
 	var acc := clampf(1.0 - d / (float(w.get("range", 15.0)) * 1.6), 0.35, 0.95)
 	var hit := rng.randf() < acc
 	if hit:
 		var crit := rng.randf() < 0.2
-		e.take_hit(CombatLogic.damage_to_enemy(w, e.def, false, crit), player.global_position, 0.6)
+		var dmg := CombatLogic.damage_to_enemy(w, e.def, false, crit)
+		e.take_hit(dmg, p, 0.6)
+		_impact_fx(e.global_position, dmg, crit)
 	CombatLogic.wear_weapon("ranged", 0.5)
 	attacked.emit(w, 1 if hit else 0)
 	return 1 if hit else 0
 
 
-func _swing_anim() -> void:
+## Avanço do corpo no golpe (o pesado recua antes de avançar) e giro da arma na mão.
+func _swing_anim(windup: float, heavy: bool) -> void:
 	if player.model == null:
 		return
+	var fwd := player.facing()
 	var tw := create_tween()
-	tw.tween_property(player.model, "position", player.facing() * 0.25, 0.08)
-	tw.tween_property(player.model, "position", Vector3.ZERO, 0.16)
+	if heavy:
+		tw.tween_property(player.model, "position", -fwd * 0.12, windup * 0.8)
+	else:
+		tw.tween_interval(windup * 0.5)
+	tw.tween_property(player.model, "position", fwd * (0.4 if heavy else 0.22), 0.08)
+	tw.tween_property(player.model, "position", Vector3.ZERO, 0.18)
+	player.dash(fwd, 3.5 if heavy else 2.2, 0.08)
 	if _hand:
 		var t2 := create_tween()
-		t2.tween_property(_hand_mesh, "rotation:x", -1.6, 0.1)
+		t2.tween_property(_hand_mesh, "rotation:x", 0.8, windup * 0.8)
+		t2.tween_property(_hand_mesh, "rotation:x", -1.7, 0.08)
 		t2.tween_property(_hand_mesh, "rotation:x", 0.0, 0.2)
+
+
+## Sensação de impacto: tremor curto da câmera, vibração (opcional), número de dano (opcional), faíscas leves.
+func _impact_fx(at: Vector3, dmg: float, strong: bool) -> void:
+	if player.camera and player.camera.has_method("shake"):
+		player.camera.call("shake", 0.18 if strong else 0.08)
+	if bool(Settings.get_value("vibration")):
+		Input.vibrate_handheld(60 if strong else 30)
+	if bool(Settings.get_value("damage_numbers")):
+		DamageNumber.spawn(get_tree().current_scene if get_tree().current_scene else player.get_parent(), at + Vector3(0, 2.0, 0), dmg, strong)
+
+
+# ------------------------------------------------------------------ bloqueio
+
+func set_block(on: bool) -> void:
+	if on == blocking:
+		return
+	if on and (Game.is_dead() or not swing.is_empty()):
+		return
+	blocking = on
+	_block_t = 0.0
+	if player:
+		player.speed_mult = 0.4 if on else 1.0
 
 
 # ------------------------------------------------------------------ esquiva e dano
@@ -174,7 +283,25 @@ func dodge() -> bool:
 func on_hit(amount: float, from: Node3D) -> void:
 	if invulnerable_t > 0.0 or Game.is_dead():
 		return
+	if blocking and from:
+		var to := from.global_position - player.global_position
+		to.y = 0.0
+		if to.length() < 0.05 or rad_to_deg(player.facing().angle_to(to.normalized())) <= BLOCK_ARC:
+			if _block_t <= PARRY_WINDOW and from is Enemy:
+				(from as Enemy).stagger(1.2)        # aparo perfeito: nada de dano, inimigo atordoado
+				AudioManager.play_sfx("hit")
+				Events.toast("Aparo perfeito!", "info")
+				return
+			if Game.survival.spend_stamina(BLOCK_STAMINA):
+				amount *= 1.0 - BLOCK_REDUCTION
+				AudioManager.play_sfx("hit")
+			else:
+				set_block(false)                     # sem fôlego: guarda quebrada
 	Game.survival.take_damage(amount)
+	if player and player.has_method("play_action") and amount > 3.0 and not blocking:
+		player.call("play_action", "Dano", 0.3, 1.6)
+	if player.camera and player.camera.has_method("shake"):
+		player.camera.call("shake", 0.12)
 	Events.player_damaged.emit(amount)
 	if hud:
 		hud.flash_damage()
@@ -210,6 +337,11 @@ func _on_death() -> void:
 func _process(delta: float) -> void:
 	cooldown_t -= delta
 	invulnerable_t -= delta
+	_combo_t -= delta
+	_block_t += delta
+	_tick_swing(delta)
+	if _combo_t <= 0.0 and swing.is_empty():
+		combo_step = 0
 	_hand_t -= delta
 	if _hand_t <= 0.0:
 		_hand_t = 0.5
