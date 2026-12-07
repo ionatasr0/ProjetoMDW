@@ -11,6 +11,9 @@ on:
     paths-ignore: ["**.md", "assets/concept/**", "tools/**"]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: apk-${{ github.ref }}
   cancel-in-progress: true
@@ -21,6 +24,9 @@ env:
 
 jobs:
   apk:
+    defaults:
+      run:
+        shell: bash
     if: github.ref == 'refs/heads/labs/astra-world-expansion'
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -61,8 +67,11 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;35.0.0" > /dev/null
-          keytool -genkeypair -v -keystore "$HOME/debug.keystore" -storepass android -alias androiddebugkey \
-            -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          debug_pass=$(openssl rand -hex 24)
+          echo "::add-mask::$debug_pass"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=$debug_pass" >> "$GITHUB_ENV"
+          keytool -genkeypair -v -keystore "$HOME/debug.keystore" -storepass "$debug_pass" -alias androiddebugkey \
+            -keypass "$debug_pass" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           mkdir -p ~/.config/godot
           cat > ~/.config/godot/editor_settings-4.6.tres <<EOT
           [gd_resource type="EditorSettings" format=3]
@@ -72,39 +81,43 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           export/android/debug_keystore = "$HOME/debug.keystore"
           export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
+          export/android/debug_keystore_pass = "$debug_pass"
           EOT
           sed -i 's/^          //' ~/.config/godot/editor_settings-4.6.tres
-          cat ~/.config/godot/editor_settings-4.6.tres
 
       - name: Importar projeto
         run: |
-          ~/godot/godot --headless --path . --import || true
-          ~/godot/godot --headless --path . --import
+          mkdir -p build/logs
+          ~/godot/godot --headless --path . --import 2>&1 | tee build/logs/import.log
+          ! grep -E 'SCRIPT ERROR:|Parse Error:' build/logs/import.log
 
-      - name: Testes automatizados
-        run: timeout 300 ~/godot/godot --headless --path . res://tests/test_runner.tscn -- --no-smoke
+      - name: Testes da campanha e da expedição
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 300 ~/godot/godot --headless --path . res://tests/test_runner.tscn -- --no-smoke 2>&1 | tee build/logs/campanha.log
+          XDG_DATA_HOME="$(mktemp -d)" timeout 180 ~/godot/godot --headless --fixed-fps 60 --path . res://tests/astra_runner.tscn 2>&1 | tee build/logs/astra.log
+          grep -E 'ASTRA TESTES: [1-9][0-9]* passaram, 0 falharam' build/logs/astra.log
+          ! grep -E 'SCRIPT ERROR:|^ERROR:' build/logs/astra.log
 
       - name: Exportar APK — renderer Compatibility
         run: |
           mkdir -p build
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/debug.keystore"
           export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
-          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
-          ~/godot/godot --headless --path . --export-debug "Android" build/mdw-dev-compat.apk
+          ~/godot/godot --headless --path . --export-debug "Android" build/mdw-dev-compat.apk 2>&1 | tee build/logs/export-compat.log
           ls -la build
 
       - name: Exportar APK — renderer Mobile (Vulkan)
         run: |
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/debug.keystore"
           export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
-          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
           sed -i 's#^renderer/rendering_method=.*#renderer/rendering_method="mobile"#; s#^renderer/rendering_method.mobile=.*#renderer/rendering_method.mobile="mobile"#' project.godot
           sed -i 's#^config/features=.*#config/features=PackedStringArray("4.6", "Mobile")#' project.godot
           sed -i 's#^package/unique_name=.*#package/unique_name="com.inlabs.mdw.astra.vk"#; s#^package/name=.*#package/name="MDW Astra Vulkan"#' export_presets.cfg
           grep -n "rendering_method\|config/features" project.godot
           ~/godot/godot --headless --path . --import
-          ~/godot/godot --headless --path . --export-debug "Android" build/mdw-dev-mobile.apk
+          ~/godot/godot --headless --path . --export-debug "Android" build/mdw-dev-mobile.apk 2>&1 | tee build/logs/export-mobile.log
           git checkout project.godot export_presets.cfg
           ls -la build
 
@@ -117,7 +130,8 @@ jobs:
             unzip -p build/mdw-dev-$f.apk AndroidManifest.xml | strings -e l | grep -iE "vulkan|com\.inlabs" || true
           done
           if cmp -s build/mdw-dev-compat.apk build/mdw-dev-mobile.apk; then echo "ERRO: APKs idênticos"; exit 1; fi
-          unzip -p build/mdw-dev-mobile.apk assets/project.binary | strings | grep -q '^mobile' || { echo "ERRO: APK Mobile sem renderer mobile"; exit 1; }
+          unzip -p build/mdw-dev-mobile.apk assets/project.binary | strings > "$RUNNER_TEMP/project-strings.txt"
+          grep -q '^mobile' "$RUNNER_TEMP/project-strings.txt" || { echo "ERRO: APK Mobile sem renderer mobile"; exit 1; }
           echo "APKs diferentes e renderer Mobile presente."
 
       - name: Publicar APKs
@@ -125,4 +139,13 @@ jobs:
         with:
           name: mdw-astra-apks-${{ github.run_number }}
           path: build/*.apk
+          retention-days: 14
+
+      - name: Preservar logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mdw-astra-logs-${{ github.run_number }}
+          path: build/logs
+          if-no-files-found: ignore
           retention-days: 14

@@ -13,6 +13,10 @@ func _ready() -> void:
 	if args.has("--inland"):
 		district.player.position = Vector3(-22,.3,11)
 		district.camera.yaw_deg = 120
+	if args.has("--rua"):
+		district.player.position = Vector3(-12,.28,-18.75)
+		district.camera.yaw_deg = -108
+		district.camera.snap()
 	if args.has("--flight"):
 		district.queue_free()
 		var flight = preload("res://scenes/astra/flight.tscn").instantiate()
@@ -31,4 +35,7 @@ func _ready() -> void:
 	samples.sort()
 	print("Mesa | ", RenderingServer.get_video_adapter_name(), " | 60 frames p50/p95 ms: ",samples[30]," / ",samples[56])
 	var out := "/tmp/astra-"+str(Game.world.region)+("-interior" if args.has("--interior") else "-interland" if args.has("--inland") else "-voo" if args.has("--flight") else "")+".png"
+	for arg: String in args:
+		if arg.begins_with("--out="):
+			out = arg.trim_prefix("--out=")
 	get_tree().quit(get_viewport().get_texture().get_image().save_png(out))
