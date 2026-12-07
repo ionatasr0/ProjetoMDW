@@ -81,6 +81,25 @@ func _run() -> void:
 	var scan: Dictionary = await district.orion_ctl.scan()
 	check(scan.get("ok",false), "Análise física pelo Orion")
 	check(Game.knowledge.is_discovered("item","bateria"), "Descoberta registrada")
+	district.player.position=AstraQuayDepot.STREET_DOOR
+	district.interact()
+	await wait_frames(16)
+	check(MissaoMercado.is_inside(district.player.position) and district.player.is_on_floor(),"Depósito de Ilhéus tem entrada e piso")
+	check(district._save(),"Salvamento dentro do depósito")
+	district._load_slot()
+	await settle_route()
+	district=get_tree().current_scene as EXPEDITION
+	check(district.depot.room!=null and MissaoMercado.is_inside(district.player.position),"Interior materializado ao carregar")
+	district.player.position=AstraQuayDepot.RADIO_AT
+	district.interact()
+	check(Game.inventory.has("radio_portatil") and not district.depot.radio.visible,"Rádio recolhido no depósito")
+	district.player.position=MissaoMercado.EXIT_SPOT
+	district.interact()
+	check(district.player.position.distance_to(AstraQuayDepot.STREET_DOOR)<1,"Saída do depósito retorna à mesma rua")
+	district.orion_ctl.scan_time=.01
+	district.player.position = Vector3(-12,.3,-18.7)
+	await wait_frames(70)
+	check(district.camera.yaw_deg < -88,"Câmera alinha com a travessa entre os telhados")
 	var survey := district.survey
 	check(not survey.mapped() and survey.take_stock()==0,"Reserva precisa ser localizada")
 	district.player.position = survey.desk+Vector3.BACK*1.5

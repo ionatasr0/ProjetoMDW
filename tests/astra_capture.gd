@@ -15,10 +15,15 @@ func _ready() -> void:
 		district.camera.yaw_deg = 120
 	if args.has("--rua"):
 		district.player.position = Vector3(-12,.28,-18.75)
-		district.camera.yaw_deg = -108
+		district.camera.snap()
+	if args.has("--deposito"):
+		district.player.position=AstraQuayDepot.STREET_DOOR
+		district.interact()
+		district.player.position=MissaoMercado.INTERIOR+Vector3(.8,.12,1)
 		district.camera.snap()
 	if args.has("--flight"):
 		district.queue_free()
+		await get_tree().process_frame
 		var flight = preload("res://scenes/astra/flight.tscn").instantiate()
 		add_child(flight)
 		flight.powered = true

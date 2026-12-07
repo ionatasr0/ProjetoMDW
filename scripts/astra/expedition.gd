@@ -31,6 +31,7 @@ var facades: Array[Node3D] = []
 var centers: Array
 var exposure_clock := 0.0
 var last_phase := -1
+var depot: AstraQuayDepot
 var survey := AstraStreetSurvey.new()
 var service_street: AstraAbandonedStreet
 var context_clock := 0.0
@@ -65,6 +66,12 @@ func _ready() -> void:
 	add_child(player)
 	var at: Array = state.get("position", [-10,.3,.5])
 	player.position = Vector3(at[0],at[1],at[2])
+	if sector=="ilheus":
+		depot = AstraQuayDepot.new()
+		add_child(depot)
+		depot.build_front(_apply_materials)
+		if MissaoMercado.is_inside(player.position):
+			depot.load_room()
 	orion = OrionFollower.new()
 	orion.name = "Orion"
 	add_child(orion)
@@ -281,6 +288,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(courier):
 		return
+	# Look along the service lane between high roofs. Smooth the transition at its corners.
+	var lane_weight := smoothstep(15.2,18.0,-player.position.z) if player.position.y>-5 else 0.0
+	var yaw := lerpf(-45.0,-92.0,lane_weight)
+	camera.yaw_deg = lerpf(camera.yaw_deg,yaw,1.0-exp(-delta*4.0))
 	if bool(state.get("delivery",false)) and Game.weather!="tempestade":
 		state.progress = minf(1.0,float(state.get("progress",0.0)) + delta / 9.0)
 		courier.position = _robot_position()
@@ -324,6 +335,8 @@ func _update_context() -> void:
 		hud.field_site = {"position": survey.cache_at,"name": str(survey.route.cache),"empty": survey.empty()}
 	if car.driver:
 		action = "Parar e sair · %d%% carga" % int(car.charge)
+	elif depot and depot.prompt(p)!="":
+		action = depot.prompt(p)
 	elif survey_action!="":
 		action = survey_action
 	elif not stock.is_empty():
@@ -352,6 +365,9 @@ func interact() -> void:
 	if car.driver:
 		if not car.disembark():
 			hud.toast("Reduza a velocidade e procure espaço na lateral.")
+		return
+	if depot and depot.prompt(player.position)!="":
+		depot.use(player,orion,camera,hud)
 		return
 	if survey.prompt(player.position)!="":
 		survey.inspect(player.position,hud)
