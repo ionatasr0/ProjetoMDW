@@ -56,6 +56,17 @@ func _run() -> void:
 	await wait_frames(18)
 	check(district.player.position.distance_to(before)>.35, "Movimento relativo à câmera")
 	check(district.player.anim.is_playing(), "Animação do protagonista")
+	check(district.service_street.scatter.total_placed()>50, "Entulho agrupado na travessa")
+	var street_space := district.get_world_3d().direct_space_state
+	for x: float in [-25,0,25]:
+		var p := Vector3(x,1.0,AstraAbandonedStreet.CENTER_Z)
+		check(not street_space.intersect_ray(PhysicsRayQueryParameters3D.create(p,p+Vector3.DOWN*2,1)).is_empty(),
+			"Piso da travessa no eixo x=%s" % x)
+	var clear_route := PhysicsRayQueryParameters3D.create(Vector3(-25,.8,-18.25),Vector3(25,.8,-18.25),1)
+	check(street_space.intersect_ray(clear_route).is_empty(),"Travessa contínua entre os dois cruzamentos")
+	var wreck_at := AstraAbandonedStreet.WRECK
+	var wreck_hit := street_space.intersect_ray(PhysicsRayQueryParameters3D.create(wreck_at+Vector3.UP*3,wreck_at,1))
+	check(not wreck_hit.is_empty() and wreck_hit.collider.name=="PeruaAbandonada","Colisão da perua abandonada")
 	Input.action_release("move_right")
 	district.player.position = Vector3(-13,.25,-8.4)
 	await wait_frames(18)

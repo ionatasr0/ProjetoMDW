@@ -31,6 +31,7 @@ var facades: Array[Node3D] = []
 var centers: Array
 var exposure_clock := 0.0
 var last_phase := -1
+var service_street: AstraAbandonedStreet
 var context_clock := 0.0
 
 
@@ -52,6 +53,9 @@ func _ready() -> void:
 	Game.quests.tracked = QUEST_ID
 	_setup_environment()
 	_build_district()
+	service_street = AstraAbandonedStreet.new()
+	service_street.sector = sector
+	add_child(service_street)
 	_build_horizon()
 	get_node("Horizonte").scale = Vector3(1.9,1,1.4)
 	player = PlayerController.new()
@@ -79,6 +83,7 @@ func _ready() -> void:
 	hud.set_region_name(INLAND_NAME[city] if inland else CITY[city])
 	hud.map_features = [{"rect":Rect2(-46,-4,92,8),"color":Color("#555858")},
 		{"rect":Rect2(-46,8,92,16),"color":Color("#748756") if inland else Color("#538b89")}]
+	hud.map_features.append({"rect":AstraAbandonedStreet.ROAD,"color":Color("#575c54")})
 	for x: float in centers:
 		hud.map_features.append({"rect":Rect2(x-6,-15.5,12,8),"color":Color("#b19469")})
 	for x: float in [-25,25]:
