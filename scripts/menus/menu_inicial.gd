@@ -206,6 +206,7 @@ func _main_buttons() -> void:
 		cont.tooltip_text = SaveManager.describe(SAVE_SLOT)
 	_buttons.add_child(cont)
 	_buttons.add_child(_btn("Novo jogo", _difficulty_buttons))
+	_buttons.add_child(_btn("Expedição costeira · Astra", _expedition))
 	_buttons.add_child(_btn("Configurações", _settings_buttons))
 	_buttons.add_child(_btn("Créditos", _credits))
 	_buttons.add_child(_btn("Sair", func() -> void: get_tree().quit()))
@@ -275,3 +276,11 @@ func _splash() -> void:
 	tw.tween_interval(1.1)
 	tw.tween_property(bg, "modulate:a", 0.0, 0.6)
 	tw.tween_callback(cl.queue_free)
+
+func _expedition() -> void:
+	if not SaveManager.load_game("astra"):
+		Game.new_game("sobrevivente")
+		Game.set_flag("orion_ativo")
+		Game.world["region"] = "ilheus"
+	Game.current_slot = "astra"
+	SceneRouter.goto("res://scenes/astra/expedition.tscn")

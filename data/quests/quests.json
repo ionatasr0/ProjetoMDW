@@ -37,6 +37,14 @@
     }
   ],
   "quests": {
+    "astra_rede": {
+      "type": "side", "chapter": 1, "title": "Rede costeira",
+      "desc": "Religue as centrais da expedição usando baterias dos almoxarifados.",
+      "objectives": [
+        {"type": "flag", "target": "rede_ilheus", "text": "Religar a central de Ilhéus"},
+        {"type": "flag", "target": "rede_maceio", "text": "Religar a central de Maceió"}
+      ]
+    },
     "c1_despertar": {
       "chapter": 1,
       "type": "main",

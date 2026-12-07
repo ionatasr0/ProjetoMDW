@@ -201,11 +201,14 @@ func equip_selected() -> bool:
 	return ok
 
 
+var drop_handler: Callable
+
+
 func discard_selected() -> bool:
 	var s := _slot(selected)
 	if s.is_empty():
 		return false
-	var ok: bool = Game.inventory.remove(str(s["id"]), 1)
+	var ok: bool = drop_handler.call(selected) if drop_handler.is_valid() else Game.inventory.remove(str(s["id"]), 1)
 	refresh()
 	select(selected)
 	return ok

@@ -22,6 +22,7 @@ var region_name: String = "Vila do Trapiche"
 
 var _bars: Dictionary = {}
 var _level_label: Label
+var _region_caption: Label
 var _clock: Label
 var _quest_box: VBoxContainer
 var _quest_title: Label
@@ -158,7 +159,8 @@ func _build_map_and_quest() -> void:
 	info.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var ivb := VBoxContainer.new()
 	info.add_child(ivb)
-	ivb.add_child(_label(region_name, 20))
+	_region_caption = _label(region_name, 20)
+	ivb.add_child(_region_caption)
 	_clock = _label("16:00", 20, GOLD)
 	ivb.add_child(_clock)
 	top.add_child(info)
@@ -962,13 +964,18 @@ class Minimap extends Control:
 		var yaw: float = hud.camera.global_rotation.y if hud.camera else 0.0
 		var to_map := func(w: Vector3) -> Vector2:
 			return c + Vector2(w.x - p.x, w.z - p.z).rotated(-yaw) * SCALE
+		var rim := PackedVector2Array()
+		for i in 32:
+			rim.append(c + Vector2.RIGHT.rotated(i * TAU/32) * (r-2))
 		for f: Dictionary in hud.map_features:
 			var rc: Rect2 = f["rect"]
 			var pts := PackedVector2Array()
 			for v: Vector2 in [rc.position, Vector2(rc.end.x, rc.position.y), rc.end, Vector2(rc.position.x, rc.end.y)]:
 				var m: Vector2 = to_map.call(Vector3(v.x, 0, v.y))
-				pts.append(c + (m - c).limit_length(r - 2))
-			draw_colored_polygon(pts, f["color"])
+				pts.append(m)
+			for clipped in Geometry2D.intersect_polygons(pts, rim):
+				if clipped.size() >= 3:
+					draw_colored_polygon(clipped, f["color"])
 		if hud.objective_pos is Vector3:
 			var m: Vector2 = to_map.call(hud.objective_pos)
 			var dv := m - c
@@ -1024,3 +1031,8 @@ class PortraitView extends Control:
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_DRAW:
 			pass
+
+
+func set_region_name(value: String) -> void:
+	region_name = value
+	_region_caption.text = value
