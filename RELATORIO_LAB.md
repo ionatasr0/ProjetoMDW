@@ -1,5 +1,7 @@
 # RELATÓRIO — World Experience 2.0 · Fase A: Combat Experience 2.0 (2026-12-07)
 
+**Branch experimental Astra.** A expedição costeira, as travessas abandonadas e o depósito explorável estão documentados no [relatório Astra](ASTRA_REPORT.md). O histórico abaixo descreve o desenvolvimento oficial usado como base.
+
 Ordem do proprietário: `docs/ordem_world_experience_2.txt` (Fases A→D). Executada a **Fase A**; B, C e D aguardam ordem.
 
 ## Implementado (integrado no jogo, não só interface)

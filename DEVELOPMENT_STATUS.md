@@ -1,5 +1,7 @@
 # DEVELOPMENT_STATUS — My Days After World (MDW)
 
+**Branch experimental Astra.** A expedição costeira, as travessas abandonadas e o depósito explorável estão documentados no [relatório Astra](ASTRA_REPORT.md). O histórico abaixo descreve o desenvolvimento oficial usado como base.
+
 _Atualizado em 2026-12-06 — LAB 03 (Orion) concluído; ver RELATORIO_LAB.md._
 
 ## Etapa atual

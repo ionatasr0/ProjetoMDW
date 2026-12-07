@@ -1,5 +1,7 @@
 # CLAUDE.md — Guia para sessões do Claude no projeto MDW
 
+**Branch experimental Astra.** A expedição costeira, as travessas abandonadas e o depósito explorável estão documentados no [relatório Astra](ASTRA_REPORT.md). O histórico abaixo descreve o desenvolvimento oficial usado como base.
+
 Projeto: **My Days After World (MDW)** — IN LABS. RPG de sobrevivência, conhecimento e reconstrução para Android.
 Proprietário trabalha principalmente pelo celular: builds devem sair do GitHub Actions.
 
