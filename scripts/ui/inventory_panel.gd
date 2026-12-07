@@ -230,13 +230,7 @@ class InvSlot:
 		if s.is_empty():
 			return
 		var id := str(s["id"])
-		var col := Color(str(DB.item(id).get("color", "#888888")))
-		var ib := StyleBoxFlat.new()
-		ib.bg_color = col.darkened(0.1)
-		ib.set_corner_radius_all(8)
-		ib.border_color = col.lightened(0.3)
-		ib.border_width_top = 2
-		draw_style_box(ib, Rect2(Vector2(12, 8), size - Vector2(24, 30)))
+		ItemIcons.draw(self, id, Rect2(Vector2(10, 4), size - Vector2(20, 24)))
 		var f := ThemeDB.fallback_font
 		var nm := DB.item_name(id)
 		if nm.length() > 9:

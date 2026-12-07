@@ -6,13 +6,13 @@ extends Camera3D
 ## Publica a posição do jogador no global de shader `mdw_focus` (janela de visão).
 
 @export var yaw_deg: float = 45.0
-@export var pitch_deg: float = 40.0
-@export var distance: float = 13.5          ## medido na tela: jogador ≈ 1/7 da altura (720p)
+@export var pitch_deg: float = 21.0
+@export var distance: float = 12.0          ## referência do proprietário: jogador ≈ 1/6 da altura, céu no fundo
 @export var min_distance: float = 8.0
-@export var max_distance: float = 22.0
+@export var max_distance: float = 18.0
 @export var follow_speed: float = 5.0
 @export var zoom_speed: float = 8.0
-@export var look_height: float = 0.9
+@export var look_height: float = 1.8
 
 var target: Node3D = null
 var _focus: Vector3 = Vector3.ZERO
@@ -23,9 +23,9 @@ var _pinch_dist0: float = 0.0
 
 
 func _ready() -> void:
-	fov = 40.0
+	fov = 52.0
 	near = 0.5
-	far = 95.0
+	far = 140.0
 	_dist_target = distance
 	if target:
 		_focus = target.global_position

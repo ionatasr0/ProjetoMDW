@@ -1012,6 +1012,15 @@ func test_inventario_menu() -> void:
 	check(inv.discard_selected() and Game.inventory.count("garrafa_vazia") == n_before - 1, "botão Descartar remove 1")
 	inv.close()
 	check(not inv.visible, "inventário fecha")
+	var sem_icone := 0
+	for id: String in DB.items:
+		if ItemIcons.shape_of(id) == "":
+			sem_icone += 1
+	check(sem_icone == 0, "todo item tem forma de ícone")
+	Game.inventory.add("bandagem", 1)
+	var n_band := Game.inventory.count("bandagem")
+	Game.survival.health = 50.0
+	check(hud.quick_heal() and Game.inventory.count("bandagem") == n_band - 1, "botão CURAR usa a bandagem da mochila")
 	scene.queue_free()
 	await get_tree().process_frame
 	# menu inicial

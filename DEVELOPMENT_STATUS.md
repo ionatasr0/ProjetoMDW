@@ -107,3 +107,8 @@ fabricação, restauração de máquinas, missões, enigmas de circuito, assenta
 ## 2026-12-07 — Inventário clicável + menu de início
 - Inventário em grade tocável com ações (`InventoryPanel`). Menu inicial com lobby 3D é a cena principal (`scenes/menus/menu_inicial.tscn`).
 - Testes: 525/0. Próximo (com ordem): visual e HUD no estilo de `assets/concept/referencia_hud_rua.png`.
+
+## 2026-12-07 — Visual da referência v1
+- Câmera baixa (FOV 52°, 21°, 12 m) com céu tropical; cidade de fundo + mar (`horizonte.glb`, ~38 mil vértices, 2 malhas, sem sombra).
+- Ícones vetoriais para todos os itens (hotbar e mochila); botões redondos com ícone; botão CURAR com contador.
+- Testes 527/0. Não medido no celular.

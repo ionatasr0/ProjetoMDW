@@ -32,14 +32,16 @@ LAB 04 (Combate) concluído: `scripts/combat/` (CombatLogic, Enemy com IA de est
 inimigos `assets/models/inimigos/`. Testes que não são de combate rodam com `EnemySpawner.enabled = false`.
 Próximo combinado: gerar APK depois que o proprietário conectar o Google Drive.
 Menu inicial com lobby (`scenes/menus/menu_inicial.tscn`, cena principal; jogo em `cena_teste.tscn`) e inventário clicável
-(`scripts/ui/inventory_panel.gd`). Próximo pedido: visual/HUD como `assets/concept/referencia_hud_rua.png`.
+(`scripts/ui/inventory_panel.gd`). Visual v1 da referência: câmera baixa, céu, `tools/godot/build_horizonte.gd` → `assets/models/cena_teste/horizonte.glb`,
+ícones `scripts/ui/item_icons.gd` (TEMPORÁRIO), botões com ícone e CURAR (`hud.quick_heal`).
 **Proprietário pediu: sem APK por enquanto → commits com `[skip ci]`.** Assets por script no Godot: `tools/godot/*.gd`.
 
 ## DIREÇÃO DE ARTE OFICIAL (obrigatória)
 
 - **3D estilizado pintado à mão (hand-painted)**, cores quentes, sol tropical, cidade colonial nordestina
   **FICTÍCIA** abandonada (nada de nomes/brasões reais), vegetação tomando os prédios. Substitui pixelado/low-poly chapado.
-- **Câmera isométrica média**: FOV 40°, inclinação 40°, giro 45°, distância 13,5 m (8–22 por pinça) — `camera_rig.gd`.
+- **Câmera como a referência do proprietário** (`assets/concept/referencia_hud_rua.png`): FOV 52°, inclinação 21°, giro 45°,
+  distância 12 m (8–18 por pinça), mira a 1,8 m — `camera_rig.gd`. Céu procedural + cidade de fundo `horizonte.glb`.
   Objetos entre câmera e jogador: pontilhados via `shaders/see_through.gdshaderinc` (global `mdw_focus`).
 - HUD: estética própria inspirada na referência; FPS sempre visível no topo. Cidade fictícia: "Vila do Trapiche".
 - Visual final = **modelos GLB** estilizados, CC0 ou originais, sempre registrados em `ASSET_MANIFEST.md`.
@@ -48,7 +50,8 @@ Menu inicial com lobby (`scenes/menus/menu_inicial.tscn`, cena principal; jogo e
 - Cenário estático: iluminação **pré-calculada** (lightmap do Cycles, prefixo `BK_`) + shader `baked_lit`;
   vegetação `VG_` com shader `foliage`; colisões `*-colonly`; personagens com luz direcional sem sombra + sombra-mancha.
 - **Orion**: caixa retrô voadora (monitor antigo) com tela de rosto laranja (`orion_face.gdshader` na malha `Tela`).
-  **Sem rodas, sem braços, sem pernas.**
+  **Sem rodas, sem braços, sem pernas** (confirmado de novo: continua flutuante, mesmo a referência mostrando rodas).
+- Nomes reais de cidade (ex.: Ilhéus) só quando a região existir no jogo; Vila do Trapiche segue fictícia.
 - Celular de referência: Samsung Galaxy M34 (Exynos 1280, Mali-G68, Vulkan). Meta 30 FPS estáveis;
   escala 3D padrão 0.75. Dois APKs: Compatibility e Mobile.
 

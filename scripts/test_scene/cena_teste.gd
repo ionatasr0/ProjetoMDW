@@ -62,6 +62,7 @@ func _ready() -> void:
 	camera.make_current()
 	player.camera = camera
 	_build_debris()
+	_build_horizon()
 	_build_ui()
 	orion_ctl = OrionController.new()
 	orion_ctl.name = "OrionCtl"
@@ -97,8 +98,19 @@ func get_player() -> PlayerController:
 func _setup_environment() -> void:
 	var we := WorldEnvironment.new()
 	var e := Environment.new()
-	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color(0.86, 0.76, 0.62)
+	# Céu tropical (a câmera mais baixa mostra o horizonte, como na referência do proprietário).
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.22, 0.5, 0.86)
+	sky_mat.sky_horizon_color = Color(0.78, 0.86, 0.93)
+	sky_mat.sky_curve = 0.12
+	sky_mat.ground_bottom_color = Color(0.45, 0.42, 0.36)
+	sky_mat.ground_horizon_color = Color(0.78, 0.84, 0.88)
+	sky_mat.sun_angle_max = 8.0
+	var sky := Sky.new()
+	sky.sky_material = sky_mat
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
+	e.background_mode = Environment.BG_SKY
+	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.6, 0.66, 0.8)
 	e.ambient_light_energy = 0.55
@@ -116,9 +128,9 @@ func _setup_environment() -> void:
 	e.adjustment_contrast = 1.1
 	e.adjustment_saturation = 1.08
 	e.fog_enabled = true
-	e.fog_light_color = Color(0.93, 0.78, 0.6)
+	e.fog_light_color = Color(0.74, 0.82, 0.9)
 	e.fog_light_energy = 1.0
-	e.fog_density = 0.0075
+	e.fog_density = 0.0055
 	e.fog_sun_scatter = 0.15
 	e.fog_sky_affect = 0.0
 	we.environment = e
@@ -184,6 +196,16 @@ func _build_enemies() -> void:
 		{"id": "brutamontes_beco", "type": "brutamontes", "pos": Vector3(-27, 0.2, 5.0)},
 	]
 	add_child(spawner)
+
+
+## Cidade ao fundo e mar (assets/models/cena_teste/horizonte.glb): só cenário, sem colisão nem sombra.
+func _build_horizon() -> void:
+	var h: Node3D = (load("res://assets/models/cena_teste/horizonte.glb") as PackedScene).instantiate()
+	h.name = "Horizonte"
+	add_child(h)
+	Stylize.apply_tree(h, 0.12, 0.0)
+	for m in h.find_children("*", "MeshInstance3D", true, false):
+		(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## Entulho e poças: rua abandonada há anos (assets/models/props/entulho.glb).

@@ -69,3 +69,6 @@ python tools/blender/build_cena_teste.py   # ~5 min (bake Cycles CPU, 4 núcleos
 python tools/blender/build_personagens.py
 godot --headless --path . --import
 ```
+
+| assets/models/cena_teste/horizonte.glb | Cidade de fundo (casarões, igreja fictícia, coqueiros, postes, mar) | Original, gerado por `tools/godot/build_horizonte.gd` | IN LABS |
+| scripts/ui/item_icons.gd | Ícones vetoriais dos itens (desenhados em código, TEMPORÁRIO) | Original | IN LABS |

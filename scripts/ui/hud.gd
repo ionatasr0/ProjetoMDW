@@ -33,6 +33,8 @@ var _orion_timer: float = 0.0
 var _use_btn: RoundButton
 var _use_hint: Label
 var _hotbar: Hotbar
+var _heal_btn: RoundButton
+const HEAL_ITEMS: Array[String] = ["kit_medico", "bandagem", "analgesico"]
 var _minimap: Minimap
 var _window: PanelContainer
 var _window_title: Label
@@ -72,7 +74,10 @@ func _ready() -> void:
 	Events.quest_updated.connect(func(_q: String) -> void: refresh_quest())
 	Events.quest_started.connect(func(_q: String) -> void: refresh_quest())
 	Events.quest_completed.connect(func(_q: String) -> void: refresh_quest())
-	Events.inventory_changed.connect(func() -> void: _hotbar.queue_redraw())
+	Events.inventory_changed.connect(func() -> void:
+		_hotbar.queue_redraw()
+		_refresh_action_icons())
+	Events.equipment_changed.connect(_refresh_action_icons)
 	refresh_quest()
 
 
@@ -186,6 +191,7 @@ func _build_bottom() -> void:
 	add_child(_hotbar)
 	_use_btn = RoundButton.new()
 	_use_btn.text = "USAR"
+	_use_btn.icon = "use"
 	_use_btn.accent = GOLD
 	_place_br(_use_btn, Vector2(-250, -260), 118)
 	_use_btn.pressed.connect(func() -> void: interact_pressed.emit())
@@ -199,6 +205,7 @@ func _build_bottom() -> void:
 	add_child(_use_hint)
 	var run := RoundButton.new()
 	run.text = "CORRER"
+	run.icon = "run"
 	_place_br(run, Vector2(-270, -114), 96)
 	run.button_down.connect(func() -> void:
 		if player:
@@ -295,6 +302,7 @@ func _build_orion() -> void:
 	add_child(puzzle)
 	_attack_btn = RoundButton.new()
 	_attack_btn.text = "ATACAR"
+	_attack_btn.icon = "aim"
 	_attack_btn.accent = Color(0.95, 0.4, 0.3)
 	_place_br(_attack_btn, Vector2(-134, -148), 122)
 	_attack_btn.pressed.connect(func() -> void:
@@ -302,10 +310,18 @@ func _build_orion() -> void:
 			combat.attack())
 	_dodge_btn = RoundButton.new()
 	_dodge_btn.text = "ESQUIVA"
+	_dodge_btn.icon = "dodge"
 	_place_br(_dodge_btn, Vector2(-378, -122), 90)
 	_dodge_btn.pressed.connect(func() -> void:
 		if combat:
 			combat.dodge())
+	_heal_btn = RoundButton.new()
+	_heal_btn.text = "CURAR"
+	_heal_btn.icon = "item:kit_medico"
+	_heal_btn.accent = Color(0.95, 0.5, 0.45)
+	_place_br(_heal_btn, Vector2(-120, -300), 84)
+	_heal_btn.pressed.connect(quick_heal)
+	_refresh_action_icons()
 	_damage_flash = ColorRect.new()
 	_damage_flash.color = Color(0.8, 0.05, 0.02, 0.0)
 	_damage_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -773,12 +789,43 @@ class MenuIcon extends Control:
 		draw_string(f, Vector2(0, 78), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 15, Color(1, 0.95, 0.84))
 
 
+
+## Kit rápido: usa o melhor item de cura da mochila (kit médico > bandagem > analgésico).
+func quick_heal() -> bool:
+	for id in HEAL_ITEMS:
+		if Game.inventory.count(id) > 0:
+			return Game.use_item(id)
+	toast("Sem itens de cura na mochila")
+	return false
+
+
+## Ícone do botão de ataque = arma equipada (ou mira); contador do kit rápido.
+func _refresh_action_icons() -> void:
+	if _attack_btn:
+		var w := Game.equipped_id("melee")
+		_attack_btn.icon = ("item:" + w) if w != "" else "aim"
+		_attack_btn.queue_redraw()
+	if _heal_btn:
+		var n := 0
+		var best := ""
+		for id in HEAL_ITEMS:
+			n += Game.inventory.count(id)
+			if best == "" and Game.inventory.count(id) > 0:
+				best = id
+		_heal_btn.badge = str(n)
+		_heal_btn.icon = "item:" + (best if best != "" else "kit_medico")
+		_heal_btn.disabled_look = n == 0
+		_heal_btn.queue_redraw()
+
+
 class RoundButton extends Control:
 	signal pressed
 	signal button_down
 	signal button_up
 	var text: String = ""
 	var accent: Color = Color(0.9, 0.9, 0.9)
+	var icon: String = ""              ## "use", "run", "dodge", "aim", "item:<id>"; vazio = só texto
+	var badge: String = ""             ## contador no canto (ex.: kits)
 	var disabled_look: bool = false:
 		set(v):
 			disabled_look = v
@@ -806,7 +853,42 @@ class RoundButton extends Control:
 		draw_circle(c, r, Color(0.08, 0.07, 0.06, 0.75 if not _down else 0.9))
 		draw_arc(c, r, 0, TAU, 48, Color(accent, a), 3.0, true)
 		var f := get_theme_default_font()
-		draw_string(f, Vector2(0, c.y + 7), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, Color(accent, a))
+		if icon == "":
+			draw_string(f, Vector2(0, c.y + 7), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, Color(accent, a))
+		else:
+			_draw_icon(c, r * 0.55, Color(accent, a))
+			draw_string(f, Vector2(0, c.y + r * 0.8), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(accent, a))
+		if badge != "":
+			draw_circle(c + Vector2(r * 0.72, r * 0.62), 13, Color(0.08, 0.07, 0.06, 0.95))
+			draw_string(f, c + Vector2(r * 0.72 - 13, r * 0.62 + 6), badge, HORIZONTAL_ALIGNMENT_CENTER, 26, 16, Color.WHITE)
+
+	func _draw_icon(c: Vector2, s: float, col: Color) -> void:
+		var w := maxf(3.0, s * 0.16)
+		if icon.begins_with("item:"):
+			ItemIcons.draw(self, icon.substr(5), Rect2(c - Vector2(s, s * 1.15), Vector2(s * 2, s * 2)))
+			return
+		match icon:
+			"use":   # mão aberta
+				draw_circle(c + Vector2(0, s * 0.25), s * 0.45, col)
+				for i in 4:
+					var x := (i - 1.5) * s * 0.26
+					draw_line(c + Vector2(x, 0), c + Vector2(x * 1.15, -s * 0.85), col, w, true)
+				draw_line(c + Vector2(-s * 0.35, s * 0.2), c + Vector2(-s * 0.8, -s * 0.15), col, w, true)
+			"run":   # bonequinho correndo
+				draw_circle(c + Vector2(s * 0.25, -s * 0.75), s * 0.17, col)
+				draw_line(c + Vector2(s * 0.15, -s * 0.5), c + Vector2(-s * 0.1, s * 0.15), col, w, true)
+				draw_polyline(PackedVector2Array([c + Vector2(-s * 0.1, s * 0.15), c + Vector2(s * 0.3, s * 0.45), c + Vector2(s * 0.2, s * 0.9)]), col, w, true)
+				draw_polyline(PackedVector2Array([c + Vector2(-s * 0.1, s * 0.15), c + Vector2(-s * 0.35, s * 0.5), c + Vector2(-s * 0.75, s * 0.55)]), col, w, true)
+				draw_polyline(PackedVector2Array([c + Vector2(-s * 0.6, -s * 0.2), c + Vector2(-s * 0.15, -s * 0.4), c + Vector2(s * 0.4, -s * 0.05)]), col, w, true)
+			"dodge": # seta curva
+				draw_arc(c, s * 0.7, PI * 0.15, PI * 1.25, 18, col, w, true)
+				var tip := c + Vector2(cos(PI * 1.25), sin(PI * 1.25)) * s * 0.7
+				draw_colored_polygon(PackedVector2Array([tip + Vector2(-s * 0.35, 0), tip + Vector2(s * 0.15, -s * 0.3), tip + Vector2(s * 0.1, s * 0.25)]), col)
+			"aim":   # mira
+				draw_arc(c, s * 0.7, 0, TAU, 32, col, w * 0.7, true)
+				for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+					draw_line(c + d * s * 0.35, c + d * s * 1.0, col, w * 0.7, true)
+				draw_circle(c, w * 0.6, col)
 
 
 class Hotbar extends Control:
@@ -830,14 +912,7 @@ class Hotbar extends Control:
 			if i < items.size():
 				var it: Dictionary = items[i]
 				var d: Dictionary = DB.items.get(str(it["id"]), {})
-				var col := Color.from_string(str(d.get("color", "#cccccc")), Color(0.8, 0.8, 0.8))
-				var ib := StyleBoxFlat.new()
-				ib.bg_color = col.darkened(0.15)
-				ib.set_corner_radius_all(10)
-				ib.border_color = col.lightened(0.3)
-				ib.border_width_top = 2
-				ib.anti_aliasing = true
-				draw_style_box(ib, Rect2(r.position + Vector2(14, 9), Vector2(r.size.x - 28, r.size.y - 34)))
+				ItemIcons.draw(self, str(it["id"]), Rect2(r.position + Vector2(10, 5), Vector2(r.size.x - 20, r.size.y - 26)))
 				var nm := str(d.get("name", it["id"]))
 				if nm.length() > 9:
 					nm = nm.split(" ")[0].left(9)
