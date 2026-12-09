@@ -49,7 +49,14 @@ configs `aim_assist`, `vibration`, `damage_numbers`. Complemento: `Enemy._show_t
 Estudo de combate/mapa/base: `docs/estudo_referencias.md` (setores 64 m, 5×5 carregados, 3×3 ativos).
 **Direção nova (2026-12-08): mundo semiaberto estilo Genshin/Diablo/Dota** — ver `docs/direcao_mundo_semiaberto.md`
 (1 bairro de Maceió ~0,5 km² em setores; QWER, níveis/talentos, loot com raridade, masmorras, facções).
-Próximo: bloco 1 "Mundo em setores" — só com ordem.
+**Bloco 1 "Mundo em setores" FEITO (2026-12-09)**: `data/world/bairro_trapiche.json` → `BairroLayout` (planta, sem cena) →
+`SectorBuilder` (malha por setor, `baked_lit` com `vertex_lit`, TEMPORÁRIO) → `WorldStreamer` (nó "Bairro" na cena de teste;
+5×5 carregados, 3×3 com inimigos, teto 16; `WorldStreamer.enabled`). `EnemySpawner.respawn_days`. HUD: `set_region`, `map_provider`.
+Câmera: `look_ahead`, `occluded` (+17° e global `mdw_see_boost`), `in_combat` (+3 m), `cam_fade` no `baked_lit`.
+Combate: `Enemy._tokens`/`max_attackers()` (dificuldade `attackers`) e estado "cercar"; especiais `lunge`/`charge` (`_try_special`,
+faixa `_lane`); `armor_front`; `PlayerCombat.focus_target` (anel). **Animações**: `ual_anims.res` está QUEBRADA (chaves todas iguais);
+`CharAnims` descarta animação parada e monta Soco/Esquiva/Dano/Morte/Sprint por chaves sobre o Idle do GLB.
+Capturador: `--horda`, `--anim=Nome@t`. Próximo: bloco 2 (níveis/talentos + QWER) — só com ordem.
 A ordem confirma Ilhéus e Maceió como cidades reais do mapa (Fase C).
 **Proprietário pediu: sem APK por enquanto → commits com `[skip ci]`.** Assets por script no Godot: `tools/godot/*.gd`.
 
@@ -99,7 +106,8 @@ scripts/npc         DialogueRunner, OrionFollower
 scripts/orion       OrionBrain (lógica local, gancho de IA opcional), Scannable, OrionController (análise/controle)
 scripts/ui          + OrionTablet, PuzzlePanel (LAB 03), CraftingPanel (LAB 05)
 scripts/combat      CombatLogic, Enemy, EnemySpawner, PlayerCombat (LAB 04)
-scripts/world       BlobShadow, DebrisScatter, Stylize, CharAnims
+scripts/world       BlobShadow, DebrisScatter, Stylize, CharAnims, BairroLayout, SectorBuilder, WorldStreamer
+data/world          planta do bairro (ruas, pontos de interesse, hordas)
 scripts/ui          VirtualJoystick, PerfPanel, InventoryPanel
 scripts/menus       MenuInicial (lobby)
 scenes/menus        menu_inicial.tscn (cena principal)
@@ -140,7 +148,7 @@ Sempre use `timeout`: se um script falhar ao carregar, o executor não chama `qu
 - Sistemas de jogo = `RefCounted` sem dependência de cena; comunicação por `Events`.
 - Nada de lógica duplicada por item: tudo vem dos dados.
 - Arte e áudio provisórios devem ser originais (ou CC0) e registrados em `ASSET_MANIFEST.md`.
-- Branch de desenvolvimento: a indicada pelo ambiente a cada sessão (última: `ccr-8cc94732-wp5bxw`, continuada no LAB 03; anterior: `ccr-7585f0b1-sgjwjh`).
+- Branch de desenvolvimento: `ccr-8cc94732-wp5bxw` (série principal; a `labs/astra-world-expansion` é do outro assistente). Anterior: `ccr-7585f0b1-sgjwjh`.
 - Commits terminam com as linhas de coautoria indicadas pelo ambiente; não citar ID de modelo em arquivos.
 
 ## Limitações do ambiente de nuvem

@@ -17,6 +17,7 @@ func _ready() -> void:
 		test_machine_repair, test_quests, test_settlement, test_party, test_dialogue,
 		test_save_roundtrip, test_save_corruption, test_puzzles_solvable, test_regions_layout,
 		test_cena_teste, test_missao_mercado, test_orion_brain, test_orion_cena, test_abandono_visual, test_fabricacao, test_combate, test_inventario_menu, test_combate2,
+		test_mundo_setores, test_camera_visao, test_combate3, test_animacoes,
 	]
 	for s in suites:
 		_current = s.get_method()
@@ -1215,3 +1216,237 @@ func test_combate2() -> void:
 	scene.queue_free()
 	await get_tree().process_frame
 	EnemySpawner.enabled = true
+
+
+# ------------------------------------------------------------------ mundo semiaberto (bloco 1)
+
+func test_mundo_setores() -> void:
+	var l := BairroLayout.load_default()
+	check(l.buildings.size() > 500, "bairro com casario (%d prédios)" % l.buildings.size())
+	check(l.pois.size() >= 5, "pontos de interesse no bairro (%d)" % l.pois.size())
+	eq(l.bounds.size.x, 704.0, "bairro de 11 setores de 64 m (~0,5 km²)")
+	var l2 := BairroLayout.load_default()
+	eq(l2.buildings.size(), l.buildings.size(), "mesma semente → mesmo bairro")
+	var bad := 0
+	for b: Dictionary in l.buildings:
+		var r: Rect2 = b["rect"]
+		if r.intersects(l.core):
+			bad += 1
+		for st: Dictionary in l.streets:
+			if r.grow(-0.05).intersects(st["rect"] as Rect2):
+				bad += 1
+	eq(bad, 0, "nenhum prédio em cima da rua ou da Vila do Trapiche")
+	eq(l.sector_of(Vector3(31, 0, -31)), Vector2i(0, 0), "setor central")
+	eq(l.sector_of(Vector3(33, 0, 0)), Vector2i(1, 0), "setor leste")
+	check(l.enemies_in(Vector2i.ZERO).is_empty(), "setor central usa os inimigos da cena feita à mão")
+	check(not l.enemies_in(Vector2i(2, 1)).is_empty(), "setores de fora têm hordas")
+	eq(l.street_name_at(Vector3(60, 0, 0.5)), "Avenida do Trapiche", "nome da rua sob o Caio")
+	# cena com o bairro carregando em volta
+	EnemySpawner.enabled = false
+	Game.new_game("sobrevivente")
+	var scene: Node = (load("res://scenes/test/cena_teste.tscn") as PackedScene).instantiate()
+	get_tree().root.add_child(scene)
+	for i in 3:
+		await get_tree().physics_frame
+	var st: WorldStreamer = scene.get_node("Bairro")
+	check(st != null, "WorldStreamer na cena")
+	check(st.loaded.size() >= 9, "anel 3×3 montado na hora (%d)" % st.loaded.size())
+	for i in 30:
+		await get_tree().process_frame
+	eq(st.loaded.size(), 25, "5×5 setores montados (um por quadro)")
+	var player: PlayerController = scene.get_node("Jogador")
+	# chão de verdade fora da cena feita à mão: o Caio anda pela avenida até o setor vizinho
+	player.global_position = Vector3(40, 0.5, 0)
+	for i in 40:
+		await get_tree().physics_frame
+	check(player.is_on_floor() and player.global_position.y > -0.2, "chão no setor vizinho (y=%.2f)" % player.global_position.y)
+	var space := player.get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(Vector3(40, 5, 5), Vector3(40, -2, 5))
+	var hit := space.intersect_ray(q)
+	check(not hit.is_empty() and absf((hit["position"] as Vector3).y - 0.15) < 0.02, "calçada da avenida continua na mesma altura (0,15)")
+	# prédio sólido
+	var b0: Dictionary = l.buildings_in(Vector2i(1, 0))[0]
+	var c0: Vector2 = (b0["rect"] as Rect2).get_center()
+	var q2 := PhysicsRayQueryParameters3D.create(Vector3(c0.x, 30, c0.y), Vector3(c0.x, -1, c0.y))
+	var h2 := space.intersect_ray(q2)
+	check(not h2.is_empty() and (h2["position"] as Vector3).y > 2.0, "prédio gerado tem colisão")
+	# andar para longe descarrega e carrega sem tela de carregamento
+	player.global_position = Vector3(64 * 3, 0.5, 0)
+	for i in 40:
+		await get_tree().process_frame
+	check(st.current == Vector2i(3, 0), "setor atual acompanha o Caio")
+	check(not st.loaded.has(Vector2i(-1, 0)), "setor longe foi descarregado")
+	var all_in := true
+	for dx in range(-2, 3):
+		for dz in range(-2, 3):
+			all_in = all_in and st.loaded.has(Vector2i(3 + dx, dz))
+	check(all_in and st.loaded.size() <= 35, "5×5 em volta montados (+ folga na divisa: %d)" % st.loaded.size())
+	check(Game.world.get("setores_vistos", []).has("3,0"), "setor visitado registrado para o mapa")
+	var feats: Array = st.map_features(player.global_position, 60.0)
+	check(feats.size() > 10, "minimapa recebe ruas e quadras do bairro")
+	var mesh := (st.loaded[Vector2i(3, 0)] as Node).get_node("Malha") as MeshInstance3D
+	check(mesh.mesh.get_surface_count() <= 12, "setor combinado por material (%d superfícies)" % mesh.mesh.get_surface_count())
+	scene.queue_free()
+	await get_tree().process_frame
+
+
+func test_camera_visao() -> void:
+	EnemySpawner.enabled = false
+	Game.new_game("sobrevivente")
+	var scene: Node = (load("res://scenes/test/cena_teste.tscn") as PackedScene).instantiate()
+	get_tree().root.add_child(scene)
+	for i in 3:
+		await get_tree().physics_frame
+	var cam: CameraRig = scene.get_node("Camera")
+	var player: PlayerController = scene.get_node("Jogador")
+	check(cam.far >= 200.0, "câmera vê o bairro até a névoa")
+	# prédio colado atrás do Caio (entre ele e a câmera): a câmera sobe
+	var wall := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(6, 8, 6)
+	cs.shape = bs
+	wall.add_child(cs)
+	scene.add_child(wall)
+	player.global_position = Vector3(0, 0.1, 0)
+	cam.snap()
+	var back := (cam.global_position - player.global_position)
+	back.y = 0.0
+	wall.global_position = player.global_position + back.normalized() * 5.0 + Vector3(0, 4, 0)
+	for i in 40:
+		await get_tree().process_frame
+	check(cam.occluded, "câmera percebe o prédio tapando o Caio")
+	check(cam.current_pitch() > cam.pitch_deg + 5.0, "câmera sobe para olhar por cima (%.0f°)" % cam.current_pitch())
+	wall.queue_free()
+	for i in 4:
+		await get_tree().physics_frame
+	for i in 120:
+		await get_tree().process_frame
+	check(not cam.occluded, "liberou: volta ao normal")
+	# combate: inimigo alerta perto → afasta a câmera
+	var d0 := cam.distance
+	var e := Enemy.create("silente", player.global_position + Vector3(3, 0, 0))
+	scene.add_child(e)
+	e.process_mode = Node.PROCESS_MODE_DISABLED
+	await get_tree().physics_frame
+	e.state = "perseguicao"
+	for i in 90:
+		await get_tree().process_frame
+	check(cam.in_combat and cam.distance > d0 + 1.0, "briga por perto: enquadra mais (%.1f → %.1f m)" % [d0, cam.distance])
+	scene.queue_free()
+	await get_tree().process_frame
+
+
+func test_combate3() -> void:
+	EnemySpawner.enabled = false
+	Game.new_game("sobrevivente")
+	var scene: Node = (load("res://scenes/test/cena_teste.tscn") as PackedScene).instantiate()
+	get_tree().root.add_child(scene)
+	for i in 3:
+		await get_tree().physics_frame
+	var player: PlayerController = scene.get_node("Jogador")
+	var combat: PlayerCombat = scene.get_node("Combate")
+	player.global_position = Vector3(-2, 0.1, 0.5)
+	await get_tree().physics_frame
+	# vez de atacar: na horda, só 2 batem ao mesmo tempo (Sobrevivente); os outros cercam
+	Enemy._tokens.clear()
+	var horde: Array = []
+	for i in 5:
+		var a := TAU * i / 5.0
+		var e := Enemy.create("silente", player.global_position + Vector3(cos(a), 0, sin(a)) * 1.3)
+		scene.add_child(e)
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+		e.target = player
+		horde.append(e)
+	await get_tree().physics_frame
+	eq(Enemy.max_attackers(), 2, "Sobrevivente: 2 atacantes por vez")
+	for e: Enemy in horde:
+		e.state = "perseguicao"
+		e.last_seen = player.global_position
+	for e: Enemy in horde:
+		e.think()
+	var attacking := horde.filter(func(x: Enemy) -> bool: return x.state == "ataque").size()
+	var circling := horde.filter(func(x: Enemy) -> bool: return x.state == "cercar").size()
+	eq(attacking, 2, "só dois atacam")
+	eq(circling, 3, "três cercam esperando a vez")
+	(horde[0] as Enemy if (horde[0] as Enemy).state == "ataque" else horde.filter(func(x: Enemy) -> bool: return x.state == "ataque")[0] as Enemy).take_hit(9999.0, player.global_position)
+	var waiting: Enemy = horde.filter(func(x: Enemy) -> bool: return x.state == "cercar")[0]
+	waiting.think()
+	check(waiting.state == "perseguicao" or waiting.state == "ataque", "um atacante caiu: quem cercava ganha a vez")
+	for e: Enemy in horde:
+		e.queue_free()
+	await get_tree().physics_frame
+	Enemy._tokens.clear()
+	# casca-grossa: crosta na frente reduz o dano; pelas costas não
+	var b := Enemy.create("brutamontes", player.global_position + Vector3(3, 0, 0))
+	scene.add_child(b)
+	b.process_mode = Node.PROCESS_MODE_DISABLED
+	await get_tree().physics_frame
+	b._face(player.global_position)
+	var h0 := b.hp
+	b.take_hit(20.0, player.global_position)
+	var front := h0 - b.hp
+	var h1 := b.hp
+	b.take_hit(20.0, b.global_position + (b.global_position - player.global_position))
+	var back := h1 - b.hp
+	check(front < back * 0.6, "crosta: frente %.0f × costas %.0f" % [front, back])
+	# investida com aviso no chão; bater na parede deixa tonto
+	b.process_mode = Node.PROCESS_MODE_INHERIT
+	b.target = player
+	b._special_cd = 0.0
+	b._stagger_t = 0.0
+	b.global_position = player.global_position + Vector3(8, 0, 0)
+	await get_tree().physics_frame
+	check(b._try_special(player.global_position, 8.0), "casca-grossa começa a investida de longe")
+	check(b.telegraphing and b._lane != null and b._lane.visible, "faixa de aviso no chão antes da investida")
+	combat.invulnerable_t = 5.0
+	await get_tree().create_timer(Enemy.CHARGE_WINDUP + 0.1).timeout
+	check(b.is_rushing() or b.global_position.distance_to(player.global_position) < 6.0, "investiu na direção do Caio")
+	b.queue_free()
+	# bote do corredor
+	var c := Enemy.create("corredor", player.global_position + Vector3(4, 0, 0))
+	scene.add_child(c)
+	c.target = player
+	await get_tree().physics_frame
+	c._special_cd = 0.0
+	check(c._try_special(player.global_position, 4.0), "corredor dá o bote de média distância")
+	c.queue_free()
+	# alvo marcado: anel no chão sob o inimigo mais perto
+	var t := Enemy.create("silente", player.global_position + player.facing() * 2.0)
+	scene.add_child(t)
+	t.process_mode = Node.PROCESS_MODE_DISABLED
+	await get_tree().physics_frame
+	combat._focus_t = 0.0
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(combat.focus_target == t and combat._ring != null and combat._ring.visible, "anel de alvo no inimigo mais perto")
+	check(t._bar.visible, "barra de vida do alvo à mostra")
+	t.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	combat._focus_t = 0.0
+	await get_tree().process_frame
+	check(combat._ring == null or not combat._ring.visible, "sem inimigo perto: anel some")
+	# hordas voltam no dia seguinte (setores do bairro)
+	var sp := EnemySpawner.new()
+	sp.area_key = "setor_teste"
+	sp.respawn_days = 1
+	sp._record_death("x1")
+	check(sp.is_dead_id("x1"), "morto continua morto no mesmo dia")
+	Game.day += 1
+	check(not sp.is_dead_id("x1"), "no dia seguinte a horda volta")
+	sp.free()
+	scene.queue_free()
+	await get_tree().process_frame
+
+
+func test_animacoes() -> void:
+	for path: String in ["res://assets/models/personagens/caio.glb", "res://assets/models/inimigos/silente.glb", "res://assets/models/inimigos/saqueador.glb"]:
+		var m: Node3D = (load(path) as PackedScene).instantiate()
+		check(CharAnims.apply(m), "animações aplicadas: " + path.get_file())
+		var ap := m.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		for an: String in ["Idle", "Walk", "Run", "Sprint", "Soco", "Esquiva", "Dano", "Morte"]:
+			check(ap.has_animation(an), "%s tem %s" % [path.get_file(), an])
+			if ap.has_animation(an):
+				check(not CharAnims._is_static(ap.get_animation(an)), "%s: %s mexe de verdade (não é pose T parada)" % [path.get_file(), an])
+		m.free()

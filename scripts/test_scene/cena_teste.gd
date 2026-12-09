@@ -33,6 +33,8 @@ var orion_ctl: OrionController
 var debris: DebrisScatter
 var combat: PlayerCombat
 var spawner: EnemySpawner
+var streamer: WorldStreamer
+var horizon: Node3D
 
 
 func _ready() -> void:
@@ -63,6 +65,7 @@ func _ready() -> void:
 	player.camera = camera
 	_build_debris()
 	_build_horizon()
+	_build_world()
 	_build_street_props()
 	_build_ui()
 	orion_ctl = OrionController.new()
@@ -156,6 +159,7 @@ func _apply_materials(root: Node) -> void:
 			for s in mi.mesh.get_surface_count():
 				var bm := _baked_material(mi.mesh.surface_get_material(s), lm)
 				bm.set_shader_parameter("occluder", nm != "BK_Chao")  # chão nunca some
+				bm.set_shader_parameter("cam_fade", 0.0 if nm == "BK_Chao" else 4.5)  # coqueiro/quina colada na câmera some
 				mi.set_surface_override_material(s, bm)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		elif nm.begins_with("LUZ_"):
@@ -203,10 +207,24 @@ func _build_enemies() -> void:
 func _build_horizon() -> void:
 	var h: Node3D = (load("res://assets/models/cena_teste/horizonte.glb") as PackedScene).instantiate()
 	h.name = "Horizonte"
+	horizon = h
 	add_child(h)
 	Stylize.apply_tree(h, 0.12, 0.0)
 	for m in h.find_children("*", "MeshInstance3D", true, false):
 		(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Mundo semiaberto (bloco 1): o bairro em setores de 64 m em volta da Vila do Trapiche, sem tela de carregamento.
+## A cidade de fundo antiga sai (agora as ruas de verdade continuam até o horizonte, atrás da névoa).
+func _build_world() -> void:
+	if not WorldStreamer.enabled:
+		return
+	streamer = WorldStreamer.new()
+	streamer.name = "Bairro"
+	streamer.target = player
+	add_child(streamer)
+	if horizon:
+		horizon.visible = false
 
 
 ## Peças de rua da referência (assets/models/props/rua.glb): barreiras de concreto (com colisão), cones e placa verde.
@@ -345,3 +363,9 @@ func _build_ui() -> void:
 			Settings.data["render_scale"] = v
 			Settings.save_settings())
 	hud.perf = perf
+	if streamer:
+		hud.map_provider = streamer.map_features
+		streamer.area_changed.connect(func(street: String, poi: String) -> void:
+			var t := poi if poi != "" else street
+			if t != "" and t != hud.region_name:
+				hud.set_region(t))

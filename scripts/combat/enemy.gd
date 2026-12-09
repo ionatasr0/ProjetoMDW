@@ -3,6 +3,11 @@ extends CharacterBody3D
 ## Inimigo (LAB 04) com IA de estados: repouso, patrulha, investigação, alerta, perseguição, ataque, recuo, busca.
 ## Percepção: visão (alcance, campo de visão, linha de visão; pior à noite) e audição (Events.noise).
 ## A IA "pensa" a cada 0,2 s (1 s se longe do jogador); o movimento roda por quadro. Dados: enemies.json.
+##
+## Combate em grupo (mundo semiaberto, hordas): só `max_attackers()` inimigos corpo a corpo batem no Caio ao mesmo
+## tempo ("vez de atacar"); os outros CERCAM em volta, rodando e esperando a vez (briga justa e legível).
+## Golpes especiais por tipo (dados): "lunge" (bote do corredor) e "charge" (investida do casca-grossa, com faixa
+## de aviso no chão; se bater numa parede fica tonto e de costas expostas). "armor_front" reduz dano pela frente.
 
 signal died(enemy: Enemy)
 
@@ -55,6 +60,19 @@ const WINDUP_RANGED := 0.4
 var telegraphing: bool = false
 var _warn: Label3D
 const FEELER := 1.3
+const SURROUND_RADIUS := 3.4
+const LUNGE_SPEED := 9.5
+const CHARGE_SPEED := 11.0
+const CHARGE_WINDUP := 0.8
+static var _tokens: Array = []          ## inimigos com a vez de atacar (corpo a corpo)
+var _orbit_sign: float = 1.0
+var _special_cd: float = 2.0
+var _rush_t: float = 0.0                ## bote/investida em curso
+var _rush_v: Vector3 = Vector3.ZERO
+var _rush_kind: String = ""
+var _rush_hit: bool = false
+var _flash_mats: Array = []             ## ShaderMaterials do corpo (brilho no impacto)
+var _lane: MeshInstance3D               ## faixa de aviso da investida
 
 
 static func create(p_type: String, pos: Vector3, p_patrol: Array = [], p_spawn_id: String = "") -> Enemy:
@@ -109,6 +127,14 @@ func _build_model() -> void:
 	if str(def.get("category", "")) == "infectado":
 		_add_glowing_eyes(Color.from_string(str(def.get("eyes", "#9fd8d0")), Color(0.6, 0.9, 0.85)))
 	_rotors = _model.find_child("Rotores", true, false) as Node3D
+	for n: Node in _model.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for si in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(si)
+			if m is ShaderMaterial and (m as ShaderMaterial).shader == Stylize.SHADER:
+				_flash_mats.append(m)
 
 
 ## Olhos que brilham (infectados): duas esferas emissivas presas ao osso da cabeça; o glow do ambiente faz o halo.
@@ -176,6 +202,8 @@ func _set_state(s: String) -> void:
 	if state == s:
 		return
 	var calm := state in ["repouso", "patrulha", "investigacao", "busca", ""]
+	if state == "ataque" and s != "ataque":
+		release_token()
 	state = s
 	_state_t = 0.0
 	if calm and s == "alerta":
@@ -307,15 +335,42 @@ func think() -> void:
 				cover_point = find_cover(tp)
 				if cover_point != null:
 					_set_state("cobertura")
-			if sees and dist <= float(def.get("attack_range", 1.6)) and (not _is_ranged() or _line_clear(tp)):
-				_set_state("ataque")
+			if sees and _try_special(tp, dist):
+				pass
+			elif sees and dist <= float(def.get("attack_range", 1.6)) and (not _is_ranged() or _line_clear(tp)):
+				if _is_ranged() or take_token():
+					_set_state("ataque")
+				else:
+					_set_state("cercar")
+			elif sees and not _is_ranged() and dist <= SURROUND_RADIUS + 1.5 and not has_token() and not _token_free():
+				_set_state("cercar")
 			elif not sees and _state_t > 0.5 and _flat_dist(last_seen) < 1.2:
 				_set_state("busca")
+		"cercar":
+			# espera a vez rodando em volta do Caio, a uma distância segura (dá para ver todos na tela)
+			_speed = walk * 1.5
+			if not sees and _state_t > 1.0:
+				_set_state("busca")
+			elif take_token():
+				_set_state("perseguicao")
+			else:
+				var away := global_position - tp
+				away.y = 0.0
+				if away.length() < 0.1:
+					away = Vector3.BACK
+				if rng.randf() < 0.04:
+					_orbit_sign = -_orbit_sign
+				var ang := atan2(away.x, away.z) + _orbit_sign * 0.55
+				_move_to = tp + Vector3(sin(ang), 0, cos(ang)) * SURROUND_RADIUS
+				if dist > SURROUND_RADIUS + 4.0:
+					_set_state("perseguicao")
 		"ataque":
 			_move_to = null
 			_face(tp)
 			if dist > float(def.get("attack_range", 1.6)) + 0.6 or not sees:
 				_set_state("perseguicao")
+			elif _try_special(tp, dist):
+				pass
 			elif _attack_cd <= 0.0:
 				_attack()
 		"recuo":
@@ -333,6 +388,163 @@ func think() -> void:
 				_set_state("patrulha" if not patrol.is_empty() else "repouso")
 			elif _move_to == null or _flat_dist(_move_to as Vector3) < 0.8:
 				_move_to = last_seen + Vector3(rng.randf_range(-3, 3), 0, rng.randf_range(-3, 3))
+
+
+# ------------------------------------------------------------------ vez de atacar (hordas)
+
+## Quantos batem ao mesmo tempo (dificuldade pode mudar: "attackers").
+static func max_attackers() -> int:
+	return int(Game.difficulty.get("attackers", 2)) if Game else 2
+
+
+static func _clean_tokens() -> void:
+	_tokens = _tokens.filter(func(e: Variant) -> bool:
+		return is_instance_valid(e) and not (e as Enemy).is_dead() and (e as Enemy).is_inside_tree())
+
+
+func has_token() -> bool:
+	return _tokens.has(self)
+
+
+func _token_free() -> bool:
+	_clean_tokens()
+	return _tokens.size() < max_attackers()
+
+
+func take_token() -> bool:
+	if _is_ranged() or flying:
+		return true
+	_clean_tokens()
+	if _tokens.has(self):
+		return true
+	if _tokens.size() >= max_attackers():
+		return false
+	_tokens.append(self)
+	return true
+
+
+func release_token() -> void:
+	_tokens.erase(self)
+
+
+func _exit_tree() -> void:
+	release_token()
+
+
+static func attackers_now() -> int:
+	_clean_tokens()
+	return _tokens.size()
+
+
+# ------------------------------------------------------------------ golpes especiais
+
+## Bote (corredor) e investida (casca-grossa). true = começou um especial.
+func _try_special(tp: Vector3, dist: float) -> bool:
+	if _special_cd > 0.0 or _rush_t > 0.0 or telegraphing or is_staggered() or flying:
+		return false
+	if bool(def.get("charge", false)) and dist >= 5.0 and dist <= 12.0 and _line_clear(tp):
+		_start_rush("charge", tp, CHARGE_WINDUP)
+		return true
+	if bool(def.get("lunge", false)) and dist >= 2.6 and dist <= 5.5 and _line_clear(tp) and take_token():
+		_start_rush("lunge", tp, 0.35)
+		return true
+	return false
+
+
+func _start_rush(kind: String, tp: Vector3, windup: float) -> void:
+	_rush_kind = kind
+	_special_cd = 7.0 if kind == "charge" else 3.5
+	_attack_cd = maxf(_attack_cd, windup + 0.6)
+	_face(tp)
+	_move_to = null
+	telegraphing = true
+	_show_telegraph(windup)
+	var dir := tp - global_position
+	dir.y = 0.0
+	dir = dir.normalized()
+	if kind == "charge":
+		_show_lane(dir, windup)
+	if _model:
+		var tw := create_tween()
+		tw.tween_property(_model, "position", -_forward() * 0.25, windup * 0.9)
+		tw.tween_property(_model, "position", Vector3.ZERO, 0.1)
+	await get_tree().create_timer(windup).timeout
+	telegraphing = false
+	if is_dead() or is_staggered() or not is_inside_tree():
+		_rush_kind = ""
+		return
+	# investida segue em linha reta (dá para desviar); o bote corrige a mira um pouco
+	if kind == "lunge" and target:
+		var d2 := target.global_position - global_position
+		d2.y = 0.0
+		dir = dir.slerp(d2.normalized(), 0.5).normalized()
+	_rush_v = dir * (CHARGE_SPEED if kind == "charge" else LUNGE_SPEED)
+	_rush_t = 1.1 if kind == "charge" else 0.35
+	_rush_hit = false
+	if _anim and _anim.has_animation("Run"):
+		_anim.play("Run", 0.05)
+		_anim.speed_scale = 1.6
+		_action_t = _rush_t
+	AudioManager.play_sfx("hit")
+
+
+## Faixa vermelha no chão mostrando por onde a investida vai passar.
+func _show_lane(dir: Vector3, t: float) -> void:
+	if _lane == null:
+		_lane = MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(1.6, 12.0)
+		q.orientation = PlaneMesh.FACE_Y
+		_lane.mesh = q
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_color = Color(1.0, 0.25, 0.12, 0.38)
+		_lane.material_override = m
+		_lane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_lane.top_level = true
+		add_child(_lane)
+	_lane.visible = true
+	_lane.global_position = global_position + dir * 6.0 + Vector3(0, 0.2, 0)
+	_lane.global_rotation = Vector3(0, atan2(dir.x, dir.z), 0)
+	get_tree().create_timer(t + 0.4).timeout.connect(func() -> void:
+		if is_instance_valid(_lane):
+			_lane.visible = false)
+
+
+func _tick_rush(delta: float) -> Vector3:
+	_rush_t -= delta
+	if target and not _rush_hit:
+		var d := _flat_dist(target.global_position)
+		if d <= (1.5 if _rush_kind == "charge" else 1.25):
+			_rush_hit = true
+			var mult := 1.6 if _rush_kind == "charge" else 1.0
+			if target.has_method("receive_hit"):
+				target.call("receive_hit", CombatLogic.damage_to_player(def) * mult, self)
+			if _rush_kind == "lunge":
+				_rush_t = 0.0
+	if _rush_t <= 0.0:
+		_end_rush(false)
+	return _rush_v
+
+
+func _end_rush(hit_wall: bool) -> void:
+	_rush_t = 0.0
+	_rush_v = Vector3.ZERO
+	if _rush_kind == "lunge":
+		release_token()
+	if hit_wall and _rush_kind == "charge":
+		stagger(1.6)                 # bateu na parede: tonto e de costas expostas
+		if _model:
+			var tw := create_tween()
+			tw.tween_property(_model, "rotation:x", -0.25, 0.1)
+			tw.tween_property(_model, "rotation:x", 0.0, 0.4)
+		Events.noise.emit(global_position, 8.0)
+	_rush_kind = ""
+
+
+func is_rushing() -> bool:
+	return _rush_t > 0.0
 
 
 ## Cobertura: ponto a até 6 m de onde a linha até o Caio fica bloqueada por algo sólido.
@@ -484,7 +696,14 @@ func _tracer(to: Vector3) -> void:
 func take_hit(amount: float, from: Vector3, knockback: float = 1.0) -> void:
 	if is_dead():
 		return
+	var af := float(def.get("armor_front", 0.0))
+	if af > 0.0:
+		var to_from := from - global_position
+		to_from.y = 0.0
+		if to_from.length() > 0.05 and _forward().dot(to_from.normalized()) > 0.35:
+			amount *= 1.0 - af        # crostas na frente: contorne e bata pelas costas
 	hp = maxf(0.0, hp - amount)
+	_flash()
 	Events.enemy_damaged.emit(type_id, amount)
 	_bar.visible = true
 	_bar_fg.scale.x = hp / max_hp
@@ -504,6 +723,21 @@ func take_hit(amount: float, from: Vector3, knockback: float = 1.0) -> void:
 		_die()
 
 
+## Brilho curto no corpo (lê o acerto mesmo no meio da horda).
+func _flash() -> void:
+	for m: ShaderMaterial in _flash_mats:
+		m.set_shader_parameter("emission_color", Vector3(0.75, 0.62, 0.5))
+	get_tree().create_timer(0.09).timeout.connect(func() -> void:
+		for m: ShaderMaterial in _flash_mats:
+			m.set_shader_parameter("emission_color", Vector3.ZERO))
+
+
+## Barra de vida à mostra (alvo do Caio).
+func show_bar(on: bool) -> void:
+	if _bar and not is_dead():
+		_bar.visible = on or hp < max_hp
+
+
 ## Atordoado (golpe pesado, 3º golpe do combo, aparo): para de pensar e de atacar por `t` segundos.
 func stagger(t: float) -> void:
 	if is_dead():
@@ -511,6 +745,8 @@ func stagger(t: float) -> void:
 	_stagger_t = maxf(_stagger_t, t)
 	_attack_cd = maxf(_attack_cd, t + 0.3)
 	_move_to = null
+	if _rush_t > 0.0:
+		_end_rush(false)
 
 
 func is_staggered() -> bool:
@@ -518,6 +754,8 @@ func is_staggered() -> bool:
 
 
 func _die() -> void:
+	release_token()
+	_rush_t = 0.0
 	_set_state("morto")
 	_move_to = null
 	collision_layer = 0
@@ -557,6 +795,7 @@ func _physics_process(delta: float) -> void:
 	if is_dead():
 		return
 	_attack_cd -= delta
+	_special_cd -= delta
 	_state_t += delta
 	_think_t -= delta
 	_stagger_t -= delta
@@ -567,13 +806,20 @@ func _physics_process(delta: float) -> void:
 		_think_t = 1.0 if far else think_every
 		think()
 	var hv := Vector3.ZERO
-	if _move_to != null and state not in ["ataque", "alerta", "repouso"] and _stagger_t <= 0.0:
+	var rushing := _rush_t > 0.0
+	if rushing:
+		hv = _tick_rush(delta)
+	elif _move_to != null and state not in ["ataque", "alerta", "repouso"] and _stagger_t <= 0.0:
 		var to: Vector3 = (_move_to as Vector3) - global_position
 		to.y = 0.0
 		if to.length() > 0.3:
 			hv = _steer(to.normalized(), delta) * _speed
 			if _model:
-				_model.rotation.y = lerp_angle(_model.rotation.y, atan2(hv.x, hv.z), clampf(8.0 * delta, 0.0, 1.0))
+				var face_to := atan2(hv.x, hv.z)
+				if state == "cercar" and target:   # anda de lado olhando para o Caio
+					var tt := target.global_position - global_position
+					face_to = atan2(tt.x, tt.z)
+				_model.rotation.y = lerp_angle(_model.rotation.y, face_to, clampf(8.0 * delta, 0.0, 1.0))
 	hv += _knock
 	_knock = _knock.move_toward(Vector3.ZERO, 12.0 * delta)
 	velocity.x = hv.x
@@ -589,7 +835,13 @@ func _physics_process(delta: float) -> void:
 		velocity.y = -0.5
 	var before := global_position
 	move_and_slide()
-	if hv.length() > 0.5 and global_position.distance_to(before) < hv.length() * delta * 0.2 and _model:
+	if rushing and _rush_kind == "charge" and get_slide_collision_count() > 0:
+		for i in get_slide_collision_count():
+			var col := get_slide_collision(i)
+			if absf(col.get_normal().y) < 0.5 and col.get_collider() is StaticBody3D:
+				_end_rush(true)
+				break
+	if not rushing and hv.length() > 0.5 and global_position.distance_to(before) < hv.length() * delta * 0.2 and _model:
 		_knock = hv.normalized().rotated(Vector3.UP, PI * 0.5) * 2.0   # preso: desvia de lado
 	_flash_t -= delta
 	_action_t -= delta

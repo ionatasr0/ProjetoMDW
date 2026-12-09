@@ -38,6 +38,10 @@ var _combo_t: float = 0.0
 var _block_t: float = 0.0
 var last_hits: int = 0
 var _hitstop_until: int = 0
+var focus_target: Enemy = null      ## alvo marcado (anel no chão + barra de vida): quem o próximo golpe/tiro pega
+var _ring: MeshInstance3D
+var _focus_t: float = 0.0
+const FOCUS_RANGE := 7.0
 
 
 func setup(p_player: PlayerController, p_hud: GameHUD) -> void:
@@ -373,10 +377,56 @@ func _process(delta: float) -> void:
 	_tick_swing(delta)
 	if _combo_t <= 0.0 and swing.is_empty():
 		combo_step = 0
+	_focus_t -= delta
+	if _focus_t <= 0.0:
+		_focus_t = 0.1
+		_update_focus()
+	if _ring and _ring.visible and focus_target and is_instance_valid(focus_target):
+		_ring.global_position = focus_target.global_position + Vector3(0, 0.06, 0)
+		_ring.rotate_y(delta * 1.5)
 	_hand_t -= delta
 	if _hand_t <= 0.0:
 		_hand_t = 0.5
 		_update_hand()
+
+
+## Alvo marcado: o mesmo critério do ataque (perto e à frente; de longe com arma e mira assistida).
+func _update_focus() -> void:
+	if player == null or not player.is_inside_tree():
+		return
+	var rng_ranged := 0.0
+	var rw := CombatLogic.ranged_weapon()
+	if not rw.is_empty() and bool(Settings.get_value("aim_assist")):
+		rng_ranged = float(rw.get("range", 15.0))
+	var t := nearest_enemy(AIM_RANGE_MELEE + 0.6)
+	if t == null:
+		t = nearest_enemy(maxf(FOCUS_RANGE, rng_ranged), rng_ranged > 0.0)
+	if t != focus_target:
+		if focus_target and is_instance_valid(focus_target):
+			focus_target.show_bar(false)
+		focus_target = t
+		if t:
+			t.show_bar(true)
+	if _ring == null:
+		_ring = MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.62
+		tm.outer_radius = 0.74
+		tm.rings = 24
+		tm.ring_segments = 4
+		_ring.mesh = tm
+		_ring.scale = Vector3(1, 0.08, 1)
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color(1.0, 0.62, 0.18)
+		_ring.material_override = m
+		_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_ring.top_level = true
+		add_child(_ring)
+	_ring.visible = focus_target != null
+	if focus_target:
+		var big := str(focus_target.type_id) == "brutamontes"
+		_ring.scale = Vector3(1.4, 0.08, 1.4) if big else Vector3(1, 0.08, 1)
 
 
 ## Mostra a arma corpo a corpo na mão (caixa fina na cor do item).

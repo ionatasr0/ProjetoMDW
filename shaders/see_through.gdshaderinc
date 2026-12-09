@@ -1,6 +1,7 @@
 // MDW — "janela" de visão: o que estiver ENTRE a câmera e o jogador fica semitransparente
 // (pontilhado) num círculo em volta dele. Funciona com malhas combinadas (telhado, coqueiro).
 global uniform vec3 mdw_focus;
+global uniform float mdw_see_boost;   // CameraRig: > 0 quando um prédio tapa o Caio (janela maior)
 uniform float see_radius = 0.42;   // em meias-alturas de tela
 
 float mdw_bayer(vec2 p) {
@@ -19,6 +20,7 @@ bool mdw_see_through(vec3 vtx, mat4 view, mat4 proj, vec2 fragcoord) {
 	vec2 a = vtx.xy / -vtx.z;
 	vec2 b = f.xy / -f.z;
 	float r = length((a - b) * proj[1][1]);
-	float k = 1.0 - smoothstep(see_radius * 0.55, see_radius, r);
+	float rad = see_radius * (1.0 + mdw_see_boost);
+	float k = 1.0 - smoothstep(rad * 0.55, rad, r);
 	return k * 0.8 > mdw_bayer(fragcoord);
 }

@@ -21,6 +21,11 @@ uniform bool occluder = true;   // participa da janela de visão (telhados, tron
 uniform int surface_kind = 0;
 uniform float decay = 1.0;           // intensidade geral do abandono
 uniform float albedo_contrast = 1.0; // <1 acalma texturas muito "xadrez"
+// Setores gerados (WorldStreamer): sem lightmap — a luz pré-calculada vem do vértice (COLOR.a) e a cor da
+// parede/madeira do COLOR.rgb (paleta do bairro sobre a luminância da textura pintada).
+uniform bool vertex_lit = false;
+uniform bool tint_luma = false;
+uniform float cam_fade = 0.0;        // > 0: o que estiver a menos disso da câmera some em pontilhado (troncos, quinas)
 
 // paleta da luz pintada
 uniform vec3 shadow_tint : source_color = vec3(0.55, 0.6, 0.85);
@@ -61,10 +66,16 @@ void fragment() {
 	if (occluder && mdw_see_through(VERTEX, VIEW_MATRIX, PROJECTION_MATRIX, FRAGCOORD.xy)) {
 		discard;
 	}
+	if (cam_fade > 0.0 && -VERTEX.z < cam_fade && (-VERTEX.z / cam_fade) < mdw_bayer(FRAGCOORD.xy) * 0.9 + 0.1) {
+		discard;
+	}
 	vec3 a = texture(albedo_tex, UV).rgb;
 	if (albedo_contrast != 1.0) {
 		vec3 avg = textureLod(albedo_tex, UV, 7.0).rgb;
 		a = mix(avg, a, albedo_contrast);
+	}
+	if (vertex_lit) {
+		a = tint_luma ? vec3(lum(a)) * 1.55 * COLOR.rgb : a * COLOR.rgb;
 	}
 	a *= tint.rgb;
 	float k = decay;
@@ -132,7 +143,7 @@ void fragment() {
 	}
 
 	// luz pintada: lightmap com contraste suave, sombra fria e luz quente
-	vec3 l = texture(lightmap_tex, UV2).rgb * lightmap_gain;
+	vec3 l = vertex_lit ? vec3(COLOR.a) * lightmap_gain : texture(lightmap_tex, UV2).rgb * lightmap_gain;
 	float L = lum(l);
 	float lit = smoothstep(0.35, 1.25, L);
 	vec3 grade = mix(shadow_tint, light_tint, lit);

@@ -80,3 +80,7 @@ mdw_focus={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+mdw_see_boost={
+"type": "float",
+"value": 0.0
+}

@@ -19,6 +19,10 @@ var perf: PerfPanel
 var map_features: Array = []       ## [{"type": "rect"/"dot", "rect": Rect2 (x,z), "color": Color}]
 var objective_pos: Variant = null  ## Vector3 do próximo objetivo (ou null)
 var region_name: String = "Vila do Trapiche"
+var map_provider: Callable = Callable()    ## (pos: Vector3, raio: float) -> Array de feições (mundo em setores)
+var _region_label: Label
+var _map_cache: Array = []
+var _map_cache_pos: Vector3 = Vector3(1e9, 0, 0)
 
 var _bars: Dictionary = {}
 var _level_label: Label
@@ -158,7 +162,10 @@ func _build_map_and_quest() -> void:
 	info.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var ivb := VBoxContainer.new()
 	info.add_child(ivb)
-	ivb.add_child(_label(region_name, 20))
+	_region_label = _label(region_name, 20)
+	_region_label.custom_minimum_size.x = 170
+	_region_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ivb.add_child(_region_label)
 	_clock = _label("16:00", 20, GOLD)
 	ivb.add_child(_clock)
 	top.add_child(info)
@@ -583,6 +590,24 @@ func open_window(kind: String) -> void:
 	_window.visible = true
 
 
+## Rua ou lugar onde o Caio está (mundo em setores).
+func set_region(text: String) -> void:
+	region_name = text
+	if _region_label:
+		_region_label.text = text
+
+
+## Feições do minimapa: as fixas da cena + as do bairro em volta (recalcula só depois de andar 8 m).
+func minimap_features() -> Array:
+	if not map_provider.is_valid() or player == null:
+		return map_features
+	var p: Vector3 = player.global_position
+	if p.distance_to(_map_cache_pos) > 8.0:
+		_map_cache_pos = p
+		_map_cache = map_provider.call(p, 90.0)
+	return _map_cache + map_features
+
+
 func toast(text: String, kind: String = "info") -> void:
 	var p := PanelContainer.new()
 	var col := Color(0.15, 0.32, 0.12, 0.88) if kind.begins_with("quest") else PANEL_BG
@@ -951,6 +976,16 @@ class Hotbar extends Control:
 class Minimap extends Control:
 	var hud: GameHUD
 	const SCALE := 2.6   ## px por metro
+	var _circ: PackedVector2Array = PackedVector2Array()
+	var _circ_key: Vector3 = Vector3.ZERO
+
+	func _circle(c: Vector2, r: float) -> PackedVector2Array:
+		if _circ.is_empty() or _circ_key != Vector3(c.x, c.y, r):
+			_circ_key = Vector3(c.x, c.y, r)
+			_circ = PackedVector2Array()
+			for i in 32:
+				_circ.append(c + Vector2.from_angle(TAU * i / 32.0) * r)
+		return _circ
 
 	func _draw() -> void:
 		var c := size / 2
@@ -962,13 +997,33 @@ class Minimap extends Control:
 		var yaw: float = hud.camera.global_rotation.y if hud.camera else 0.0
 		var to_map := func(w: Vector3) -> Vector2:
 			return c + Vector2(w.x - p.x, w.z - p.z).rotated(-yaw) * SCALE
-		for f: Dictionary in hud.map_features:
+		var view := Rect2(p.x - r / SCALE - 2.0, p.z - r / SCALE - 2.0, r / SCALE * 2.0 + 4.0, r / SCALE * 2.0 + 4.0)
+		for f: Dictionary in hud.minimap_features():
 			var rc: Rect2 = f["rect"]
+			if not rc.intersects(view):
+				continue
 			var pts := PackedVector2Array()
+			var inside := true
 			for v: Vector2 in [rc.position, Vector2(rc.end.x, rc.position.y), rc.end, Vector2(rc.position.x, rc.end.y)]:
 				var m: Vector2 = to_map.call(Vector3(v.x, 0, v.y))
-				pts.append(c + (m - c).limit_length(r - 2))
-			draw_colored_polygon(pts, f["color"])
+				inside = inside and (m - c).length() <= r - 2
+				pts.append(m)
+			if inside:
+				draw_colored_polygon(pts, f["color"])
+			else:   # recorta no círculo do minimapa
+				for poly: PackedVector2Array in Geometry2D.intersect_polygons(pts, _circle(c, r - 2)):
+					if poly.size() >= 3:
+						draw_colored_polygon(poly, f["color"])
+		# inimigos perto: vermelho se já viram o Caio, cinza se ainda não
+		for n: Node in get_tree().get_nodes_in_group(Enemy.GROUP):
+			var e := n as Enemy
+			if e == null or e.is_dead():
+				continue
+			var em: Vector2 = to_map.call(e.global_position)
+			if (em - c).length() > r - 6:
+				continue
+			var hot := e.state in ["alerta", "perseguicao", "ataque", "cobertura", "cercar"]
+			draw_circle(em, 4.5 if hot else 3.5, Color(0.95, 0.25, 0.18) if hot else Color(0.75, 0.72, 0.66, 0.8))
 		if hud.objective_pos is Vector3:
 			var m: Vector2 = to_map.call(hud.objective_pos)
 			var dv := m - c

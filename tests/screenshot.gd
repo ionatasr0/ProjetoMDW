@@ -40,6 +40,33 @@ func _ready() -> void:
 			var xz: PackedStringArray = a.substr(5).split(",")
 			(scene.get_node("Jogador") as Node3D).global_position = Vector3(float(xz[0]), 0.3, float(xz[1]))
 			await get_tree().create_timer(0.6).timeout
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--anim="):   # --anim=Soco@0.36 : congela o Caio nesse quadro da animação
+			var pp: PlayerController = scene.get_node("Jogador")
+			var parts: PackedStringArray = a.substr(7).split("@")
+			pp.set_physics_process(false)
+			pp.anim.play(parts[0])
+			pp.anim.seek(float(parts[1]) if parts.size() > 1 else 0.0, true)
+			pp.anim.pause()
+			await get_tree().create_timer(0.2).timeout
+	if OS.get_cmdline_user_args().has("--horda"):   # combate em grupo: 2 batem, o resto cerca; casca-grossa investindo
+		var pp: PlayerController = scene.get_node("Jogador")
+		var cb: PlayerCombat = scene.get_node("Combate")
+		cb.invulnerable_t = 99.0
+		for i in 5:
+			var ang := TAU * i / 5.0
+			var e := Enemy.create("silente" if i % 2 == 0 else "corredor", pp.global_position + Vector3(cos(ang), 0, sin(ang)) * 5.0)
+			e.target = pp
+			scene.add_child(e)
+			e.last_seen = pp.global_position
+			e.state = "perseguicao"
+		var b := Enemy.create("brutamontes", pp.global_position + Vector3(9, 0, -2))
+		b.target = pp
+		scene.add_child(b)
+		b.last_seen = pp.global_position
+		b.state = "perseguicao"
+		await get_tree().create_timer(2.2).timeout
+		cb.invulnerable_t = 99.0
 	if OS.get_cmdline_user_args().has("--interior"):
 		for f: String in ["orion_encontrado", "orion_ativo", "mercado_aberto", "luzes_mercado"]:
 			Game.set_flag(f)

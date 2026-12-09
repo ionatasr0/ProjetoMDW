@@ -134,3 +134,12 @@ fabricação, restauração de máquinas, missões, enigmas de circuito, assenta
 
 ## 2026-12-08 — Direção: mundo semiaberto
 - Decisões do proprietário registradas em `docs/direcao_mundo_semiaberto.md` (nada implementado ainda).
+
+## 2026-12-09 — Mundo em setores (bloco 1) + câmera + combate em grupo + animações corrigidas
+- Bairro do Trapiche (~0,5 km², 11×11 setores de 64 m) gerado dos dados e carregado por setor sem tela de carregamento
+  (`BairroLayout`, `SectorBuilder`, `WorldStreamer`); minimapa e nome da rua no HUD; hordas por setor que voltam no dia seguinte.
+- Câmera: olhar à frente, sobe quando um prédio tapa o Caio, pontilhado perto da câmera, enquadramento de briga.
+- Combate: vez de atacar (2 por vez; os outros cercam), bote do corredor, investida do casca-grossa com aviso no chão,
+  crosta frontal, anel de alvo, brilho no acerto.
+- Animações: a biblioteca UAL gravada estava parada em pose T; agora Idle/Walk/Run do GLB + ações por chaves originais.
+- Testes 656/0. Não medido no celular. Detalhes em `RELATORIO_LAB.md`.

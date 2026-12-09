@@ -74,5 +74,8 @@ godot --headless --path . --import
 | scripts/ui/item_icons.gd | Ícones vetoriais dos itens (desenhados em código, TEMPORÁRIO) | Original | IN LABS |
 | assets/models/inimigos/corredor.glb, brutamontes.glb (novos) e silente.glb, saqueador.glb (refeitos) | Inimigos por tipo | Original, `tools/godot/build_caio.gd --variant=` | IN LABS |
 | assets/models/props/rua.glb | Barreira de concreto, cone, placa verde de direção | Original, `tools/godot/build_props_rua.gd` | IN LABS |
-| assets/animations/ual_anims.res | Animações Run, Sprint, Walk, Idle, Esquiva (Roll), Soco (Punch_Jab), Dano (Hit_Chest), Morte (Death01), adaptadas ao esqueleto do Caio | Universal Animation Library — Quaternius, **CC0 1.0** (espelho github.com/J-Ponzo/gltf-universal-animation-library); adaptação `tools/godot/retarget_ual.gd` | Quaternius (CC0) |
+| assets/animations/ual_anims.res | **QUEBRADA (2026-12-09): chaves todas iguais, descartada em jogo por `CharAnims._is_static`.** Animações Run, Sprint, Walk, Idle, Esquiva (Roll), Soco (Punch_Jab), Dano (Hit_Chest), Morte (Death01), adaptadas ao esqueleto do Caio | Universal Animation Library — Quaternius, **CC0 1.0** (espelho github.com/J-Ponzo/gltf-universal-animation-library); adaptação `tools/godot/retarget_ual.gd` | Quaternius (CC0) |
 | assets/models/personagens/caio.glb (v3) | Caio pela ficha do proprietário | Original, `tools/godot/build_caio.gd` | IN LABS |
+
+| (código) scripts/world/char_anims.gd | Soco, Esquiva, Dano, Morte, Sprint por chaves sobre a pose do Idle do GLB | Original (IN LABS / Claude) | — |
+| (código) scripts/world/sector_builder.gd | Casario, chão e objetos do Bairro do Trapiche (TEMPORÁRIO), reaproveita as texturas pintadas de `cena_teste/` | Original (IN LABS / Claude) | — |

@@ -1,0 +1,57 @@
+{
+  "id": "bairro_trapiche",
+  "name": "Bairro do Trapiche",
+  "desc": "Primeiro bairro do mundo semiaberto (~0,5 km²): ruas, quarteirões de casario abandonado, praça, igreja, posto e a orla. A Vila do Trapiche (cena feita à mão) fica no setor central.",
+  "sector_size": 64,
+  "sector_radius": 5,
+  "seed": 1931,
+  "core": [-30, -21, 60, 42],
+  "orla_z": 290,
+  "sea_z": 322,
+  "streets_ew": [
+    {"z": -256, "w": 6, "name": "Rua do Alto"},
+    {"z": -192, "w": 6, "name": "Rua das Mangueiras"},
+    {"z": -128, "w": 6, "name": "Rua da Matriz"},
+    {"z": -64, "w": 6, "name": "Rua do Sol"},
+    {"z": 0, "w": 7, "name": "Avenida do Trapiche"},
+    {"z": 64, "w": 6, "name": "Rua da Pesagem"},
+    {"z": 128, "w": 6, "name": "Rua dos Pescadores"},
+    {"z": 192, "w": 6, "name": "Rua do Cais Velho"},
+    {"z": 256, "w": 6, "name": "Rua da Maré"},
+    {"z": 290, "w": 8, "name": "Avenida Beira-Mar"}
+  ],
+  "streets_ns": [
+    {"x": -291, "w": 6, "name": "Travessa do Farol"},
+    {"x": -227, "w": 6, "name": "Rua do Comércio"},
+    {"x": -163, "w": 6, "name": "Rua da Feira"},
+    {"x": -99, "w": 6, "name": "Rua dos Ofícios"},
+    {"x": -35, "w": 6, "name": "Rua do Mercado"},
+    {"x": 35, "w": 6, "name": "Rua do Porto"},
+    {"x": 99, "w": 6, "name": "Rua da Estação"},
+    {"x": 163, "w": 6, "name": "Rua das Palmeiras"},
+    {"x": 227, "w": 6, "name": "Rua do Hospital"},
+    {"x": 291, "w": 6, "name": "Travessa dos Coqueiros"}
+  ],
+  "sidewalk": 2.5,
+  "sidewalk_avenue": 3.0,
+  "palette_walls": ["#e8c36a", "#f0e6cf", "#9cc4a0", "#8fb4d6", "#e7a98f", "#d9cfa0", "#c98f6a", "#efe0b8"],
+  "palette_wood": ["#3f6e4a", "#3d5f86", "#7a4a2c", "#5d5148", "#8a3b2e"],
+  "pois": [
+    {"id": "praca_matriz", "kind": "praca", "at": [0, -96], "name": "Praça da Matriz"},
+    {"id": "igreja_matriz", "kind": "igreja", "at": [64, -96], "name": "Igreja Matriz"},
+    {"id": "posto", "kind": "posto", "at": [-64, 32], "name": "Posto Abandonado"},
+    {"id": "escola", "kind": "escola", "at": [128, 32], "name": "Escola Estadual"},
+    {"id": "acampamento", "kind": "acampamento", "at": [-192, -160], "name": "Acampamento dos Saqueadores"},
+    {"id": "galpoes", "kind": "galpao", "at": [192, 224], "name": "Galpões do Porto"},
+    {"id": "campinho", "kind": "campo", "at": [-128, 224], "name": "Campinho"}
+  ],
+  "enemies": {
+    "max_active": 16,
+    "respawn_days": 1,
+    "types_near": {"silente": 5, "corredor": 3, "saqueador": 1},
+    "types_far": {"silente": 4, "corredor": 3, "brutamontes": 1, "saqueador": 2, "drone": 1},
+    "groups_near": [1, 2],
+    "groups_far": [2, 3],
+    "group_size": [2, 4]
+  }
+}
