@@ -56,7 +56,13 @@ Câmera: `look_ahead`, `occluded` (+17° e global `mdw_see_boost`), `in_combat` 
 Combate: `Enemy._tokens`/`max_attackers()` (dificuldade `attackers`) e estado "cercar"; especiais `lunge`/`charge` (`_try_special`,
 faixa `_lane`); `armor_front`; `PlayerCombat.focus_target` (anel). **Animações**: `ual_anims.res` está QUEBRADA (chaves todas iguais);
 `CharAnims` descarta animação parada e monta Soco/Esquiva/Dano/Morte/Sprint por chaves sobre o Idle do GLB.
-Capturador: `--horda`, `--anim=Nome@t`. Próximo: bloco 2 (níveis/talentos + QWER) — só com ordem.
+Capturador: `--horda`, `--anim=Nome@t`, `--combate`.
+**Combate dos RPGs (2026-12-10)**, estudo `docs/estudo_combate_rpg.md`, ajustes `data/config/combat.json` (`CombatLogic.tuning/tune/tune_in`):
+`PlayerCombat` com `_buffer` (fila), esquiva cancela `swing`, `attack_incoming` → esquiva perfeita (`counter_t`), golpe de
+investida (`_dodge_age`), `chain`/`chain_bonus()`, `kick()`/`kick_cd`, `fury`/`activate_fury()`/`fury_t`, `_slowmo`,
+sinais `chain_changed`/`fury_changed`/`special_event`. `Enemy`: `posture`/`max_posture`/`add_posture`/`is_broken()`
+(sinal `posture_broken`), `take_hit(…, posture_dmg)`. `PlayerController.dash(…, anim_roll)`. HUD: `_kick_btn`, `_fury_btn`
+(`RoundButton.fill/glow`), `show_combat_event`; teclas Q/R. Próximo: bloco 2 (níveis/talentos + QWER) — só com ordem.
 A ordem confirma Ilhéus e Maceió como cidades reais do mapa (Fase C).
 **Proprietário pediu: sem APK por enquanto → commits com `[skip ci]`.** Assets por script no Godot: `tools/godot/*.gd`.
 

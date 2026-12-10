@@ -17,7 +17,7 @@ func _ready() -> void:
 		test_machine_repair, test_quests, test_settlement, test_party, test_dialogue,
 		test_save_roundtrip, test_save_corruption, test_puzzles_solvable, test_regions_layout,
 		test_cena_teste, test_missao_mercado, test_orion_brain, test_orion_cena, test_abandono_visual, test_fabricacao, test_combate, test_inventario_menu, test_combate2,
-		test_mundo_setores, test_camera_visao, test_combate3, test_animacoes,
+		test_mundo_setores, test_camera_visao, test_combate3, test_animacoes, test_combate4,
 	]
 	for s in suites:
 		_current = s.get_method()
@@ -1138,8 +1138,8 @@ func test_combate2() -> void:
 	combat._combo_t = 0.0
 	combat.attack()
 	eq(combat.finish_swing(), 1, "arma leve para no primeiro alvo")
-	check(Engine.time_scale == 0.05 or Engine.time_scale == 1.0, "congelamento de impacto usa time_scale")
-	await get_tree().create_timer(0.2, true, false, true).timeout
+	check(Engine.time_scale in [0.05, 0.3, 1.0], "congelamento de impacto usa time_scale")
+	await get_tree().create_timer(0.5, true, false, true).timeout
 	eq(Engine.time_scale, 1.0, "congelamento de impacto volta ao normal")
 	Game.inventory.add("martelo", 1)
 	Game.equip_from_inventory("martelo")
@@ -1445,8 +1445,149 @@ func test_animacoes() -> void:
 		var m: Node3D = (load(path) as PackedScene).instantiate()
 		check(CharAnims.apply(m), "animações aplicadas: " + path.get_file())
 		var ap := m.find_child("AnimationPlayer", true, false) as AnimationPlayer
-		for an: String in ["Idle", "Walk", "Run", "Sprint", "Soco", "Esquiva", "Dano", "Morte"]:
+		for an: String in ["Idle", "Walk", "Run", "Sprint", "Soco", "Esquiva", "Dano", "Morte", "Chute"]:
 			check(ap.has_animation(an), "%s tem %s" % [path.get_file(), an])
 			if ap.has_animation(an):
 				check(not CharAnims._is_static(ap.get_animation(an)), "%s: %s mexe de verdade (não é pose T parada)" % [path.get_file(), an])
 		m.free()
+
+
+# ------------------------------------------------------------------ combate dos RPGs (docs/estudo_combate_rpg.md)
+
+func test_combate4() -> void:
+	EnemySpawner.enabled = false
+	Game.new_game("sobrevivente")
+	var scene: Node = (load("res://scenes/test/cena_teste.tscn") as PackedScene).instantiate()
+	get_tree().root.add_child(scene)
+	for i in 3:
+		await get_tree().physics_frame
+	var player: PlayerController = scene.get_node("Jogador")
+	var combat: PlayerCombat = scene.get_node("Combate")
+	var hud: GameHUD = scene.get("hud")
+	player.global_position = Vector3(-2, 0.1, 0.5)
+	await get_tree().physics_frame
+	var stam := func() -> void: Game.survival.stamina = 100.0
+	var mk := func(tp: String, dist: float) -> Enemy:
+		var e := Enemy.create(tp, player.global_position + player.facing() * dist)
+		scene.add_child(e)
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+		e.target = player
+		return e
+	# o golpe toca o Soco (o avanço não pode trocar pela Esquiva)
+	stam.call()
+	combat.attack()
+	await get_tree().process_frame
+	eq(player.anim.current_animation, "Soco", "golpe mostra a animação de soco")
+	# fila de toque: o toque durante o golpe sai sozinho depois
+	combat.attack()
+	check(not combat._buffer.is_empty(), "toque durante o golpe fica guardado")
+	for i in 40:
+		await get_tree().create_timer(0.03, true, false, true).timeout
+		if combat.swing.get("step", 1) == 2:
+			break
+	eq(int(combat.swing.get("step", 0)), 2, "toque guardado vira o 2º golpe do combo")
+	combat.finish_swing()
+	combat.cooldown_t = 0.0
+	# esquiva cancela o golpe
+	stam.call()
+	combat._combo_t = 0.0
+	combat.attack()
+	check(not combat.swing.is_empty(), "golpe em andamento")
+	stam.call()
+	check(combat.dodge() and combat.swing.is_empty() and combat.cooldown_t <= 0.0, "esquiva cancela o golpe (God of War)")
+	# golpe de investida logo depois da esquiva
+	stam.call()
+	combat.attack()
+	check(bool(combat.swing.get("dash", false)), "atacar logo após esquivar = golpe de investida (Hades)")
+	combat.finish_swing()
+	combat.cooldown_t = 0.0
+	combat._dodge_age = 99.0
+	# sequência (FreeFlow): sobe com acertos, zera ao apanhar
+	combat._on_landed(1)
+	combat._on_landed(1)
+	combat._on_landed(1)
+	check(combat.chain >= 3 and combat.chain_bonus() > 1.1, "sequência dá bônus de dano (×%.2f)" % combat.chain_bonus())
+	await get_tree().process_frame
+	check(hud._chain_label.text.contains("SEQUÊNCIA"), "HUD mostra a sequência")
+	combat.invulnerable_t = 0.0
+	combat.on_hit(2.0, null)
+	eq(combat.chain, 0, "apanhou: sequência zera")
+	Game.survival.health = Game.survival.max_health
+	# postura: enche, quebra, golpe de misericórdia ×3
+	var e := mk.call("silente", 1.0) as Enemy
+	await get_tree().physics_frame
+	check(e.max_posture > 0.0, "inimigo tem postura (%.0f)" % e.max_posture)
+	e.add_posture(e.max_posture * 0.5)
+	check(not e.is_broken() and e._pbar_fg.visible, "postura parcial aparece na barra amarela")
+	e.add_posture(e.max_posture)
+	check(e.is_broken() and e.is_staggered(), "postura cheia: QUEBRADO e atordoado")
+	var hp0 := e.hp
+	var w := CombatLogic.melee_weapon()
+	var normal := CombatLogic.damage_to_enemy(w, e.def, false, false)
+	stam.call()
+	combat._combo_t = 0.0
+	combat.chain = 0
+	combat.attack()
+	combat.finish_swing()
+	check(e.is_dead() or hp0 - e.hp >= normal * 2.5, "golpe de misericórdia (%.0f de dano, normal %.0f)" % [hp0 - e.hp, normal])
+	e.queue_free()
+	await get_tree().process_frame
+	combat.cooldown_t = 0.0
+	# esquiva perfeita de verdade: o inimigo começa o golpe, o Caio esquiva no último instante
+	var b := mk.call("silente", 1.2) as Enemy
+	b.process_mode = Node.PROCESS_MODE_INHERIT
+	b.state = "ataque"
+	await get_tree().physics_frame
+	combat.counter_t = 0.0
+	b._attack()
+	await get_tree().create_timer(Enemy.WINDUP_MELEE - 0.12).timeout
+	stam.call()
+	combat.dodge()
+	await get_tree().create_timer(0.25, true, false, true).timeout
+	check(combat.counter_t > 0.0, "esquiva no último instante = ESQUIVA PERFEITA (contra-ataque liberado)")
+	check(combat.fury > 0.0, "esquiva perfeita carrega a adrenalina")
+	await get_tree().create_timer(0.6, true, false, true).timeout
+	eq(Engine.time_scale, 1.0, "câmera lenta da esquiva perfeita acaba")
+	b.queue_free()
+	await get_tree().process_frame
+	# chute: empurra, enche postura, interrompe preparo, tem recarga
+	var k := mk.call("silente", 1.4) as Enemy
+	await get_tree().physics_frame
+	k.telegraphing = true
+	combat.kick_cd = 0.0
+	stam.call()
+	eq(combat.kick(), 1, "chute acerta quem está na frente")
+	check(k.posture >= k.max_posture * 0.35 and k.is_staggered() and not k.telegraphing, "chute enche postura e interrompe o golpe")
+	eq(combat.kick(), -1, "chute tem recarga")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(hud._kick_btn.fill < 0.2, "botão do chute mostra a recarga (%.2f, cd %.2f)" % [hud._kick_btn.fill, combat.kick_cd])
+	check(player.anim.current_animation == "Chute", "animação de chute")
+	k.queue_free()
+	await get_tree().process_frame
+	# adrenalina: carrega lutando, ativa com onda, deixa mais forte e sem gasto de fôlego
+	combat.fury = 0.0
+	combat.fury_t = 0.0
+	check(not combat.activate_fury(), "adrenalina vazia não ativa")
+	combat.add_fury(100.0)
+	check(combat.fury_ready(), "adrenalina cheia")
+	var a1 := mk.call("silente", 2.0) as Enemy
+	await get_tree().physics_frame
+	check(combat.activate_fury(), "ativou a adrenalina")
+	check(a1.is_staggered() and a1.hp < a1.max_hp, "onda da adrenalina atordoa quem está perto")
+	await get_tree().create_timer(0.5, true, false, true).timeout
+	Game.survival.stamina = 10.0
+	combat._combo_t = 0.0
+	combat.cooldown_t = 0.0
+	combat.attack()
+	check(not combat.swing.is_empty() and Game.survival.stamina >= 9.9, "adrenalina: golpe sem gastar fôlego")
+	combat.finish_swing()
+	a1.queue_free()
+	combat.fury_t = 0.01
+	await get_tree().create_timer(0.1, true, false, true).timeout
+	check(combat.fury_t <= 0.0, "adrenalina acaba")
+	hud.show_combat_event("TESTE")
+	eq(hud._event_label.text, "TESTE", "letreiro de evento de combate")
+	Engine.time_scale = 1.0
+	scene.queue_free()
+	await get_tree().process_frame

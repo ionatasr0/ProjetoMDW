@@ -7,7 +7,7 @@ extends RefCounted
 ## - Idle/Walk/Run são as do próprio GLB (feitas por chaves, funcionando).
 ## - Da biblioteca só entra animação que mexe de verdade (`_is_static` descarta as quebradas). Se o retarget da
 ##   UAL for refeito certo, ela volta a valer sozinha.
-## - As ações (Soco, Esquiva, Dano, Morte) e o Sprint são montados aqui por chaves (originais), a partir da pose do
+## - As ações (Soco, Esquiva, Dano, Morte, Chute) e o Sprint são montados aqui por chaves (originais), a partir da pose do
 ##   Idle do próprio modelo. Eixos medidos no esqueleto: X local negativo leva braço/perna para a FRENTE; Z abre o
 ##   braço (direito +, esquerdo −); X positivo na coluna inclina para a frente.
 
@@ -124,6 +124,17 @@ static func _actions(lib: AnimationLibrary) -> Dictionary:
 			"thigh_R": Vector3(-90, 0, 8), "shin_R": Vector3(15, 0, 0), "upper_arm_L": Vector3(-30, 0, -70), "upper_arm_R": Vector3(-20, 0, 75),
 			"forearm_L": Vector3(-15, 0, 0), "forearm_R": Vector3(-10, 0, 0)}],
 	], {0.35: -0.25, 0.9: -0.78, 1.6: -0.8})
+	# Chute frontal: dobra o joelho, estica a perna à frente, tronco para trás, braços abrem para equilibrar.
+	out["Chute"] = _make(prefix, base, hips_pos, 0.6, [
+		[0.0, {}],
+		[0.14, {"thigh_R": Vector3(-45, 0, 0), "shin_R": Vector3(95, 0, 0), "spine": Vector3(-6, 0, 0),
+			"upper_arm_L": Vector3(-20, 0, -30), "upper_arm_R": Vector3(10, 0, 30), "forearm_L": Vector3(-50, 0, 0), "forearm_R": Vector3(-50, 0, 0)}],
+		[0.24, {"thigh_R": Vector3(-92, 0, 0), "shin_R": Vector3(4, 0, 0), "spine": Vector3(-18, 0, 0), "chest": Vector3(-6, 0, 0),
+			"thigh_L": Vector3(-8, 0, 0), "shin_L": Vector3(12, 0, 0),
+			"upper_arm_L": Vector3(-10, 0, -45), "upper_arm_R": Vector3(20, 0, 45), "forearm_L": Vector3(-30, 0, 0), "forearm_R": Vector3(-30, 0, 0)}],
+		[0.38, {"thigh_R": Vector3(-70, 0, 0), "shin_R": Vector3(30, 0, 0), "spine": Vector3(-10, 0, 0)}],
+		[0.6, {}],
+	], {0.24: -0.04})
 	if lib.has_animation("Run"):
 		var sp := lib.get_animation("Run").duplicate() as Animation
 		out["Sprint"] = sp

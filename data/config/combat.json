@@ -1,0 +1,19 @@
+{
+  "_doc": "Ajustes do combate (estudo em docs/estudo_combate_rpg.md). Tempos em segundos.",
+  "input_buffer": 1.0,
+  "perfect_dodge": 0.25,
+  "perfect_slowmo": 0.45,
+  "counter_window": 1.4,
+  "counter_mult": 2.0,
+  "dash_attack_window": 0.4,
+  "dash_attack_mult": 1.5,
+  "chain_window": 2.5,
+  "chain_bonus": 0.04,
+  "chain_max_bonus": 0.4,
+  "posture": {"default": 45, "silente": 40, "corredor": 30, "brutamontes": 130, "saqueador": 50, "drone": 25,
+              "regen_delay": 2.5, "regen_per_s": 0.18, "broken_time": 2.6, "light": 1.0, "heavy": 2.4, "combo3": 1.6,
+              "parry": 0.5, "counter": 3.0, "execute_mult": 3.0},
+  "kick": {"cooldown": 6.0, "stamina": 12, "range": 2.7, "arc": 60, "damage": 0.6, "knockback": 3.2, "posture": 0.4, "stagger": 0.9},
+  "fury": {"duration": 8.0, "per_hit": 6, "perfect": 20, "break": 15, "hurt": 3, "damage": 1.5, "speed": 1.35,
+           "posture": 2.0, "taken": 0.7, "wave_radius": 4.2, "wave_knock": 3.0}
+}

@@ -67,6 +67,23 @@ func _ready() -> void:
 		b.state = "perseguicao"
 		await get_tree().create_timer(2.2).timeout
 		cb.invulnerable_t = 99.0
+		if OS.get_cmdline_user_args().has("--combate"):   # mostra postura quebrada, sequência, recarga e adrenalina
+			var near: Enemy = cb.nearest_enemy(8.0)
+			if near:
+				near.add_posture(near.max_posture)
+			for n: Node in get_tree().get_nodes_in_group(Enemy.GROUP):
+				var e2 := n as Enemy
+				if e2 != near and not e2.is_dead():
+					e2.add_posture(e2.max_posture * 0.5)
+					e2.show_bar(true)
+			for i in 7:
+				cb._on_landed(1)
+			cb.kick_cd = 3.5
+			cb.fury = 80.0
+			cb.fury_changed.emit(80.0, false)
+			var hd: GameHUD = scene.get("hud")
+			await get_tree().create_timer(0.3).timeout
+
 	if OS.get_cmdline_user_args().has("--interior"):
 		for f: String in ["orion_encontrado", "orion_ativo", "mercado_aberto", "luzes_mercado"]:
 			Game.set_flag(f)
@@ -113,6 +130,9 @@ func _ready() -> void:
 		if OS.get_cmdline_user_args().has("--hint"):
 			hud.puzzle.ask_hint()
 	await get_tree().create_timer(1.6).timeout
+	if OS.get_cmdline_user_args().has("--combate"):
+		hud.show_combat_event("GOLPE DE MISERICÓRDIA!")
+		await get_tree().create_timer(0.15).timeout
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(out)
 	print("screenshot: ", out)

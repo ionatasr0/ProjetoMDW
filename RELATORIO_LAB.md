@@ -1,77 +1,54 @@
-# RELATÓRIO — Mundo semiaberto · Bloco 1 (mundo em setores) + câmera + combate em grupo + correção das animações (2026-12-09)
+# RELATÓRIO — Combate inspirado nos RPGs famosos (2026-12-10)
 
-Pedido do proprietário: continuar o MDW melhorando a **expansão do mapa**, a **visão da câmera** e a **forma de combate**
-(inimigos e batalhas). Sem APK (commit com `[skip ci]`).
+Pedido do proprietário: pesquisar o combate dos RPGs mais famosos e fazer um combate bom no MDW. Sem APK (`[skip ci]`).
+Estudo completo, com fontes: `docs/estudo_combate_rpg.md` (Dark Souls 3/Elden Ring, Sekiro, God of War, Hades, Batman Arkham,
+Genshin Impact, Diablo IV/Immortal e pesquisa acadêmica sobre "sensação de impacto").
 
 ## Implementado (integrado no jogo)
-
-### 1. Mapa: Bairro do Trapiche em setores (bloco 1 da `docs/direcao_mundo_semiaberto.md`)
-- `data/world/bairro_trapiche.json`: 11 × 11 setores de 64 m (704 m × 704 m ≈ 0,5 km²), 10 ruas leste-oeste e 10 norte-sul
-  (nomes fictícios), calçadas, orla com praia e mar ao sul, 7 pontos de interesse (Praça da Matriz, Igreja Matriz, Posto,
-  Escola, Acampamento dos Saqueadores, Galpões do Porto, Campinho), paleta de fachadas e regras de inimigos.
-- `BairroLayout` (`scripts/world/bairro_layout.gd`, sem cena): planta determinística — plano particionado SEM sobreposição
-  (ruas, anel de calçada de cada quarteirão, miolo), ~1.790 lotes de casario/sobrado/ruína/galpão, ~520 objetos,
-  hordas por setor (mais e piores longe do centro), feições do minimapa, nome da rua/lugar sob o Caio.
-  A Vila do Trapiche (cena feita à mão) fica no setor (0,0) e é recortada: a avenida e a calçada continuam na mesma altura (0 / 0,15 m).
-- `SectorBuilder` (`scripts/world/sector_builder.gd`): monta o setor com as **texturas pintadas da cena original** no shader
-  `baked_lit` (novo modo `vertex_lit`: luz do sol "assada" no vértice, cor da fachada pela paleta). Malhas combinadas por
-  material (≤ 12 superfícies por setor), colisão só com caixas. Casario com rodapé, cornija, platibanda ou telhado de quatro
-  águas, portas/janelas com moldura (algumas arrombadas/tapadas), ruínas sem teto com entulho, igreja com torre, coreto,
-  posto, barracas, barcos, carros largados, árvores e coqueiros. **TEMPORÁRIO** até os GLBs do bairro.
-- `WorldStreamer` (`scripts/world/world_streamer.gd`): carrega 5×5 setores em volta do Caio (o 3×3 de perto na hora, o resto
-  **um por quadro**, sem tela de carregamento), descarrega com folga de 1 setor, inimigos só no 3×3 ativo com teto de 16 vivos,
-  chão de mata fora do bairro, mar, paredes invisíveis na borda, registro de setores visitados (`Game.world["setores_vistos"]`).
-- HUD: o painel do topo mostra a rua/lugar atual; o minimapa desenha as ruas e quadras do bairro (recortadas no círculo) e
-  pontos de inimigos (vermelho = já viu o Caio). A cidade de fundo antiga (`horizonte.glb`) fica escondida: agora a cidade é real.
-- `EnemySpawner.respawn_days`: as hordas dos setores voltam no dia seguinte (a cena feita à mão continua "morto fica morto").
-
-### 2. Câmera (`scripts/player/camera_rig.gd`) — mesma referência (FOV 52°, 21°, giro −45°, 12 m)
-- **Olhar à frente**: o foco adianta até 2,2 m na direção da corrida.
-- **Prédio tapando o Caio**: raio do peito do Caio até a câmera; se bater em cenário, a câmera sobe +17° (olha por cima dos
-  telhados) e a janela de visão cresce (`mdw_see_boost`, novo global de shader); volta sozinha.
-- **Quina/tronco colado na câmera** some em pontilhado (`cam_fade` no `baked_lit`, cena original e bairro).
-- **Briga**: com inimigos em alerta a até 13 m, afasta +3 m e puxa o enquadramento 30% para o meio da briga.
-- Alcance de desenho 220 m (antes 140) — o bairro continua até a névoa.
-
-### 3. Combate
-- **Vez de atacar** (hordas justas): no Sobrevivente só 2 inimigos corpo a corpo batem ao mesmo tempo (Explorador 1,
-  Implacável 3 — `attackers` em `difficulty.json`); os outros entram no estado novo **"cercar"**: rodam em volta a 3,4 m,
-  olhando para o Caio, e pegam a vez quando um atacante cai/sai.
-- **Bote do corredor** (`lunge` em `enemies.json`): salto curto de média distância com aviso "!".
-- **Investida do casca-grossa** (`charge`, já previsto nos dados e nunca usado): faixa vermelha no chão mostra o caminho por
-  0,8 s; corre em linha reta (dá para esquivar); se bater numa parede fica **tonto 1,6 s de costas expostas**.
-- **Crosta frontal** (`armor_front`, também nunca usado): 60% menos dano pela frente — contornar e bater pelas costas.
-- **Alvo marcado**: anel laranja no chão sob quem o próximo golpe/tiro vai pegar + barra de vida dele à mostra.
-- **Brilho no acerto** do inimigo (lê o golpe no meio da horda).
-
-### 4. Correção das animações (apontada pelo proprietário)
-- Diagnóstico: o `assets/animations/ual_anims.res` gravado no Caio v3 tem **todas as chaves iguais** (pose T parada):
-  Idle, Walk, Run, Soco, Esquiva, Dano e Morte não mexiam — por isso Caio e inimigos ficavam de braços abertos.
-- `CharAnims` agora descarta animação parada, usa Idle/Walk/Run do próprio GLB (funcionam) e monta por chaves (originais)
-  Soco (prepara → golpe → volta), Esquiva (agacha e projeta), Dano (tranco), Morte (cai de costas e fica) e Sprint.
-  Eixos medidos no esqueleto. Vale para o Caio, os inimigos humanos e o lobby. Captura: `docs/screenshots/animacoes_corrigidas.png`.
+Ajustes todos em `data/config/combat.json` (`CombatLogic.tuning()`).
+- **Fila de toque** (Elden Ring): tocar ATACAR durante um golpe guarda o comando (até 1 s) e ele sai assim que o golpe termina.
+- **Esquiva cancela o golpe** (God of War): a esquiva corta o golpe em andamento, antes ou depois do acerto.
+- **Esquiva perfeita** (estilo Bayonetta/Arkham): esquivar até 0,25 s antes do golpe chegar → câmera lenta curta, inimigo
+  tonto, letreiro "ESQUIVA PERFEITA!" e **contra-ataque** liberado por 1,4 s (golpe rápido, ×2 de dano, enche muita postura).
+  O inimigo avisa o instante do golpe (`Enemy._attack` → `attack_incoming`).
+- **Golpe de investida** (Hades): atacar até 0,4 s depois de esquivar → avanço longo, ×1,5.
+- **Postura** (Sekiro/Elden Ring): barra amarela sob a vida de cada inimigo (silente 40, corredor 30, casca-grossa 130,
+  saqueador 50, drone 25). Leve enche 1×, 3º do combo 1,6×, pesado 2,4×, contra-ataque 3×; aparo perfeito enche 50%;
+  baixa sozinha depois de 2,5 s sem apanhar. Cheia → **QUEBRADO** 2,6 s (cambaleia, letreiro) → próximo golpe é
+  **golpe de misericórdia** ×3 (o Caio vira sozinho para quem está quebrado).
+- **Sequência** (Batman Arkham FreeFlow): acertos seguidos dão +4% de dano cada (até +40%), contador "×N SEQUÊNCIA" na
+  tela; zera ao apanhar (sem bloquear) ou depois de 2,5 s sem acertar.
+- **CHUTE** (habilidade com recarga, botão novo; tecla Q): cone de 60° na frente, empurra longe, enche 40% da postura,
+  atordoa e **interrompe golpe em preparação**. Recarga 6 s mostrada no botão (pizza escura que vai enchendo).
+- **ADRENALINA** (supremo, botão novo; tecla R; estilo Genshin/Diablo): energia ganha acertando (+6), com esquiva/aparo
+  perfeitos (+20), apanhando (+3). Cheia (botão pulsando) → onda que empurra e atordoa em volta + 8 s de dano ×1,5,
+  golpes 35% mais rápidos, postura ×2, sem gastar fôlego, 30% menos dano recebido; o Caio brilha laranja.
+- **Animação de chute** nova (por chaves, original) em `CharAnims`.
+- **Correção**: o avanço de cada golpe chamava a animação de Esquiva por cima do Soco (o Caio agachava em vez de bater).
+  `PlayerController.dash(..., anim_roll=false)` para avanço de golpe e empurrão.
+- HUD: botões CHUTE e ADRENALINA à esquerda do grupo de ação, contador de sequência à esquerda, letreiro central de
+  eventos (esquiva perfeita, contra-ataque, golpe de misericórdia, adrenalina).
 
 ## Testado de verdade
-- `godot --headless --path . res://tests/test_runner.tscn -- --no-smoke` → **656 passaram, 0 falharam**
-  (564 anteriores + `test_mundo_setores`, `test_camera_visao`, `test_combate3`, `test_animacoes`).
-- Capturas reais em Xvfb (GL Compatibility/llvmpipe): `docs/screenshots/bairro_avenida.png`, `bairro_praca.png`,
-  `bairro_combate_horda.png`, `animacoes_corrigidas.png`. Nova opção do capturador: `--horda` e `--anim=Nome@tempo`.
+- `godot --headless --path . res://tests/test_runner.tscn -- --no-smoke` → **690 passaram, 0 falharam**
+  (novo `test_combate4`: animação de soco no golpe, fila de toque vira 2º golpe, esquiva cancela, investida, sequência
+  sobe/zera e aparece no HUD, postura parcial/quebra/golpe de misericórdia, **esquiva perfeita contra um golpe real de
+  inimigo**, câmera lenta termina, chute com recarga/interrupção/animação, adrenalina carrega/ativa/onda/sem fôlego/acaba).
+- Captura real (Xvfb): `docs/screenshots/combate_rpg.png` (opção nova do capturador: `--combate`, junto com `--horda`).
 
 ## NÃO testado / não medido
-- **Nenhum número de desempenho no Galaxy M34** (o FPS das capturas é renderização por CPU e não vale).
-  Riscos: 5×5 setores ≈ até 25 malhas de ~10 superfícies; se pesar, baixar `WorldStreamer.load_radius` para 1 (3×3).
-- Montar um setor leva alguns ms no PC; no celular pode dar um engasgo curto ao cruzar setores — não medido.
-- Animações por chaves são simples (sem captura); a Esquiva é agachar-e-projetar, não um rolamento completo.
-- Salvar/carregar com o Caio fora da Vila do Trapiche: os sistemas salvam a posição, mas não há teste específico.
+- **Sensação no celular** (tempo das janelas, tamanho/posição dos botões novos) — precisa de teste do proprietário no M34.
+- Desempenho no M34 não medido (nada pesado foi adicionado: barras são 2 quads por inimigo).
+- Câmera lenta e pausa no impacto juntas em situações extremas (muitos inimigos) — só testado em cenário controlado.
 
-## Erros conhecidos
-- Casario procedural é provisório (TEMPORÁRIO na direção de arte): sem ornamentos curvos, janelas planas.
-- `ual_anims.res` continua no repositório (inútil enquanto não for refeito o retarget); pode ser apagado.
-- Carros/objetos muito perto da câmera ainda aparecem grandes (somem em pontilhado só nos últimos 6,5 m).
+## Erros conhecidos / limites
+- Animações são por chaves simples (sem captura de movimento).
+- Contra-ataque não tem animação própria (usa o Soco, mais rápido).
+- Esquiva perfeita só vale para golpes corpo a corpo (tiro não avisa).
 
 ## Compilação / APK
 - Sem APK, a pedido do proprietário (commit `[skip ci]`).
 
 ## Próxima ação (só com ordem)
-- Bloco 2 da direção: níveis/XP/talentos + habilidades QWER com recarga.
-- Ou: medir no M34 (FPS andando pelo bairro) e ajustar o raio de carga.
+- Bloco 2 da direção: níveis/talentos + QWER completo (o CHUTE e a ADRENALINA já seguem o formato: recarga e energia).
+- Ou: chefe com barra de postura grande e golpes em fases (Elden Ring/Diablo) para testar tudo junto.

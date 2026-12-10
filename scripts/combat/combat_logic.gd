@@ -20,6 +20,28 @@ const CLASSES := {
 }
 
 
+static var _tuning: Dictionary = {}
+
+## Ajustes do combate (data/config/combat.json): fila de toque, esquiva perfeita, postura, chute, adrenalina…
+static func tuning() -> Dictionary:
+	if _tuning.is_empty():
+		var f := FileAccess.open("res://data/config/combat.json", FileAccess.READ)
+		if f:
+			var d: Variant = JSON.parse_string(f.get_as_text())
+			if d is Dictionary:
+				_tuning = d
+	return _tuning
+
+
+static func tune(key: String, default: float) -> float:
+	return float(tuning().get(key, default))
+
+
+static func tune_in(group: String, key: String, default: float) -> float:
+	var g: Dictionary = tuning().get(group, {})
+	return float(g.get(key, default))
+
+
 static func weapon_class(w: Dictionary) -> Dictionary:
 	return CLASSES.get(str(w.get("class", "medio")), CLASSES["medio"])
 

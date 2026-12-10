@@ -53,7 +53,16 @@ var tablet: OrionTablet
 var puzzle: PuzzlePanel
 var crafting: CraftingPanel
 var inventory_panel: InventoryPanel
-var combat: PlayerCombat
+var combat: PlayerCombat:
+	set(v):
+		combat = v
+		if v and is_inside_tree():
+			_hook_combat()
+var _kick_btn: RoundButton
+var _fury_btn: RoundButton
+var _chain_label: Label
+var _event_label: Label
+var _event_tw: Tween
 var _attack_btn: RoundButton
 var _dodge_btn: RoundButton
 var _damage_flash: ColorRect
@@ -348,6 +357,45 @@ func _build_orion() -> void:
 	_heal_btn.accent = Color(0.95, 0.5, 0.45)
 	_place_br(_heal_btn, Vector2(-120, -352), 84)
 	_heal_btn.pressed.connect(quick_heal)
+	# habilidades (Genshin/Diablo): CHUTE com recarga e ADRENALINA carregada lutando
+	_kick_btn = RoundButton.new()
+	_kick_btn.text = "CHUTE"
+	_kick_btn.icon = "kick"
+	_kick_btn.accent = Color(0.55, 0.85, 1.0)
+	_place_br(_kick_btn, Vector2(-482, -282), 84)
+	_kick_btn.pressed.connect(func() -> void:
+		if combat:
+			combat.kick())
+	_fury_btn = RoundButton.new()
+	_fury_btn.text = "ADRENALINA"
+	_fury_btn.icon = "fury"
+	_fury_btn.accent = Color(1.0, 0.45, 0.15)
+	_place_br(_fury_btn, Vector2(-482, -378), 84)
+	_fury_btn.pressed.connect(func() -> void:
+		if combat:
+			combat.activate_fury())
+	_chain_label = _label("", 30, Color(1.0, 0.85, 0.35))
+	_chain_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	_chain_label.offset_left = 150
+	_chain_label.offset_right = 470
+	_chain_label.offset_top = -120
+	_chain_label.offset_bottom = -40
+	_chain_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_chain_label.add_theme_constant_override("outline_size", 8)
+	_chain_label.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.02))
+	add_child(_chain_label)
+	_event_label = _label("", 38, Color(1.0, 0.9, 0.6))
+	_event_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_event_label.offset_left = -400
+	_event_label.offset_right = 400
+	_event_label.offset_top = 150
+	_event_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_event_label.add_theme_constant_override("outline_size", 10)
+	_event_label.add_theme_color_override("font_outline_color", Color(0.12, 0.05, 0.02))
+	_event_label.modulate.a = 0.0
+	add_child(_event_label)
+	if combat:
+		_hook_combat()
 	_refresh_action_icons()
 	_damage_flash = ColorRect.new()
 	_damage_flash.color = Color(0.8, 0.05, 0.02, 0.0)
@@ -455,6 +503,50 @@ func _unhandled_key_combat(event: InputEvent) -> void:
 		combat.attack()
 	elif event.is_action_pressed("dodge"):
 		combat.dodge()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
+		match (event as InputEventKey).physical_keycode:
+			KEY_Q:
+				combat.kick()
+			KEY_R:
+				combat.activate_fury()
+
+
+var _hooked: bool = false
+
+func _hook_combat() -> void:
+	if _hooked or combat == null or _chain_label == null:
+		return
+	_hooked = true
+	combat.chain_changed.connect(func(n: int) -> void:
+		_chain_label.text = ("×%d  SEQUÊNCIA\n+%d%% dano" % [n, roundi((combat.chain_bonus() - 1.0) * 100.0)]) if n >= 3 else ""
+		if n >= 3:
+			_chain_label.pivot_offset = _chain_label.size * Vector2(0, 0.5)
+			var tw := create_tween()
+			_chain_label.scale = Vector2.ONE * 1.25
+			tw.tween_property(_chain_label, "scale", Vector2.ONE, 0.15))
+	combat.special_event.connect(func(kind: String) -> void:
+		var txt: String = {"esquiva_perfeita": "ESQUIVA PERFEITA!", "contra": "CONTRA-ATAQUE!", "investida": "",
+			"misericordia": "GOLPE DE MISERICÓRDIA!", "adrenalina": "ADRENALINA!", "chute": ""}.get(kind, "")
+		if txt != "":
+			show_combat_event(txt, Color(1.0, 0.55, 0.2) if kind == "adrenalina" else Color(1.0, 0.9, 0.6)))
+
+
+## Letreiro grande e curto no meio da tela (esquiva perfeita, contra-ataque, golpe de misericórdia…).
+func show_combat_event(text: String, col: Color = Color(1.0, 0.9, 0.6)) -> void:
+	if _event_label == null:
+		return
+	_event_label.text = text
+	_event_label.add_theme_color_override("font_color", col)
+	if _event_tw:
+		_event_tw.kill()
+	_event_label.modulate.a = 1.0
+	_event_label.pivot_offset = Vector2(400, 20)
+	_event_label.scale = Vector2.ONE * 1.3
+	_event_tw = create_tween()
+	_event_tw.set_ignore_time_scale(true)
+	_event_tw.tween_property(_event_label, "scale", Vector2.ONE, 0.12)
+	_event_tw.tween_interval(0.7)
+	_event_tw.tween_property(_event_label, "modulate:a", 0.0, 0.3)
 
 
 func open_puzzle(pid: String) -> PuzzlePanel:
@@ -701,6 +793,15 @@ func _process(delta: float) -> void:
 		if _orion_timer <= 0.0:
 			_orion_bubble.visible = false
 	_minimap.queue_redraw()
+	if combat and _kick_btn:
+		var kf := 1.0 - clampf(combat.kick_cd / CombatLogic.tune_in("kick", "cooldown", 6.0), 0.0, 1.0)
+		if absf(kf - _kick_btn.fill) > 0.01:
+			_kick_btn.fill = kf
+		var ff := 1.0 if combat.fury_t > 0.0 else combat.fury / 100.0
+		var glow := combat.fury_ready() or combat.fury_t > 0.0
+		if absf(ff - _fury_btn.fill) > 0.01 or glow != _fury_btn.glow:
+			_fury_btn.fill = ff
+			_fury_btn.glow = glow
 	_orion_ui_t -= delta
 	if _orion_ui_t <= 0.0:
 		_orion_ui_t = 0.25
@@ -871,6 +972,14 @@ class RoundButton extends Control:
 	var accent: Color = Color(0.9, 0.9, 0.9)
 	var icon: String = ""              ## "use", "run", "dodge", "aim", "item:<id>"; vazio = só texto
 	var badge: String = ""             ## contador no canto (ex.: kits)
+	var fill: float = 1.0:             ## 0–1: recarga/energia (a parte vazia fica escura, como nos ARPGs de celular)
+		set(v):
+			fill = v
+			queue_redraw()
+	var glow: bool = false:            ## pronto para usar (supremo cheio)
+		set(v):
+			glow = v
+			queue_redraw()
 	var disabled_look: bool = false:
 		set(v):
 			disabled_look = v
@@ -903,6 +1012,19 @@ class RoundButton extends Control:
 		else:
 			_draw_icon(c, r * 0.55, Color(accent, a))
 			draw_string(f, Vector2(0, c.y + r * 0.8), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(accent, a))
+		if fill < 0.999:
+			var pts := PackedVector2Array([c])
+			var a0 := -PI * 0.5 + TAU * fill
+			for i in 33:
+				pts.append(c + Vector2.from_angle(a0 + (TAU * (1.0 - fill)) * i / 32.0) * (r - 1))
+			if pts.size() >= 3 and fill > 0.001:
+				draw_colored_polygon(pts, Color(0.0, 0.0, 0.0, 0.55))
+			elif fill <= 0.001:
+				draw_circle(c, r - 1, Color(0.0, 0.0, 0.0, 0.55))
+			draw_arc(c, r + 1, -PI * 0.5, -PI * 0.5 + TAU * fill, 48, Color(accent, 1.0), 5.0, true)
+		if glow:
+			draw_arc(c, r + 5, 0, TAU, 48, Color(accent, 0.55 + 0.35 * sin(Time.get_ticks_msec() * 0.008)), 5.0, true)
+			queue_redraw()
 		if badge != "":
 			draw_circle(c + Vector2(r * 0.72, r * 0.62), 13, Color(0.08, 0.07, 0.06, 0.95))
 			draw_string(f, c + Vector2(r * 0.72 - 13, r * 0.62 + 6), badge, HORIZONTAL_ALIGNMENT_CENTER, 26, 16, Color.WHITE)
@@ -935,6 +1057,14 @@ class RoundButton extends Control:
 				for k in 2:
 					var y := (k - 0.5) * s * 0.55
 					draw_polyline(PackedVector2Array([c + Vector2(-s * 0.6, y - s * 0.3), c + Vector2(0, y + s * 0.15), c + Vector2(s * 0.6, y - s * 0.3)]), col, w * 1.2, true)
+			"kick":  # bota chutando
+				draw_polyline(PackedVector2Array([c + Vector2(-s * 0.5, -s * 0.9), c + Vector2(-s * 0.2, -s * 0.1), c + Vector2(s * 0.55, -s * 0.05)]), col, w * 1.4, true)
+				draw_colored_polygon(PackedVector2Array([c + Vector2(s * 0.35, -s * 0.35), c + Vector2(s * 0.9, -s * 0.2), c + Vector2(s * 0.9, s * 0.15), c + Vector2(s * 0.3, s * 0.15)]), col)
+				for k in 3:
+					draw_line(c + Vector2(s * 1.0, -s * 0.5 + k * s * 0.35), c + Vector2(s * 1.25, -s * 0.6 + k * s * 0.45), col, w * 0.6, true)
+			"fury":  # chama/raio
+				draw_colored_polygon(PackedVector2Array([c + Vector2(s * 0.15, -s * 0.95), c + Vector2(-s * 0.5, s * 0.1), c + Vector2(-s * 0.05, s * 0.1),
+					c + Vector2(-s * 0.2, s * 0.95), c + Vector2(s * 0.55, -s * 0.15), c + Vector2(s * 0.08, -s * 0.15)]), col)
 			"aim":   # mira
 				draw_arc(c, s * 0.7, 0, TAU, 32, col, w * 0.7, true)
 				for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:

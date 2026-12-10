@@ -108,15 +108,23 @@ func receive_hit(amount: float, from: Node3D) -> void:
 
 
 ## Esquiva: impulso curto numa direção (o combate cuida da invulnerabilidade).
-func dash(dir: Vector3, speed: float = 9.0, time: float = 0.22) -> void:
+## `anim` = false: só o impulso (avanço do golpe, empurrão ao apanhar), sem tocar a Esquiva por cima do Soco/Dano.
+func dash(dir: Vector3, speed: float = 9.0, time: float = 0.22, anim_roll: bool = true) -> void:
 	dir.y = 0.0
 	if dir.length() < 0.01:
 		dir = -facing()
 	_dash_v = dir.normalized() * speed
 	_dash_t = time
-	play_action("Esquiva", time + 0.15, 2.4)
-	if model:
-		model.rotation.y = atan2(_dash_v.x, _dash_v.z)
+	if anim_roll:
+		play_action("Esquiva", time + 0.15, 2.4)
+		if model:
+			model.rotation.y = atan2(_dash_v.x, _dash_v.z)
+
+
+## Aviso do inimigo no instante do golpe (para a esquiva perfeita).
+func attack_incoming(from: Node3D, in_reach: bool) -> void:
+	if combat and combat.has_method("attack_incoming"):
+		combat.call("attack_incoming", from, in_reach)
 
 
 func facing() -> Vector3:

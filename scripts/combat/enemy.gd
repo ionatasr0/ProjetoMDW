@@ -10,6 +10,7 @@ extends CharacterBody3D
 ## de aviso no chão; se bater numa parede fica tonto e de costas expostas). "armor_front" reduz dano pela frente.
 
 signal died(enemy: Enemy)
+signal posture_broken(enemy: Enemy)
 
 const MODELS := {
 	"silente": "res://assets/models/inimigos/silente.glb",
@@ -26,6 +27,12 @@ var spawn_id: String = ""
 var def: Dictionary = {}
 var hp: float = 60.0
 var max_hp: float = 60.0
+## Postura (Sekiro/Elden Ring): cada golpe enche; cheia = QUEBRADO (atordoado, leva golpe de misericórdia).
+var posture: float = 0.0
+var max_posture: float = 45.0
+var broken_t: float = 0.0
+var _posture_idle: float = 0.0
+var _pbar_fg: MeshInstance3D
 var state: String = "repouso"
 var home: Vector3 = Vector3.ZERO
 var patrol: Array = []                ## pontos de patrulha (Vector3)
@@ -92,6 +99,7 @@ func _ready() -> void:
 	def = DB.enemies.get(type_id, {})
 	max_hp = float(def.get("health", 60)) * float(Game.difficulty.get("enemy_health", 1.0))
 	hp = max_hp
+	max_posture = CombatLogic.tune_in("posture", type_id, CombatLogic.tune_in("posture", "default", 45.0))
 	flying = str(def.get("body", "human")) == "drone"
 	collision_layer = 1 << 2
 	collision_mask = 1 | (1 << 1)
@@ -191,7 +199,83 @@ func _build_bar() -> void:
 		_bar.add_child(mi)
 		if k == 1:
 			_bar_fg = mi
+	# postura: faixa amarela fina logo abaixo da vida
+	for k in 2:
+		var mi := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(0.9, 0.06) if k == 0 else Vector2(0.86, 0.035)
+		mi.mesh = q
+		mi.position.y = -0.1
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		m.albedo_color = Color(0.08, 0.06, 0.05) if k == 0 else Color(1.0, 0.8, 0.2)
+		m.render_priority = k
+		m.no_depth_test = true
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_bar.add_child(mi)
+		if k == 1:
+			_pbar_fg = mi
 	_bar.visible = false
+	_update_bars()
+
+
+func _update_bars() -> void:
+	if _bar_fg == null:
+		return
+	_bar_fg.scale.x = maxf(hp / max_hp, 0.001)
+	_bar_fg.position.x = -0.43 * (1.0 - hp / max_hp)
+	var pr := clampf(posture / max_posture, 0.0, 1.0)
+	_pbar_fg.scale.x = maxf(pr, 0.001)
+	_pbar_fg.position.x = -0.43 * (1.0 - pr)
+	_pbar_fg.get_parent().get_child(_pbar_fg.get_index() - 1).visible = pr > 0.01 or broken_t > 0.0
+	_pbar_fg.visible = pr > 0.01 or broken_t > 0.0
+	var m := _pbar_fg.material_override as StandardMaterial3D
+	m.albedo_color = Color(1.0, 0.95, 0.85) if broken_t > 0.0 else Color(1.0, 0.8, 0.2).lerp(Color(1.0, 0.45, 0.15), pr)
+
+
+func is_broken() -> bool:
+	return broken_t > 0.0 and not is_dead()
+
+
+## Soma postura; cheia → quebra.
+func add_posture(v: float) -> void:
+	if is_dead() or broken_t > 0.0 or v <= 0.0:
+		return
+	posture = minf(max_posture, posture + v)
+	_posture_idle = 0.0
+	if posture >= max_posture:
+		_break_posture()
+	_update_bars()
+
+
+func _break_posture() -> void:
+	var t := CombatLogic.tune_in("posture", "broken_time", 2.6)
+	broken_t = t
+	stagger(t)
+	release_token()
+	telegraphing = false
+	if _anim and not flying and _anim.has_animation("Dano"):
+		_anim.play("Dano", 0.05)
+		_anim.speed_scale = 0.6
+		_action_t = t
+	if _model:   # cambaleia: o corpo cai para trás e fica curvado
+		var tw := create_tween()
+		tw.tween_property(_model, "rotation:x", -0.35, 0.15)
+		tw.tween_property(_model, "rotation:x", -0.18, t - 0.3)
+		tw.tween_property(_model, "rotation:x", 0.0, 0.15)
+	_ensure_warn()
+	_warn.scale = Vector3.ONE
+	_warn.text = "QUEBRADO"
+	_warn.font_size = 54
+	_warn.modulate = Color(1.0, 0.95, 0.8)
+	_warn.visible = true
+	get_tree().create_timer(t).timeout.connect(func() -> void:
+		if is_instance_valid(_warn) and broken_t <= 0.05:
+			_warn.visible = false)
+	AudioManager.play_sfx("hit")
+	posture_broken.emit(self)
 
 
 func is_dead() -> bool:
@@ -604,6 +688,23 @@ func _ray_free(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vector3) ->
 
 ## Aviso visual do ataque: "!" laranja sobre a cabeça durante a preparação.
 func _show_telegraph(t: float) -> void:
+	_ensure_warn()
+	if broken_t > 0.0:
+		return
+	_warn.text = "!"
+	_warn.font_size = 96
+	_warn.modulate = Color(1.0, 0.55, 0.1)
+	_warn.visible = true
+	var tw := create_tween()
+	_warn.scale = Vector3.ONE * 0.6
+	tw.tween_property(_warn, "scale", Vector3.ONE, t * 0.5)
+	tw.tween_interval(t * 0.5)
+	tw.tween_callback(func() -> void:
+		if broken_t <= 0.0:
+			_warn.visible = false)
+
+
+func _ensure_warn() -> void:
 	if _warn == null:
 		_warn = Label3D.new()
 		_warn.text = "!"
@@ -614,13 +715,8 @@ func _show_telegraph(t: float) -> void:
 		_warn.modulate = Color(1.0, 0.55, 0.1)
 		_warn.outline_size = 12
 		_warn.position.y = 2.45 if not flying else 0.9
+		_warn.visible = false
 		add_child(_warn)
-	_warn.visible = true
-	var tw := create_tween()
-	_warn.scale = Vector3.ONE * 0.6
-	tw.tween_property(_warn, "scale", Vector3.ONE, t * 0.5)
-	tw.tween_interval(t * 0.5)
-	tw.tween_callback(func() -> void: _warn.visible = false)
 
 
 func _target_hidden() -> bool:
@@ -663,6 +759,8 @@ func _attack() -> void:
 		return
 	var tp := target.global_position
 	var reach := float(def.get("attack_range", 1.6)) + 0.5
+	if target.has_method("attack_incoming") and not _is_ranged():   # esquiva perfeita: o Caio fica sabendo do golpe
+		target.call("attack_incoming", self, _flat_dist(tp) <= reach + 1.6)
 	var hit := _flat_dist(tp) <= reach and _line_clear(tp)   # parede no meio: o golpe não passa
 	if is_staggered():
 		hit = false
@@ -693,7 +791,7 @@ func _tracer(to: Vector3) -> void:
 # ------------------------------------------------------------------ dano e morte
 
 ## Recebe um golpe. from: posição de quem bateu (empurra para longe).
-func take_hit(amount: float, from: Vector3, knockback: float = 1.0) -> void:
+func take_hit(amount: float, from: Vector3, knockback: float = 1.0, posture_dmg: float = -1.0) -> void:
 	if is_dead():
 		return
 	var af := float(def.get("armor_front", 0.0))
@@ -706,8 +804,9 @@ func take_hit(amount: float, from: Vector3, knockback: float = 1.0) -> void:
 	_flash()
 	Events.enemy_damaged.emit(type_id, amount)
 	_bar.visible = true
-	_bar_fg.scale.x = hp / max_hp
-	_bar_fg.position.x = -0.43 * (1.0 - hp / max_hp)
+	if hp > 0.0:
+		add_posture(amount * CombatLogic.tune_in("posture", "light", 1.0) if posture_dmg < 0.0 else posture_dmg)
+	_update_bars()
 	_flash_t = 0.12
 	if _anim and not flying and hp > 0.0 and _anim.has_animation("Dano"):
 		_anim.play("Dano", 0.05)      # reação ao impacto
@@ -796,6 +895,16 @@ func _physics_process(delta: float) -> void:
 		return
 	_attack_cd -= delta
 	_special_cd -= delta
+	if broken_t > 0.0:
+		broken_t -= delta
+		if broken_t <= 0.0:
+			posture = 0.0
+			_update_bars()
+	elif posture > 0.0:
+		_posture_idle += delta
+		if _posture_idle > CombatLogic.tune_in("posture", "regen_delay", 2.5):
+			posture = maxf(0.0, posture - max_posture * CombatLogic.tune_in("posture", "regen_per_s", 0.18) * delta)
+			_update_bars()
 	_state_t += delta
 	_think_t -= delta
 	_stagger_t -= delta

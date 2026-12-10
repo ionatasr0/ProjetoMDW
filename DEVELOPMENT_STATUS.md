@@ -143,3 +143,9 @@ fabricação, restauração de máquinas, missões, enigmas de circuito, assenta
   crosta frontal, anel de alvo, brilho no acerto.
 - Animações: a biblioteca UAL gravada estava parada em pose T; agora Idle/Walk/Run do GLB + ações por chaves originais.
 - Testes 656/0. Não medido no celular. Detalhes em `RELATORIO_LAB.md`.
+
+## 2026-12-10 — Combate inspirado nos RPGs famosos
+- Estudo: `docs/estudo_combate_rpg.md`. Ajustes: `data/config/combat.json`.
+- Fila de toque, esquiva cancela golpe, esquiva perfeita + contra-ataque, golpe de investida, postura com golpe de
+  misericórdia, sequência (+dano), CHUTE (recarga), ADRENALINA (supremo), animação de chute, correção do avanço que trocava
+  o Soco pela Esquiva. Testes 690/0. Sensação no celular não testada. Detalhes em `RELATORIO_LAB.md`.
