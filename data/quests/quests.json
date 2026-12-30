@@ -898,6 +898,12 @@
         },
         {
           "type": "flag",
+          "target": "mercado_defendido",
+          "text": "Defender o Mercado",
+          "seq": true
+        },
+        {
+          "type": "flag",
           "target": "assentamento_fundado",
           "text": "Escolher o lugar do assentamento",
           "seq": true

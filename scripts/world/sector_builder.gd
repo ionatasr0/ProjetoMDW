@@ -9,7 +9,8 @@ extends RefCounted
 ## só com caixas. Usa as texturas pintadas da cena feita à mão para manter o mesmo estilo.
 ## TEMPORÁRIO (direção de arte): o casario procedural é provisório até os GLBs do bairro ficarem prontos.
 
-const TEX := "res://assets/models/cena_teste/rua_colonial_%s.png"
+const TEX := "res://assets/models/cena_teste/rua_colonial_%s.jpg"
+const TEX_A := "res://assets/models/cena_teste/rua_colonial_%s.png"   ## com recorte alfa
 const BAKED := preload("res://shaders/baked_lit.gdshader")
 const FOLIAGE := preload("res://shaders/foliage.gdshader")
 const DECAY_MASK := preload("res://assets/materials/decay_mask.png")
@@ -118,7 +119,7 @@ static func leaf_material() -> ShaderMaterial:
 	if _leaf_mat == null:
 		_leaf_mat = ShaderMaterial.new()
 		_leaf_mat.shader = FOLIAGE
-		_leaf_mat.set_shader_parameter("albedo_tex", load(TEX % "folha_coqueiro"))
+		_leaf_mat.set_shader_parameter("albedo_tex", load(TEX_A % "folha_coqueiro"))
 		_leaf_mat.set_shader_parameter("sway", 0.16)
 	return _leaf_mat
 

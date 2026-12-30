@@ -72,6 +72,11 @@ var _up_btn: RoundButton
 var _down_btn: RoundButton
 var _orion_info: Label
 var _orion_ui_t: float = 0.0
+## Quanto da tela aparece: 0 andar/usar · 1 + atacar, esquivar, curar · 2 + pesado, defender, chute · 3 tudo.
+var stage: int = 3
+var _menu_box: VBoxContainer
+var _countdown: Label
+var _fight_t: float = 0.0
 
 
 func _ready() -> void:
@@ -144,8 +149,10 @@ func _build_status() -> void:
 
 func _build_menu() -> void:
 	var vb := VBoxContainer.new()
-	vb.position = Vector2(16, 150)
+	vb.position = Vector2(14, 142)
 	vb.add_theme_constant_override("separation", 6)
+	vb.scale = Vector2.ONE * 0.8
+	_menu_box = vb
 	add_child(vb)
 	for e: Array in [["inventario", "Inventário"], ["fabricar", "Fabricar"], ["assentamento", "Assentamento"],
 			["conhecimento", "Conhecimento"], ["orion", "Orion"]]:
@@ -231,7 +238,14 @@ func _build_bottom() -> void:
 	run.button_up.connect(func() -> void:
 		if player:
 			player.run_held = false)
-	_fps_label = _label("-- FPS", 17, Color(0.75, 1.0, 0.75))
+	_countdown = _label("", 24, Color(1.0, 0.62, 0.35))
+	_countdown.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_countdown.offset_left = -200
+	_countdown.offset_right = 200
+	_countdown.offset_top = 42
+	_countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_countdown)
+	_fps_label = _label("-- FPS", 14, Color(0.75, 1.0, 0.75))
 	_fps_label.mouse_filter = Control.MOUSE_FILTER_STOP
 	_fps_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_fps_label.offset_left = -210
@@ -254,7 +268,8 @@ func _build_bottom() -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_size_override("font_size", 16)
 		b.add_theme_stylebox_override("normal", _panel(PANEL_BG, 8))
-		b.custom_minimum_size = Vector2(96, 40)
+		b.modulate.a = 0.8
+		b.custom_minimum_size = Vector2(84, 32)
 		var sig: Signal = e[1]
 		b.pressed.connect(func() -> void: sig.emit())
 		hb.add_child(b)
@@ -276,14 +291,14 @@ func _build_orion() -> void:
 	_scan_btn = RoundButton.new()
 	_scan_btn.text = "ANALISAR"
 	_scan_btn.accent = Color(1.0, 0.72, 0.25)
-	_place_br(_scan_btn, Vector2(-122, -266), 98)
+	_place_br(_scan_btn, Vector2(-120, -262), 88)
 	_scan_btn.pressed.connect(func() -> void:
 		if orion_ctl:
 			orion_ctl.scan())
 	_ctrl_btn = RoundButton.new()
 	_ctrl_btn.text = "PILOTAR"
 	_ctrl_btn.accent = Color(1.0, 0.72, 0.25)
-	_place_br(_ctrl_btn, Vector2(-374, -238), 86)
+	_place_br(_ctrl_btn, Vector2(-378, -222), 84)
 	_ctrl_btn.pressed.connect(func() -> void:
 		if orion_ctl:
 			orion_ctl.toggle_control())
@@ -362,7 +377,7 @@ func _build_orion() -> void:
 	_kick_btn.text = "CHUTE"
 	_kick_btn.icon = "kick"
 	_kick_btn.accent = Color(0.55, 0.85, 1.0)
-	_place_br(_kick_btn, Vector2(-482, -282), 84)
+	_place_br(_kick_btn, Vector2(-470, -212), 78)
 	_kick_btn.pressed.connect(func() -> void:
 		if combat:
 			combat.kick())
@@ -370,7 +385,7 @@ func _build_orion() -> void:
 	_fury_btn.text = "ADRENALINA"
 	_fury_btn.icon = "fury"
 	_fury_btn.accent = Color(1.0, 0.45, 0.15)
-	_place_br(_fury_btn, Vector2(-482, -378), 84)
+	_place_br(_fury_btn, Vector2(-470, -302), 78)
 	_fury_btn.pressed.connect(func() -> void:
 		if combat:
 			combat.activate_fury())
@@ -555,6 +570,34 @@ func open_puzzle(pid: String) -> PuzzlePanel:
 	return null
 
 
+func set_countdown(t: String) -> void:
+	if _countdown.text != t:
+		_countdown.text = t
+
+
+func set_stage(n: int) -> void:
+	stage = n
+	_apply_mode()
+
+
+## Dois conjuntos no mesmo canto: explorando aparecem os botões do Orion; em briga, os de combate.
+func _apply_mode() -> void:
+	if _attack_btn == null:
+		return
+	var fight := _fight_t > 0.0
+	_attack_btn.visible = stage >= 1
+	_dodge_btn.visible = stage >= 1
+	_heal_btn.visible = stage >= 1
+	_hotbar.visible = stage >= 1
+	_menu_box.visible = stage >= 1
+	for b: RoundButton in [_heavy_btn, _block_btn, _kick_btn, _fury_btn]:
+		b.visible = stage >= 2 and fight
+	var pilot := orion_ctl != null and orion_ctl.controlling
+	_scan_btn.visible = Game.get_flag("orion_ativo") and (not fight or pilot)
+	_ctrl_btn.visible = _scan_btn.visible
+	_orion_info.visible = _scan_btn.visible
+
+
 func _refresh_orion_ui() -> void:
 	if orion_ctl == null:
 		return
@@ -575,7 +618,7 @@ func _build_messages() -> void:
 	_toast_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_toast_box.offset_left = -230
 	_toast_box.offset_right = 230
-	_toast_box.offset_top = 58
+	_toast_box.offset_top = 84
 	_toast_box.alignment = BoxContainer.ALIGNMENT_BEGIN
 	_toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_toast_box)
@@ -583,7 +626,7 @@ func _build_messages() -> void:
 	_orion_bubble.add_theme_stylebox_override("panel", _panel(Color(0.12, 0.07, 0.02, 0.85)))
 	_orion_bubble.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_orion_bubble.offset_left = -360
-	_orion_bubble.offset_right = 250
+	_orion_bubble.offset_right = 160
 	_orion_bubble.offset_top = -190
 	_orion_bubble.offset_bottom = -100
 	_orion_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -709,7 +752,7 @@ func toast(text: String, kind: String = "info") -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	p.add_child(l)
 	_toast_box.add_child(p)
-	while _toast_box.get_child_count() > 3:
+	while _toast_box.get_child_count() > 2:
 		_toast_box.get_child(0).free()
 	var tw := p.create_tween()
 	tw.tween_interval(3.2)
@@ -757,8 +800,8 @@ func refresh_quest() -> void:
 		if int(rows[k][1]) < int(rows[k][2]):
 			first = k
 			break
-	var start := clampi(first - 1, 0, maxi(0, rows.size() - 5))
-	rows = rows.slice(start, start + 5)
+	var start := clampi(first, 0, maxi(0, rows.size() - 3))
+	rows = rows.slice(start, start + 3)
 	for rw: Array in rows:
 		var cur: int = rw[1]
 		var need: int = rw[2]
@@ -806,6 +849,10 @@ func _process(delta: float) -> void:
 	if _orion_ui_t <= 0.0:
 		_orion_ui_t = 0.25
 		_refresh_orion_ui()
+		if camera and camera.in_combat:
+			_fight_t = 4.0
+		_fight_t -= 0.25
+		_apply_mode()
 
 
 # ============================================================ widgets
@@ -1008,7 +1055,7 @@ class RoundButton extends Control:
 		draw_arc(c, r, 0, TAU, 48, Color(accent, a), 3.0, true)
 		var f := get_theme_default_font()
 		if icon == "":
-			draw_string(f, Vector2(0, c.y + 7), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, Color(accent, a))
+			draw_string(f, Vector2(0, c.y + 7), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 20 if text.length() < 6 else 14, Color(accent, a))
 		else:
 			_draw_icon(c, r * 0.55, Color(accent, a))
 			draw_string(f, Vector2(0, c.y + r * 0.8), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(accent, a))
@@ -1184,10 +1231,11 @@ class PortraitView extends Control:
 		svc.add_child(vp)
 		var model: Node3D = (load(PlayerController.MODEL_SCENE) as PackedScene).instantiate()
 		vp.add_child(model)
+		vp.msaa_3d = Viewport.MSAA_4X
 		var cam := Camera3D.new()
 		cam.fov = 22
 		vp.add_child(cam)
-		cam.look_at_from_position(Vector3(0.25, 1.72, 0.85), Vector3(0, 1.66, 0), Vector3.UP)
+		cam.look_at_from_position(Vector3(0.3, 1.7, 1.0), Vector3(0, 1.655, 0.04), Vector3.UP)
 		var l := DirectionalLight3D.new()
 		l.light_color = Color(1, 0.85, 0.7)
 		vp.add_child(l)

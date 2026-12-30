@@ -30,6 +30,8 @@ const SCAN_SPOTS := {
 const ORION_REST := Vector3(4.6, 0.15, 4.8)
 ## Interior do Mercado Público: área separada (abaixo da rua), entrada pela porta da fachada.
 const INTERIOR_GLB := "res://assets/models/interiores/mercado_interior.glb"
+const INTERIOR_LM := "res://assets/models/interiores/lightmaps/%s_%s.png"
+const CENA := preload("res://scripts/test_scene/cena_teste.gd")
 const INTERIOR := Vector3(0, -50, 0)
 const DOOR_OUT := Vector3(9.0, 0.0, -5.6)          ## na calçada, diante da porta
 const DOOR_IN := INTERIOR + Vector3(0, 0.05, 3.9)
@@ -52,9 +54,15 @@ const SALVAGE := {
 	"sv_sucata_1": {"kind": "sucata_rua", "pos": Vector3(-9.0, 0.0, -4.6)},
 	"sv_sucata_2": {"kind": "sucata_rua", "pos": Vector3(13.5, 0.0, 4.6)},
 }
+## Papéis para ler: conteúdo em data/knowledge/documents.json.
+const NOTES := {
+	"nt_porta": {"doc": "aviso_porta_mercado", "pos": Vector3(10.6, 1.55, -6.12), "wall": true},
+	"nt_feirante": {"doc": "bilhete_feirante", "pos": INTERIOR + Vector3(-2.6, 0.79, -4.35), "wall": false},
+	"nt_diario": {"doc": "diario_zeladora", "pos": INTERIOR + Vector3(6.55, 0.02, 2.9), "wall": false},
+}
 const PICKUPS := {
 	"pk_pe_cabra": {"item": "pe_de_cabra", "qty": 1, "pos": Vector3(3.2, 0.15, -4.8)},
-	"pk_vela": {"item": "vela_ignicao", "qty": 1, "pos": INTERIOR + Vector3(-2.4, 0.0, -0.9)},
+	"pk_vela": {"item": "vela_ignicao", "qty": 1, "pos": INTERIOR + Vector3(-3.0, 0.0, 0.7)},
 	"pk_fio1": {"item": "fio_cobre", "qty": 1, "pos": Vector3(-12.0, 0.15, -4.9)},
 	"pk_fio2": {"item": "fio_cobre", "qty": 1, "pos": Vector3(0.6, 0.0, -9.5)},
 	"pk_comb": {"item": "combustivel", "qty": 1, "pos": INTERIOR + Vector3(5.6, 0.0, 1.2)},
@@ -71,7 +79,20 @@ var _current: String = ""
 var _market_light: OmniLight3D
 var _interior: Node3D
 var _interior_lights: Array[OmniLight3D] = []
+var _interior_mats: Array[ShaderMaterial] = []
+var _power: float = 0.0                    ## 0 apagado … 1 aceso (interior)
 var _busy_plug: bool = false
+var defense: DefesaMercado
+var guide: TutorialGuide
+var cine: Cinema
+var paper: PaperPanel
+var _notes: Dictionary = {}
+var _door_l: Node3D
+var _door_r: Node3D
+var _boards: Array[Node3D] = []
+var _was_inside: bool = false
+var _lantern: float = 0.0
+var _lantern_light: OmniLight3D
 var _station_meshes: Dictionary = {}
 var _salvage_nodes: Dictionary = {}
 
@@ -82,6 +103,23 @@ func setup(p_player: PlayerController, p_orion: OrionFollower, p_hud: GameHUD, p
 	hud = p_hud
 	env_root = p_env
 	_spawn_props()
+	_door_l = env_root.find_child("DIN_Porta_E", true, false) as Node3D
+	_door_r = env_root.find_child("DIN_Porta_D", true, false) as Node3D
+	for i in 3:
+		var tb := env_root.find_child("DIN_Tabua_%d" % (i + 1), true, false) as Node3D
+		if tb:
+			_boards.append(tb)
+	defense = DefesaMercado.new()
+	defense.name = "Defesa"
+	defense.mission = self
+	add_child(defense)
+	defense.won.connect(_on_defense_won)
+	Events.player_respawned.connect(func() -> void:
+		if defense.active:
+			defense.retry())
+	paper = PaperPanel.new()
+	paper.name = "Papel"
+	hud.add_child(paper)
 	hud.interact_pressed.connect(interact)
 	hud.save_pressed.connect(save_game)
 	hud.load_pressed.connect(load_game)
@@ -105,6 +143,7 @@ func apply_state() -> void:
 	var ws := world_state()
 	for pid: String in PICKUPS:
 		(_pickup_nodes[pid] as Node3D).visible = not (ws["picked"] as Array).has(pid)
+	_set_door(Game.get_flag("mercado_aberto"))
 	var pp: Array = ws.get("player", [])
 	if pp.size() == 3:
 		player.global_position = Vector3(float(pp[0]), float(pp[1]), float(pp[2]))
@@ -123,6 +162,9 @@ func apply_state() -> void:
 		cam.snap()
 	Game.quests.refresh_state_objectives()
 	hud.refresh_quest()
+	_refresh_indoor()
+	if Game.get_flag("luzes_mercado") and not Game.get_flag("mercado_defendido"):
+		_begin_defense()
 
 
 func _spawn_interior() -> void:
@@ -130,15 +172,41 @@ func _spawn_interior() -> void:
 	_interior.name = "MercadoInterior"
 	add_child(_interior)
 	_interior.global_position = INTERIOR
-	Stylize.apply_tree(_interior, 0.12, 0.3)
-	for lp: Vector3 in [Vector3(-4.0, 3.2, -1.0), Vector3(2.0, 3.2, -1.0), Vector3(0.0, 3.2, 2.6)]:
-		var l := OmniLight3D.new()
-		l.light_color = Color(1.0, 0.74, 0.45)
-		l.omni_range = 6.0
-		l.light_energy = 0.8
+	for n: Node in _interior.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if String(mi.name).begins_with("BK_"):
+			var off_t: Texture2D = load(INTERIOR_LM % [mi.name, "apagado"])
+			var on_t: Texture2D = load(INTERIOR_LM % [mi.name, "aceso"])
+			for s in mi.mesh.get_surface_count():
+				var a: Array = CENA._albedo_of(mi.mesh.surface_get_material(s))
+				var m := ShaderMaterial.new()
+				m.shader = CENA.BAKED
+				m.set_shader_parameter("albedo_tex", a[0])
+				m.set_shader_parameter("tint", a[1])
+				m.set_shader_parameter("decay_mask", CENA.DECAY_MASK)
+				m.set_shader_parameter("lightmap_tex", off_t)
+				m.set_shader_parameter("lightmap_lit", on_t)
+				m.set_shader_parameter("dual_light", true)
+				m.set_shader_parameter("lightmap_gain", 2.6)
+				m.set_shader_parameter("occluder", mi.name != "BK_IntPiso")
+				m.set_shader_parameter("cam_fade", 0.0 if mi.name == "BK_IntPiso" else 3.0)
+				mi.set_surface_override_material(s, m)
+				_interior_mats.append(m)
+		elif String(mi.name).begins_with("FX_"):
+			var fx := ShaderMaterial.new()
+			fx.shader = preload("res://shaders/light_shaft.gdshader")
+			mi.material_override = fx
+	for lp: Vector3 in [Vector3(-4.0, 2.7, -1.4), Vector3(0.6, 2.7, -1.4), Vector3(4.7, 2.7, -0.6), Vector3(-3.6, 2.7, 2.6)]:
+		var l := OmniLight3D.new()       # só para os personagens: o cenário usa a luz pré-calculada
+		l.light_color = Color(1.0, 0.7, 0.42)
+		l.omni_range = 6.5
+		l.light_energy = 1.1
 		_interior.add_child(l)
 		l.position = lp
 		_interior_lights.append(l)
+	_interior.add_child(_dust())
+	_bake_navigation()
 	var d := DebrisScatter.new()
 	d.name = "EntulhoInterior"
 	d.seed_value = 77
@@ -147,6 +215,57 @@ func _spawn_interior() -> void:
 	d.zones = [{"rect": Rect2(INTERIOR.x - 6.6, INTERIOR.z - 4.6, 13.2, 9.2), "count": 90, "items": junk, "scale": 1.2},
 		{"rect": Rect2(INTERIOR.x - 6.7, INTERIOR.z - 4.7, 13.4, 0.6), "count": 30, "items": {"Reboco_Caido": 3.0, "Tijolo": 2.0, "Pedra_A": 1.0}, "tilt": 0.4, "scale": 1.3}]
 	add_child(d)
+
+
+## Caminhos dentro do Mercado: bancas, viga caída e colunas viram obstáculo (Enemy._nav_goal usa).
+func _bake_navigation() -> void:
+	var nm := NavigationMesh.new()
+	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	nm.cell_size = 0.1
+	nm.cell_height = 0.1
+	nm.agent_radius = 0.4
+	nm.agent_height = 1.7
+	nm.agent_max_climb = 0.1
+	var map := _interior.get_world_3d().navigation_map
+	NavigationServer3D.map_set_cell_size(map, 0.1)
+	NavigationServer3D.map_set_cell_height(map, 0.1)
+	var reg := NavigationRegion3D.new()
+	reg.name = "Caminhos"
+	add_child(reg)
+	var src := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(nm, src, _interior)
+	NavigationServer3D.bake_from_source_geometry_data(nm, src)
+	reg.navigation_mesh = nm
+
+
+## Poeira flutuando nos feixes de sol.
+func _dust() -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.name = "Poeira"
+	p.amount = 60
+	p.lifetime = 9.0
+	p.preprocess = 9.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(5.5, 1.6, 3.6)
+	p.position = Vector3(-0.5, 1.9, 0.3)
+	p.gravity = Vector3(0, -0.015, 0)
+	p.initial_velocity_min = 0.02
+	p.initial_velocity_max = 0.09
+	p.direction = Vector3(1, 0.3, 0.4)
+	p.spread = 180.0
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.3
+	var q := QuadMesh.new()
+	q.size = Vector2(0.018, 0.018)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.albedo_color = Color(1.0, 0.85, 0.6, 0.55)
+	q.material = m
+	p.mesh = q
+	return p
 
 
 func _spawn_props() -> void:
@@ -181,6 +300,7 @@ func _spawn_props() -> void:
 	gen.add_child(Scannable.make("machine", MACHINE, Vector3(0, 0.6, 0)))
 	for tid: String in SCAN_SPOTS:
 		add_child(Scannable.make("target", tid, SCAN_SPOTS[tid]))
+	_spawn_notes()
 	_spawn_notebook(SCAN_SPOTS["caderno_marquise"])
 	var pan: Node3D = (load(PAINEL) as PackedScene).instantiate()
 	pan.name = "Painel"
@@ -217,8 +337,112 @@ func _set_lights(on: bool) -> void:
 	if postes:
 		postes.visible = on and Game.get_flag("postes_ligados")
 	_market_light.visible = on
+	_power = 1.0 if on else 0.0
+	_apply_power(_power)
+	_refresh_indoor()
 	for l in _interior_lights:
 		l.visible = on
+
+
+func _apply_power(v: float) -> void:
+	for m in _interior_mats:
+		m.set_shader_parameter("power", v)
+
+
+## Lâmpadas pegando: pisca, falha e firma.
+func _flicker_on() -> void:
+	AudioManager.play_sfx("spark", player.global_position)
+	for v: float in [0.7, 0.05, 0.45, 0.0, 0.9, 0.35, 1.0]:
+		_apply_power(v)
+		for l in _interior_lights:
+			l.visible = v > 0.3
+		await get_tree().create_timer(randf_range(0.05, 0.16)).timeout
+	_set_lights(true)
+	AudioManager.play_sfx("power_on")
+
+
+func _refresh_indoor() -> void:
+	var sc := get_parent()
+	if sc and sc.has_method("set_indoor"):
+		sc.call("set_indoor", is_inside(player.global_position), Game.get_flag("luzes_mercado"))
+
+
+## Lanterna presa na alça da mochila: acende sozinha no Mercado escuro.
+func _update_lantern(delta: float) -> void:
+	var want := 1.0 if is_inside(player.global_position) and not Game.get_flag("luzes_mercado") else 0.0
+	_lantern = move_toward(_lantern, want, delta * 2.0)
+	var p := player.global_position + Vector3(0, 1.3, 0) + player.facing() * 0.25
+	RenderingServer.global_shader_parameter_set("mdw_lantern", Vector4(p.x, p.y, p.z, _lantern * 1.5))
+	RenderingServer.global_shader_parameter_set("mdw_lantern_dir", (player.facing() + Vector3(0, -0.22, 0)).normalized())
+	if _lantern_light == null:
+		_lantern_light = OmniLight3D.new()      # clareia os personagens na frente do Caio
+		_lantern_light.light_color = Color(1.0, 0.86, 0.64)
+		_lantern_light.omni_range = 5.5
+		add_child(_lantern_light)
+	_lantern_light.visible = _lantern > 0.02
+	_lantern_light.light_energy = 1.5 * _lantern
+	_lantern_light.global_position = p + player.facing() * 1.5 + Vector3(0, 0.5, 0)
+
+
+func _set_door(open: bool) -> void:
+	if _door_l and _door_r:
+		_door_l.rotation.y = -1.75 if open else 0.0
+		_door_r.rotation.y = 1.62 if open else 0.0
+	for b in _boards:
+		b.visible = not open
+
+
+func _begin_defense() -> void:
+	if not EnemySpawner.enabled:       # testes sem combate
+		Game.set_flag("mercado_defendido")
+		return
+	if not defense.active:
+		defense.start()
+		if guide:
+			guide.hint("defesa", "Barrique a porta e eletrifique a soleira antes que eles cheguem.")
+
+
+func _on_defense_won() -> void:
+	Game.set_flag("mercado_defendido")
+	Game.quests.refresh_state_objectives()
+	Events.orion_say.emit("Acabou… acabou! A gente segurou o Mercado. Caio, isto aqui pode ser uma casa.", "happy")
+	if cine:
+		cine.title("O MERCADO É NOSSO", "Escolha onde fundar o assentamento", 2.4)
+
+
+## Emboscada: quem dormia atrás das bancas acorda com o barulho.
+func _ambush() -> void:
+	if not EnemySpawner.enabled or Game.get_flag("emboscada_mercado"):
+		return
+	Game.set_flag("emboscada_mercado")
+	AudioManager.play_sfx("enemy_growl", player.global_position, 3.0)
+	var cam := get_viewport().get_camera_3d() as CameraRig
+	if cam:
+		cam.shake(0.1)
+	var pts := [INTERIOR + Vector3(-3.0, 0.1, 3.4), INTERIOR + Vector3(1.6, 0.1, -2.2)]
+	for i in 2:
+		var e := Enemy.create("corredor" if i == 0 else "silente", pts[i], [], "emboscada_%d" % i)
+		e.target = player
+		add_child(e)
+		e.last_seen = player.global_position
+		e.state = "perseguicao"
+
+
+func _spawn_notes() -> void:
+	for nid: String in NOTES:
+		var mi := MeshInstance3D.new()
+		mi.name = nid
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.24, 0.32, 0.006) if NOTES[nid]["wall"] else Vector3(0.24, 0.006, 0.32)
+		mi.mesh = bm
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color(0.82, 0.74, 0.56)
+		mi.material_override = m
+		add_child(mi)
+		mi.global_position = NOTES[nid]["pos"]
+		mi.rotation = Vector3(0, 0, 0.07) if NOTES[nid]["wall"] else Vector3(0, 0.4, 0)
+		_notes[nid] = mi
 
 
 ## Interações disponíveis perto do jogador: [id, rótulo, posição]
@@ -235,16 +459,25 @@ func _candidates() -> Array:
 		out.append(["entrar", "Entrar no Mercado Público", DOOR_OUT])
 	else:
 		out.append(["porta", "Forçar a porta emperrada" if Game.inventory.has("pe_de_cabra") else "Porta emperrada", DOOR_OUT])
-	out.append(["sair", "Sair para a rua", EXIT_SPOT])
+	if defense and defense.active:
+		if not defense.barricade and defense.phase != "onda":
+			out.append(["barricar", "Barricar a porta", EXIT_SPOT + Vector3(0, 0, -0.5)])
+		if defense.wired <= 0:
+			out.append(["fio", "Eletrificar a soleira (quadro de força)", _floor_of(PANEL_POS) + Vector3(0, 0, 0.7)])
+	else:
+		out.append(["sair", "Sair para a rua", EXIT_SPOT])
+	for nid: String in NOTES:
+		if not Game.knowledge.is_discovered("document", str(NOTES[nid]["doc"])):
+			out.append(["ler:" + nid, "Ler o papel", NOTES[nid]["pos"]])
 	if not Game.is_machine_repaired(MACHINE):
 		out.append(["gerador", "Reparar gerador", GEN_POS])
 	elif is_carrying_orion():
 		out.append(["tomada", "Ligar o Orion na tomada", _floor_of(SOCKET_POS) + Vector3(0, 0, 0.7)])
 	if Game.get_flag("orion_ativo") and not Game.get_flag("painel_analisado"):
 		out.append(["painel", "Orion analisa o quadro de força", _floor_of(PANEL_POS) + Vector3(0, 0, 0.7)])
-	if Game.get_flag("luzes_mercado") and not Game.get_flag("postes_ligados"):
+	if Game.get_flag("mercado_defendido") and not Game.get_flag("postes_ligados"):
 		out.append(["postes", "Religar os postes da rua (quadro)", _floor_of(PANEL_POS) + Vector3(-0.9, 0, 0.7)])
-	if Game.get_flag("luzes_mercado") and not Game.get_flag("assentamento_fundado"):
+	if Game.get_flag("mercado_defendido") and not Game.get_flag("assentamento_fundado"):
 		out.append(["assentamento", "Escolher o lugar do assentamento", SETTLE_POS])
 	_station_candidates(out)
 	return out
@@ -265,6 +498,16 @@ func is_carrying_orion() -> bool:
 func _process(delta: float) -> void:
 	if player == null:
 		return
+	_update_lantern(delta)
+	if is_inside(player.global_position) != _was_inside:
+		_was_inside = not _was_inside
+		_refresh_indoor()
+	if defense.active and defense.phase == "preparo":
+		hud.set_countdown("Eles chegam em %d s" % ceili(defense.time_left()))
+	elif defense.active and defense.phase == "onda":
+		hud.set_countdown("Onda %d de %d" % [defense.wave + 1, DefesaMercado.WAVES.size()])
+	else:
+		hud.set_countdown("")
 	if is_carrying_orion() and player.model:   # o Caio leva o Orion nas costas, por cima da mochila
 		orion.global_transform = player.model.global_transform * Transform3D(Basis(Vector3(1, 0, 0), -0.25), Vector3(0, 1.2, -0.42))
 	_refresh_current()
@@ -324,12 +567,17 @@ func _objective_target() -> Variant:
 		return SOCKET_POS
 	if not Game.get_flag("painel_analisado"):
 		return PANEL_POS
+	if defense and defense.active:
+		return null if defense.phase == "onda" else (EXIT_SPOT if not defense.barricade else PANEL_POS)
 	if not Game.get_flag("assentamento_fundado"):
 		return SETTLE_POS
 	return null
 
 
 func interact() -> void:
+	if paper and paper.visible:
+		paper.close()
+		return
 	_refresh_current()
 	if _busy or _current == "":
 		return
@@ -342,6 +590,13 @@ func interact() -> void:
 			teleport(DOOR_IN)
 		"sair":
 			teleport(DOOR_OUT + Vector3(0, 0.1, 0.5))
+		"barricar":
+			defense.build_barricade()
+		"fio":
+			defense.wire_door()
+		_ when _current.begins_with("ler:"):
+			player.play_action("Usar", 0.6, 1.6)
+			paper.open(str(NOTES[_current.substr(4)]["doc"]))
 		"tomada":
 			_plug_orion()
 		_ when _current.begins_with("montar:"):
@@ -373,10 +628,34 @@ func _force_door() -> void:
 		Events.toast("A porta está emperrada. Procure algo para fazer alavanca.", "info")
 		return
 	_busy = true
-	AudioManager.play_sfx("repair")
-	await get_tree().create_timer(1.0).timeout
+	player.input_enabled = false
+	player.velocity = Vector3.ZERO
+	player.global_position = Vector3(DOOR_OUT.x, player.global_position.y, DOOR_OUT.z + 0.1)
+	if player.model:
+		player.model.rotation.y = PI      # de frente para a porta
+	var cam := get_viewport().get_camera_3d() as CameraRig
+	for b in _boards:                    # uma tábua por alavancada
+		player.play_action("Golpe", 0.62, 1.15)
+		AudioManager.play_sfx("creak", DOOR_OUT)
+		await get_tree().create_timer(0.36).timeout
+		AudioManager.play_sfx("wood_crack", DOOR_OUT, 2.0)
+		if cam:
+			cam.shake(0.07)
+		var tw := create_tween().set_parallel(true)
+		tw.tween_property(b, "position", b.position + Vector3(randf_range(-0.9, 0.9), -b.position.y + 0.2, 0.9), 0.45).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(b, "rotation", Vector3(randf_range(1.2, 1.8), randf_range(-0.6, 0.6), randf_range(-0.5, 0.5)), 0.45)
+		await get_tree().create_timer(0.3).timeout
+	if _door_l and _door_r:
+		AudioManager.play_sfx("creak", DOOR_OUT, 4.0, 0.0)
+		player.play_action("Empurrar", 0.9)
+		var td := create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		td.tween_property(_door_l, "rotation:y", -1.75, 0.9)
+		td.tween_property(_door_r, "rotation:y", 1.62, 1.1)
+		await get_tree().create_timer(0.9).timeout
+	player.input_enabled = true
+	Events.noise.emit(DOOR_OUT, 14.0)
 	Game.set_flag("mercado_aberto")
-	Events.toast("A porta cedeu com um rangido.", "quest")
+	Events.toast("A porta cedeu.", "quest")
 	Game.quests.refresh_state_objectives()
 	_busy = false
 	teleport(DOOR_IN)
@@ -391,14 +670,26 @@ func teleport(pos: Vector3) -> void:
 	var cam := get_viewport().get_camera_3d() as CameraRig
 	if cam:
 		cam.snap()
+	_refresh_indoor()
+	if cine:
+		cine.fade(0.0, 0.7, 1.0)
 	if is_inside(pos):
-		Events.toast("Mercado Público — Vila do Trapiche, 1931", "info")
+		if cine:
+			if not Game.get_flag("visitou_mercado"):
+				cine.title("MERCADO PÚBLICO", "Vila do Trapiche  ·  1931", 1.6)
+		else:
+			Events.toast("Mercado Público — Vila do Trapiche, 1931", "info")
+		Game.set_flag("visitou_mercado")
+	AudioManager.set_ambience("wind", 0.08 if is_inside(pos) else 0.35)
+	AudioManager.set_ambience("sea", 0.04 if is_inside(pos) else 0.18)
 
 
 func _plug_orion() -> void:
 	_busy = true
 	_busy_plug = true
 	orion.sleep_at(_floor_of(SOCKET_POS) + Vector3(0, 0.15, 0.35))
+	player.play_action("Consertar", 1.6)
+	AudioManager.play_sfx("spark", _floor_of(SOCKET_POS))
 	Events.toast("Orion conectado na tomada. Carregando…", "info")
 	await get_tree().create_timer(2.4).timeout
 	Game.set_flag("orion_ativo")
@@ -436,6 +727,10 @@ func _pick(pid: String) -> void:
 		return
 	(world_state()["picked"] as Array).append(pid)
 	(_pickup_nodes[pid] as Node3D).visible = false
+	player.play_action("Pegar", 0.45, 1.8)
+	AudioManager.play_sfx("pickup")
+	if pid == "pk_vela":
+		_ambush()
 	Events.toast("+%d %s" % [int(d["qty"]), str(DB.items.get(str(d["item"]), {}).get("name", d["item"]))], "item")
 	Game.quests.refresh_state_objectives()
 
@@ -463,11 +758,12 @@ func _analyze_panel() -> void:
 	Game.set_flag("painel_analisado")
 	orion.set_expression(1)
 	orion.hold_point = null
-	_set_lights(true)
 	Game.set_flag("luzes_mercado")
-	Events.orion_say.emit("Religuei os disjuntores do salão. Luz! Este lugar dá um bom abrigo… e tem um quadro separado para os postes da rua.", "happy")
+	await _flicker_on()
+	Events.orion_say.emit("Religuei os disjuntores do salão. Luz! Este lugar dá um bom abrigo. Só que…", "happy")
 	Game.quests.refresh_state_objectives()
 	_busy = false
+	_begin_defense()
 
 
 func _repair_generator() -> void:
@@ -487,7 +783,9 @@ func _repair_generator() -> void:
 		Events.toast(reason, "warn")
 		return
 	_busy = true
+	player.play_action("Consertar", 1.2)
 	if MachineRepair.repair(MACHINE):
+		AudioManager.play_sfx("engine_start", GEN_POS, 3.0)
 		await get_tree().create_timer(1.2).timeout
 		Events.toast("O gerador pegou! Há energia nas tomadas do mercado.", "quest")
 	_busy = false

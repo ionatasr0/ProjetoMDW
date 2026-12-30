@@ -15,10 +15,12 @@ const SURFACE_KINDS := {
 	"chao_mato": [9, 0.9], "terra_seca": [9, 0.9], "reboco_amarelo": [3, 1.0], "reboco_branco": [3, 1.0],
 	"reboco_verde": [3, 1.0], "tinta_azul": [3, 1.0], "madeira_verde": [6, 1.0], "madeira_azul": [6, 1.0],
 	"telhado_barro": [4, 1.0], "ferrugem": [5, 1.0], "concreto": [8, 1.0], "listras_alerta": [5, 0.8],
-	"placa_mercado": [8, 1.0], "tronco_coqueiro": [6, 1.0],
+	"madeira_velha": [6, 1.0], "ferro_verde": [5, 1.0], "placa_mercado": [8, 1.0], "tronco_coqueiro": [6, 1.0],
 }
 ## Direção do sol usada no bake (Blender → Godot): mantém personagens coerentes com as sombras.
 const SUN_DIR := Vector3(0.75, -0.53, -0.40)
+## Texturas realistas já trazem o próprio desgaste: a máscara do shader entra mais leve.
+const DECAY := {3: 0.45, 4: 0.6, 5: 0.4, 6: 0.3, 8: 0.6, 2: 0.55, 1: 0.8}
 const SWAY := {"VG_Folhas": 0.16, "VG_Mato": 0.05, "VG_Trepadeira": 0.015}
 
 var env_root: Node3D
@@ -35,6 +37,8 @@ var combat: PlayerCombat
 var spawner: EnemySpawner
 var streamer: WorldStreamer
 var horizon: Node3D
+var environment: Environment
+var indoor: bool = false
 
 
 func _ready() -> void:
@@ -79,6 +83,8 @@ func _ready() -> void:
 	combat.setup(player, hud)
 	hud.combat = combat
 	combat.respawn_point = func() -> Vector3:
+		if mission and mission.defense and mission.defense.active:
+			return MissaoMercado.SETTLE_POS + Vector3(0, 0.1, 0)
 		if Game.settlement.has(MissaoMercado.SETTLEMENT_ID):
 			return MissaoMercado.SETTLE_POS + Vector3(0, 0.1, 0)
 		return Vector3(-6, 0.3, 1)
@@ -88,11 +94,38 @@ func _ready() -> void:
 	mission.setup(player, orion, hud, env_root)
 	_build_enemies()
 	# visual estilizado (rampa pintada + contorno de luz) em personagens e objetos da missão
-	Stylize.apply_tree(player, 0.4, 0.25)
+	Stylize.apply_tree(player, 0.75, 0.2)
 	Stylize.apply_tree(orion, 0.35, 0.0)
 	Stylize.apply_tree(mission, 0.25, 0.3)
 	var rs: float = float(Settings.get_value("render_scale")) if Settings else 0.75
 	perf.set_render_scale(rs)
+	get_viewport().msaa_3d = Viewport.MSAA_2X      # bordas limpas; barato em GPU de celular (por blocos)
+	if Game.get_flag("abertura_pendente"):
+		_start_story()
+
+
+## Jogo novo pelo menu: abertura de cinema, depois o tutorial. Carregar um save pula a abertura.
+func _start_story() -> void:
+	var cine := Cinema.new()
+	cine.name = "Cinema"
+	add_child(cine)
+	mission.cine = cine
+	var guide := TutorialGuide.new()
+	guide.name = "Tutorial"
+	guide.player = player
+	guide.hud = hud
+	guide.combat = combat
+	hud.get_parent().add_child(guide)
+	mission.guide = guide
+	if Game.get_flag("abertura_vista"):
+		hud.set_stage(3 if Game.get_flag("mercado_aberto") else 2)
+		return
+	hud.set_stage(0)
+	var ab := Abertura.new()
+	ab.name = "Abertura"
+	add_child(ab)
+	ab.finished.connect(guide.start)
+	ab.play(self, cine)
 
 
 func get_player() -> PlayerController:
@@ -130,23 +163,34 @@ func _setup_environment() -> void:
 	e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	e.adjustment_enabled = true
 	e.adjustment_contrast = 1.1
-	e.adjustment_saturation = 1.08
+	e.adjustment_saturation = 1.12
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.74, 0.82, 0.9)
 	e.fog_light_energy = 1.0
-	e.fog_density = 0.0055
+	e.fog_density = 0.0036
 	e.fog_sun_scatter = 0.15
 	e.fog_sky_affect = 0.0
 	we.environment = e
+	environment = e
 	add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sol"
-	sun.light_color = Color(1.0, 0.8, 0.6)
-	sun.light_energy = 1.35
+	sun.light_color = Color(1.0, 0.86, 0.7)
+	sun.light_energy = 1.25
 	sun.shadow_enabled = false  # sombras do cenário são assadas; personagens usam sombra-mancha
 	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(sun)
 	sun.look_at_from_position(Vector3.ZERO, SUN_DIR, Vector3.UP)
+
+
+## Dentro do Mercado: fundo escuro, sem céu nem névoa; os personagens perdem o sol. `lit` = lâmpadas acesas.
+func set_indoor(inside: bool, lit: bool = false) -> void:
+	indoor = inside
+	environment.background_mode = Environment.BG_COLOR if inside else Environment.BG_SKY
+	environment.background_color = Color(0.012, 0.011, 0.012)
+	environment.fog_enabled = not inside
+	environment.adjustment_contrast = 1.06 if inside else 1.08
+	RenderingServer.global_shader_parameter_set("mdw_ambient", (0.62 if lit else 0.34) if inside else 1.0)
 
 
 func _apply_materials(root: Node) -> void:
@@ -168,6 +212,9 @@ func _apply_materials(root: Node) -> void:
 			lm_mat.albedo_color = Color(1.0, 0.7, 0.36) if nm == "LUZ_Mercado" else Color(1.0, 0.88, 0.6)
 			mi.material_override = lm_mat
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		elif nm.begins_with("DIN_"):   # porta e tábuas do Mercado (a missão anima)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			Stylize.apply_mesh(mi, 0.0, 0.0)
 		elif nm.begins_with("VG_"):
 			for s in mi.mesh.get_surface_count():
 				mi.set_surface_override_material(s, _foliage_material(mi.mesh.surface_get_material(s), float(SWAY.get(nm, 0.05))))
@@ -193,6 +240,7 @@ func _build_enemies() -> void:
 	spawner.name = "Inimigos"
 	spawner.target = player
 	spawner.spawns = [
+		{"id": "silente_calcada", "type": "silente", "pos": Vector3(4.6, 0.2, -5.0)},
 		{"id": "silente_oeste_1", "type": "silente", "pos": Vector3(-22, 0.2, -1.0), "patrol": [Vector3(-22, 0, -1), Vector3(-16, 0, 2), Vector3(-25, 0, 2.5)]},
 		{"id": "silente_oeste_2", "type": "silente", "pos": Vector3(-26, 0.2, -4.6)},
 		{"id": "corredor_leste", "type": "corredor", "pos": Vector3(23, 0.2, 1.5), "patrol": [Vector3(23, 0, 1.5), Vector3(17, 0, -1.5)]},
@@ -288,19 +336,19 @@ func _build_debris() -> void:
 	for pid: String in MissaoMercado.PICKUPS:
 		keep.append([MissaoMercado.PICKUPS[pid]["pos"], 1.0])
 	debris.exclude = keep
-	var gutter := {"Folhas": 5.0, "Papel": 3.0, "Jornal": 2.0, "Lata": 1.5, "Garrafa": 1.0, "Asfalto_Lasca": 2.0, "Pedra_B": 1.5, "Galho": 1.0}
+	var gutter := {"Folhas": 5.0, "Papel": 3.0, "Jornal": 2.0, "Lata": 1.5, "Garrafa": 1.0, "Pedra_B": 1.5, "Galho": 1.0}
 	var wall_base := {"Tijolo": 4.0, "Tijolo_Meio": 3.0, "Reboco_Caido": 4.0, "Pedra_A": 2.0, "Concreto_Quebrado": 1.0, "Folhas": 2.0, "Tabua": 1.0, "Saco_Lixo": 0.8}
 	var walk := {"Folhas": 3.0, "Papel": 1.5, "Pedra_B": 1.5, "Tijolo_Meio": 1.0, "Galho": 1.0, "Saco_Lixo": 0.6, "Garrafa": 0.6, "Lata": 0.6}
-	var road := {"Asfalto_Lasca": 4.0, "Pedra_B": 1.5, "Papel": 1.0, "Galho": 0.6, "Pneu": 0.15, "Lixeira_Tombada": 0.1, "Saco_Lixo": 0.3}
+	var road := {"Tijolo_Meio": 0.8, "Folhas": 3.0, "Pedra_B": 0.8, "Papel": 1.0, "Galho": 0.6, "Pneu": 0.15, "Lixeira_Tombada": 0.1, "Saco_Lixo": 0.3}
 	var rubble := {"Pedra_A": 4.0, "Concreto_Quebrado": 2.0, "Tijolo": 3.0, "Tijolo_Meio": 2.0, "Reboco_Caido": 3.0, "Tabua": 0.7, "Pedra_B": 2.0}
 	debris.zones = [
-		{"rect": Rect2(-28, -3.75, 56, 0.6), "count": 110, "items": gutter, "scale": 1.3},
-		{"rect": Rect2(-28, 3.15, 56, 0.6), "count": 110, "items": gutter, "scale": 1.3},
-		{"rect": Rect2(-28, -6.4, 56, 0.9), "count": 90, "items": wall_base, "tilt": 0.3, "scale": 1.35},
+		{"rect": Rect2(-28, -3.75, 56, 0.6), "count": 60, "items": gutter, "scale": 1.0},
+		{"rect": Rect2(-28, 3.15, 56, 0.6), "count": 60, "items": gutter, "scale": 1.0},
+		{"rect": Rect2(-28, -6.4, 56, 0.9), "count": 46, "items": wall_base, "tilt": 0.3, "scale": 1.05},
 		{"rect": Rect2(-26, -6.2, 52, 0.5), "count": 9, "piles": 9, "radius": 0.75, "items": rubble, "tilt": 0.5, "scale": 1.4},
-		{"rect": Rect2(-28, -5.5, 56, 1.7), "count": 60, "items": walk, "scale": 1.3},
-		{"rect": Rect2(-28, 3.8, 56, 2.6), "count": 70, "items": walk, "scale": 1.3},
-		{"rect": Rect2(-28, -3.0, 56, 6.0), "count": 60, "items": road, "scale": 1.3},
+		{"rect": Rect2(-28, -5.5, 56, 1.7), "count": 30, "items": walk, "scale": 1.0},
+		{"rect": Rect2(-28, 3.8, 56, 2.6), "count": 34, "items": walk, "scale": 1.0},
+		{"rect": Rect2(-28, -3.0, 56, 6.0), "count": 26, "items": road, "scale": 1.0},
 	]
 	debris.puddle_rect = Rect2(-30, -3.5, 60, 7)
 	add_child(debris)
@@ -315,7 +363,8 @@ func _baked_material(src: Material, lm: Texture2D) -> ShaderMaterial:
 	m.set_shader_parameter("decay_mask", DECAY_MASK)
 	var kind: Array = SURFACE_KINDS.get(String(src.resource_name) if src else "", [0, 1.0])
 	m.set_shader_parameter("surface_kind", int(kind[0]))
-	m.set_shader_parameter("albedo_contrast", float(kind[1]))
+	m.set_shader_parameter("albedo_contrast", 1.0)
+	m.set_shader_parameter("decay", float(DECAY.get(int(kind[0]), 1.0)))
 	if lm:
 		m.set_shader_parameter("lightmap_tex", lm)
 	else:

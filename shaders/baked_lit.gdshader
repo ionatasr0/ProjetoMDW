@@ -14,7 +14,12 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, r
 uniform sampler2D lightmap_tex : source_color, filter_linear, repeat_disable;
 uniform sampler2D decay_mask : filter_linear_mipmap, repeat_enable;  // R rachadura, G buraco, B sujeira, A musgo
 uniform vec4 tint : source_color = vec4(1.0);
+uniform sampler2D lightmap_lit : source_color, filter_linear, repeat_disable;   // segunda luz (lâmpadas acesas)
+uniform bool dual_light = false;
+uniform float power = 0.0;            // 0 apagado … 1 aceso
 uniform float lightmap_gain = 2.0;
+global uniform vec4 mdw_lantern;      // lanterna do Caio: posição e força (w)
+global uniform vec3 mdw_lantern_dir;
 uniform float saturation = 1.08;
 uniform bool occluder = true;   // participa da janela de visão (telhados, troncos)
 // 0 genérico, 1 asfalto, 2 calçada, 3 parede, 4 telhado, 5 metal/ferrugem, 6 madeira, 7 pintura de rua, 8 concreto, 9 terra/mato
@@ -28,8 +33,8 @@ uniform bool tint_luma = false;
 uniform float cam_fade = 0.0;        // > 0: o que estiver a menos disso da câmera some em pontilhado (troncos, quinas)
 
 // paleta da luz pintada
-uniform vec3 shadow_tint : source_color = vec3(0.55, 0.6, 0.85);
-uniform vec3 light_tint : source_color = vec3(1.08, 0.98, 0.86);
+uniform vec3 shadow_tint : source_color = vec3(0.72, 0.77, 0.9);
+uniform vec3 light_tint : source_color = vec3(1.06, 0.99, 0.9);
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -144,6 +149,17 @@ void fragment() {
 
 	// luz pintada: lightmap com contraste suave, sombra fria e luz quente
 	vec3 l = vertex_lit ? vec3(COLOR.a) * lightmap_gain : texture(lightmap_tex, UV2).rgb * lightmap_gain;
+	if (dual_light) {
+		l = mix(l, texture(lightmap_lit, UV2).rgb * lightmap_gain * 0.82, power);
+	}
+	if (mdw_lantern.w > 0.01) {        // facho com miolo claro + claridade em volta
+		vec3 tl = mdw_lantern.xyz - wpos;
+		float d2 = dot(tl, tl);
+		vec3 ld = tl / sqrt(max(d2, 0.01));
+		float cone = smoothstep(0.72, 0.93, dot(-ld, mdw_lantern_dir));
+		float nl = max(dot(wnrm, ld), 0.0) * 0.8 + 0.2;
+		l += vec3(1.0, 0.84, 0.6) * mdw_lantern.w * nl * (cone * 2.1 + 0.24) / (1.0 + 0.16 * d2);
+	}
 	float L = lum(l);
 	float lit = smoothstep(0.35, 1.25, L);
 	vec3 grade = mix(shadow_tint, light_tint, lit);

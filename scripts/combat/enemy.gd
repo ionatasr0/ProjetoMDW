@@ -71,6 +71,7 @@ const SURROUND_RADIUS := 3.4
 const LUNGE_SPEED := 9.5
 const CHARGE_SPEED := 11.0
 const CHARGE_WINDUP := 0.8
+static var _eye_pos: Dictionary = {}     ## data/characters/eyes.json (posição dos olhos por corpo)
 static var _tokens: Array = []          ## inimigos com a vez de atacar (corpo a corpo)
 var _orbit_sign: float = 1.0
 var _special_cd: float = 2.0
@@ -130,7 +131,7 @@ func _build_model() -> void:
 	if not flying:
 		_model.add_child(BlobShadow.make(0.55, 0.45))
 	if not flying:
-		CharAnims.apply(_model)
+		CharAnims.apply(_model, str(def.get("category", "")) == "infectado")
 	_anim = _model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if str(def.get("category", "")) == "infectado":
 		_add_glowing_eyes(Color.from_string(str(def.get("eyes", "#9fd8d0")), Color(0.6, 0.9, 0.85)))
@@ -170,12 +171,18 @@ func _add_glowing_eyes(col: Color) -> void:
 	sph.height = 0.026
 	sph.radial_segments = 8
 	sph.rings = 4
+	if _eye_pos.is_empty():
+		var js: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/characters/eyes.json"))
+		_eye_pos = js if js is Dictionary else {"silente": [0.03, 1.65, 0.12]}
+	var ep: Array = _eye_pos.get(type_id, _eye_pos["silente"])
+	sph.radius = 0.0085
+	sph.height = 0.014
 	for side: float in [1.0, -1.0]:
 		var e := MeshInstance3D.new()
 		e.mesh = sph
 		e.material_override = mat
 		e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		e.position = inv * Vector3(0.037 * side, 1.748, 0.112)
+		e.position = inv * Vector3(float(ep[0]) * side, float(ep[1]), float(ep[2]) + 0.009)
 		att.add_child(e)
 
 
@@ -859,6 +866,9 @@ func _die() -> void:
 	_move_to = null
 	collision_layer = 0
 	_bar.visible = false
+	if _warn:
+		_warn.visible = false
+	broken_t = 0.0
 	remove_from_group(GROUP)
 	var drops := CombatLogic.roll_drops(def, rng)
 	var got: PackedStringArray = []
@@ -919,7 +929,7 @@ func _physics_process(delta: float) -> void:
 	if rushing:
 		hv = _tick_rush(delta)
 	elif _move_to != null and state not in ["ataque", "alerta", "repouso"] and _stagger_t <= 0.0:
-		var to: Vector3 = (_move_to as Vector3) - global_position
+		var to: Vector3 = _nav_goal(_move_to as Vector3, delta) - global_position
 		to.y = 0.0
 		if to.length() > 0.3:
 			hv = _steer(to.normalized(), delta) * _speed
@@ -955,6 +965,25 @@ func _physics_process(delta: float) -> void:
 	_flash_t -= delta
 	_action_t -= delta
 	_update_anim(Vector2(hv.x, hv.z).length())
+
+
+## Em lugar fechado (Mercado), contorna obstáculos pelo mapa de caminhos; na rua segue reto com as antenas.
+var _nav_t: float = 0.0
+var _nav_next: Variant = null
+
+func _nav_goal(goal: Vector3, delta: float) -> Vector3:
+	if flying or global_position.y > -20.0:
+		return goal
+	_nav_t -= delta
+	if _nav_t <= 0.0:
+		_nav_t = 0.25
+		_nav_next = null
+		var path := NavigationServer3D.map_get_path(get_world_3d().navigation_map, global_position, goal, true)
+		for i in range(1, path.size() - 1):
+			if Vector2(path[i].x - global_position.x, path[i].z - global_position.z).length() > 0.45:
+				_nav_next = path[i]
+				break
+	return _nav_next if _nav_next is Vector3 else goal
 
 
 func _update_anim(spd: float) -> void:

@@ -2,36 +2,51 @@ class_name CharAnims
 extends RefCounted
 ## Animações do esqueleto do Caio (Caio, inimigos humanos, lobby).
 ##
-## CORREÇÃO (2026-12-09): a biblioteca `ual_anims.res` gravada na sessão do Caio v3 saiu com TODAS as chaves iguais
-## (pose T parada: braços abertos e nada mexendo). Agora:
-## - Idle/Walk/Run são as do próprio GLB (feitas por chaves, funcionando).
-## - Da biblioteca só entra animação que mexe de verdade (`_is_static` descarta as quebradas). Se o retarget da
-##   UAL for refeito certo, ela volta a valer sozinha.
-## - As ações (Soco, Esquiva, Dano, Morte, Chute) e o Sprint são montados aqui por chaves (originais), a partir da pose do
-##   Idle do próprio modelo. Eixos medidos no esqueleto: X local negativo leva braço/perna para a FRENTE; Z abre o
-##   braço (direito +, esquerdo −); X positivo na coluna inclina para a frente.
+## Biblioteca `assets/animations/ual.glb` (Universal Animation Library, Quaternius, CC0), adaptada ao nosso esqueleto por
+## `tools/blender/build_animacoes.py`: Idle, Walk, Run, Sprint, Esquiva, Soco, Golpe (arma), Dano, Morte, Consertar, Pegar,
+## Usar, Empurrar, Lanterna, Sentado, Levantar, Agachado, Mirar, Atirar. Infectados usam as versões Inf* (originais).
+## O Chute continua montado aqui por chaves, a partir da pose do Idle.
 
-const PATH := "res://assets/animations/ual_anims.res"
+const PATH := "res://assets/animations/ual.glb"
+const INFECTED := {"Idle": "InfIdle", "Walk": "InfWalk", "Run": "InfRun", "Sprint": "InfRun", "Soco": "InfSoco"}
+const LOOPS: Array[String] = ["Idle", "Walk", "Run", "Sprint", "Consertar", "Empurrar", "Lanterna", "Sentado", "Agachado", "Mirar"]
 static var _lib: AnimationLibrary
 static var _lib_checked: bool = false
+static var _lib_hips: float = 0.95      ## altura do quadril no esqueleto da biblioteca
 static var _built: Dictionary = {}      ## prefixo do esqueleto -> {nome: Animation}
 
 
-static func apply(model: Node) -> bool:
+static func apply(model: Node, infected: bool = false) -> bool:
 	if model == null:
 		return false
 	var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	if ap == null or model.find_children("*", "Skeleton3D", true, false).is_empty():
+	var sks := model.find_children("*", "Skeleton3D", true, false)
+	if ap == null or sks.is_empty():
 		return false
-	var lib: AnimationLibrary = ap.get_animation_library("")
-	if lib == null:
+	# cópia própria: cada GLB divide a biblioteca entre instâncias, e aqui ela muda
+	var shared: AnimationLibrary = ap.get_animation_library("")
+	if shared == null:
 		return false
+	var lib := AnimationLibrary.new()
+	for an: StringName in shared.get_animation_list():
+		lib.add_animation(an, shared.get_animation(an))
+	ap.remove_animation_library("")
+	ap.add_animation_library("", lib)
 	_load_lib()
 	if _lib:
+		var sk := sks[0] as Skeleton3D
+		var hb := sk.find_bone("hips")
+		var dy := sk.get_bone_rest(hb).origin.y - _lib_hips if hb >= 0 else 0.0
 		for an: StringName in _lib.get_animation_list():
-			var a := _lib.get_animation(an)
+			var nm := String(an)
+			if nm.begins_with("Inf"):
+				continue
+			var srcn: String = INFECTED.get(nm, nm) if infected else nm
+			var a: Animation = _lib.get_animation(srcn if _lib.has_animation(srcn) else nm)
 			if _is_static(a):
 				continue
+			if absf(dy) > 0.004:
+				a = _shift_hips(a, dy)
 			if lib.has_animation(an):
 				lib.remove_animation(an)
 			lib.add_animation(an, a)
@@ -41,18 +56,36 @@ static func apply(model: Node) -> bool:
 	for an: String in made:
 		if not lib.has_animation(an):
 			lib.add_animation(an, made[an])
-	for n: String in ["Idle", "Walk", "Run", "Sprint"]:
+	for n: String in LOOPS:
 		if lib.has_animation(n):
 			lib.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	return true
+
+
+## Mesmo movimento num corpo mais alto ou mais baixo.
+static func _shift_hips(a: Animation, dy: float) -> Animation:
+	var out := a.duplicate(true) as Animation
+	for i in out.get_track_count():
+		if out.track_get_type(i) == Animation.TYPE_POSITION_3D and str(out.track_get_path(i)).ends_with(":hips"):
+			for k in out.track_get_key_count(i):
+				out.track_set_key_value(i, k, (out.track_get_key_value(i, k) as Vector3) + Vector3(0, dy, 0))
+	return out
 
 
 static func _load_lib() -> void:
 	if _lib_checked:
 		return
 	_lib_checked = true
-	if ResourceLoader.exists(PATH):
-		_lib = load(PATH)
+	if not ResourceLoader.exists(PATH):
+		return
+	var n: Node = (load(PATH) as PackedScene).instantiate()
+	var ap := n.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var sks := n.find_children("*", "Skeleton3D", true, false)
+	if ap and not sks.is_empty():
+		_lib = ap.get_animation_library("")
+		var sk := sks[0] as Skeleton3D
+		_lib_hips = sk.get_bone_rest(sk.find_bone("hips")).origin.y
+	n.free()
 
 
 ## Animação "parada": nenhuma trilha de rotação varia mais que 1° (retarget quebrado).
@@ -84,46 +117,6 @@ static func _actions(lib: AnimationLibrary) -> Dictionary:
 	if _built.has(prefix):
 		return _built[prefix]
 	var out := {}
-	# Soco / golpe: prepara (braço atrás, tronco gira), acerta (braço à frente), volta.
-	out["Soco"] = _make(prefix, base, hips_pos, 0.8, [
-		[0.0, {}],
-		[0.22, {"upper_arm_R": Vector3(55, 0, 20), "forearm_R": Vector3(-70, 0, 0), "spine": Vector3(-6, -22, 0), "chest": Vector3(0, -12, 0),
-			"upper_arm_L": Vector3(-25, 0, -10), "forearm_L": Vector3(-40, 0, 0)}],
-		[0.36, {"upper_arm_R": Vector3(-95, 0, 8), "forearm_R": Vector3(-8, 0, 0), "spine": Vector3(12, 18, 0), "chest": Vector3(4, 10, 0),
-			"upper_arm_L": Vector3(20, 0, -12), "forearm_L": Vector3(-50, 0, 0), "thigh_L": Vector3(-20, 0, 0), "shin_L": Vector3(15, 0, 0)}],
-		[0.55, {"upper_arm_R": Vector3(-70, 0, 8), "forearm_R": Vector3(-20, 0, 0), "spine": Vector3(8, 10, 0)}],
-		[0.8, {}],
-	], {0.36: -0.05})
-	# Esquiva: agacha encolhido e projeta o corpo (o PlayerController dá o impulso).
-	out["Esquiva"] = _make(prefix, base, hips_pos, 0.7, [
-		[0.0, {}],
-		[0.12, {"spine": Vector3(40, 0, 0), "chest": Vector3(15, 0, 0), "head": Vector3(10, 0, 0),
-			"thigh_L": Vector3(-75, 0, 0), "shin_L": Vector3(95, 0, 0), "thigh_R": Vector3(-55, 0, 0), "shin_R": Vector3(85, 0, 0),
-			"upper_arm_L": Vector3(-60, 0, -15), "forearm_L": Vector3(-70, 0, 0), "upper_arm_R": Vector3(-60, 0, 15), "forearm_R": Vector3(-70, 0, 0)}],
-		[0.42, {"spine": Vector3(35, 0, 0), "chest": Vector3(12, 0, 0),
-			"thigh_L": Vector3(-60, 0, 0), "shin_L": Vector3(80, 0, 0), "thigh_R": Vector3(-70, 0, 0), "shin_R": Vector3(90, 0, 0),
-			"upper_arm_L": Vector3(-50, 0, -20), "forearm_L": Vector3(-60, 0, 0), "upper_arm_R": Vector3(-50, 0, 20), "forearm_R": Vector3(-60, 0, 0)}],
-		[0.7, {}],
-	], {0.12: -0.38, 0.42: -0.34})
-	# Dano: tranco para trás, cabeça e braços reagem.
-	out["Dano"] = _make(prefix, base, hips_pos, 0.45, [
-		[0.0, {}],
-		[0.1, {"spine": Vector3(-16, 6, 0), "chest": Vector3(-8, 0, 0), "head": Vector3(-18, 0, 0),
-			"upper_arm_L": Vector3(-20, 0, -25), "upper_arm_R": Vector3(-20, 0, 25), "forearm_L": Vector3(-40, 0, 0), "forearm_R": Vector3(-40, 0, 0)}],
-		[0.45, {}],
-	], {0.1: -0.04})
-	# Morte: joelhos cedem e cai de costas; fica no chão.
-	out["Morte"] = _make(prefix, base, hips_pos, 1.6, [
-		[0.0, {}],
-		[0.35, {"spine": Vector3(15, 0, 0), "head": Vector3(15, 0, 0), "thigh_L": Vector3(-40, 0, 0), "shin_L": Vector3(70, 0, 0),
-			"thigh_R": Vector3(-35, 0, 0), "shin_R": Vector3(65, 0, 0), "upper_arm_L": Vector3(-10, 0, -20), "upper_arm_R": Vector3(-10, 0, 20)}],
-		[0.9, {"hips": Vector3(-82, 0, 0), "spine": Vector3(-5, 0, 0), "head": Vector3(-20, 0, 0), "thigh_L": Vector3(-70, 0, 0), "shin_L": Vector3(40, 0, 0),
-			"thigh_R": Vector3(-85, 0, 8), "shin_R": Vector3(20, 0, 0), "upper_arm_L": Vector3(-30, 0, -60), "upper_arm_R": Vector3(-20, 0, 70),
-			"forearm_L": Vector3(-20, 0, 0), "forearm_R": Vector3(-10, 0, 0)}],
-		[1.6, {"hips": Vector3(-88, 0, 0), "spine": Vector3(-3, 0, 0), "head": Vector3(-25, 8, 0), "thigh_L": Vector3(-80, 0, 0), "shin_L": Vector3(30, 0, 0),
-			"thigh_R": Vector3(-90, 0, 8), "shin_R": Vector3(15, 0, 0), "upper_arm_L": Vector3(-30, 0, -70), "upper_arm_R": Vector3(-20, 0, 75),
-			"forearm_L": Vector3(-15, 0, 0), "forearm_R": Vector3(-10, 0, 0)}],
-	], {0.35: -0.25, 0.9: -0.78, 1.6: -0.8})
 	# Chute frontal: dobra o joelho, estica a perna à frente, tronco para trás, braços abrem para equilibrar.
 	out["Chute"] = _make(prefix, base, hips_pos, 0.6, [
 		[0.0, {}],
@@ -135,9 +128,6 @@ static func _actions(lib: AnimationLibrary) -> Dictionary:
 		[0.38, {"thigh_R": Vector3(-70, 0, 0), "shin_R": Vector3(30, 0, 0), "spine": Vector3(-10, 0, 0)}],
 		[0.6, {}],
 	], {0.24: -0.04})
-	if lib.has_animation("Run"):
-		var sp := lib.get_animation("Run").duplicate() as Animation
-		out["Sprint"] = sp
 	_built[prefix] = out
 	return out
 

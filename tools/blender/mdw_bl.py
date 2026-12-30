@@ -38,7 +38,14 @@ def mat(name: str, tex: str | None = None, color=(1, 1, 1), rough: float = 0.9,
     bsdf.inputs["Roughness"].default_value = rough
     bsdf.inputs["Base Color"].default_value = (*color, 1)
     if tex:
-        img = bpy.data.images.load(os.path.join(TEX, tex + ".png"), check_existing=True)
+        src = os.path.join(TEX, tex + ".png")
+        if not alpha_clip:   # opaca vai como JPEG no GLB (4x menor)
+            from PIL import Image
+            os.makedirs("/tmp/mdw_tex", exist_ok=True)
+            jpg = "/tmp/mdw_tex/%s.jpg" % tex
+            Image.open(src).convert("RGB").save(jpg, quality=90, subsampling=0)
+            src = jpg
+        img = bpy.data.images.load(src, check_existing=True)
         tn = nt.nodes.new("ShaderNodeTexImage")
         tn.image = img
         tn.name = "albedo"
@@ -74,6 +81,7 @@ class Builder:
         self.name = name
         self.bm = bmesh.new()
         self.mats: list[bpy.types.Material] = []
+        self.uvs: list = []          # (face, [(u, v), ...]) com UV própria
 
     def _mi(self, m) -> int:
         if m not in self.mats:
@@ -171,6 +179,10 @@ class Builder:
             for loop in f.loops:
                 p = loop.vert.co
                 loop[uv].uv = (p.dot(t) * s, p.dot(b) * s)
+        for f, cs in self.uvs:
+            if f.is_valid:
+                for loop, c in zip(f.loops, cs):
+                    loop[uv].uv = c
         me = bpy.data.meshes.new(self.name)
         bm.to_mesh(me)
         bm.free()

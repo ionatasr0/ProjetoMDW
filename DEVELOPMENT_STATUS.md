@@ -149,3 +149,7 @@ fabricação, restauração de máquinas, missões, enigmas de circuito, assenta
 - Fila de toque, esquiva cancela golpe, esquiva perfeita + contra-ataque, golpe de investida, postura com golpe de
   misericórdia, sequência (+dano), CHUTE (recarga), ADRENALINA (supremo), animação de chute, correção do avanço que trocava
   o Soco pela Esquiva. Testes 690/0. Sensação no celular não testada. Detalhes em `RELATORIO_LAB.md`.
+
+## 2026-12-30 — Abertura realista e completa (branch `abertura-realista`)
+- Personagens humanos (MakeHuman CC0), animações CC0 refeitas, texturas semi-realistas, rua e Mercado reconstruídos com luz pré-calculada.
+- Cena inicial, tutorial, papéis, porta, lanterna, emboscada, defesa em 3 ondas. Testes 690/0 + história completa. Não medido no celular.

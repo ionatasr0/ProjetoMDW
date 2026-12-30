@@ -1,3 +1,46 @@
+# RELATÓRIO — Abertura realista e completa (2026-12-30)
+
+Pedido do proprietário: "melhore ao máximo o jogo… bem realista e bem mais completa a parte inicial". Branch `abertura-realista`
+(criada de `ccr-8cc94732-wp5bxw`). Commit com `[skip ci]`.
+
+## Implementado
+- **Personagens**: Caio, Silente, Corredor, Casca-grossa e Saqueador com corpo humano (base MakeHuman, CC0), roupa, cabelo, pele,
+  mapa de normais e sujeira originais: `tools/blender/build_humanos.py` + `mdw_human.py`. Mesmo esqueleto de antes.
+- **Animações**: Universal Animation Library (CC0) refeita (`tools/blender/build_animacoes.py` → `assets/animations/ual.glb`).
+  Substitui a `ual_anims.res`, que estava parada em pose T. Infectados têm versões próprias (`Inf*`).
+- **Texturas** semi-realistas (`tools/blender/mdw_real.py`), usadas também pelos setores gerados do bairro.
+- **Rua**: fachadas com cercadura, venezianas, sacadas, beiral, fiação, carro novo; lightmaps refeitos.
+- **Mercado por dentro** (`tools/blender/build_interior.py`): reconstruído, com DUAS luzes pré-calculadas (apagado/aceso), feixes de sol e poeira.
+- **História** (`scripts/story/`): `Abertura` (cena inicial, dá para pular), `TutorialGuide`, `PaperPanel` (3 papéis),
+  `DefesaMercado` (3 ondas, barricada, soleira eletrificada), `Cinema` (barras, legenda, títulos).
+- **Missão**: porta com tábuas arrancadas e folhas que abrem, lanterna no escuro (`mdw_lantern`), emboscada ao pegar a vela,
+  lâmpadas piscando, objetivo novo "Defender o Mercado", mapa de caminhos (NavigationMesh) dentro do Mercado.
+- **HUD**: botões do Orion e de combate não se sobrepõem mais (aparecem conforme a situação); no começo a tela tem poucos botões.
+
+## Bugs encontrados e corrigidos
+- Infectado ferido fugia pela porta do interior e caía fora do mapa (a onda nunca terminava).
+- Infectados presos atrás da viga caída; letreiro "QUEBRADO" ficava sobre inimigo morto.
+
+## Testado de verdade
+- `test_runner` → **690 passaram, 0 falharam** (ajustes: animação "Golpe" com arma, 7 inimigos na rua, tempo da porta e das luzes).
+- `tests/historia.tscn` → joga do jogo novo ao assentamento, com verificação de cada etapa. OK.
+  `godot --headless --fixed-fps 60 --path . res://tests/historia.tscn` (com `-- --out=/pasta/nome` e Xvfb, tira fotos).
+- APK release assinado (v2) gerado localmente; assinatura e conteúdo conferidos no computador.
+
+## NÃO testado / não medido
+- **Nada foi medido no celular**: FPS, memória, aquecimento e instalação do APK. MSAA 2x ligado por padrão na cena.
+- Dificuldade das 3 ondas com um jogador de verdade (o teste automático é invulnerável).
+- Som ouvido por uma pessoa.
+
+## Limites
+- Bairro gerado fora da rua inicial ganhou só as texturas; continua mais simples que a rua feita à mão.
+- O trabalho dos patches de 9/12 (talentos, loot com raridade, `mundo-setores`) nunca foi enviado ao GitHub e NÃO está nesta branch.
+
+## Próxima ação (só com ordem)
+- Testar o APK no Galaxy A14 e anotar o FPS do topo da tela.
+
+---
+
 # RELATÓRIO — Combate inspirado nos RPGs famosos (2026-12-10)
 
 Pedido do proprietário: pesquisar o combate dos RPGs mais famosos e fazer um combate bom no MDW. Sem APK (`[skip ci]`).

@@ -66,7 +66,16 @@ sinais `chain_changed`/`fury_changed`/`special_event`. `Enemy`: `posture`/`max_p
 A ordem confirma Ilhéus e Maceió como cidades reais do mapa (Fase C).
 **Proprietário pediu: sem APK por enquanto → commits com `[skip ci]`.** Assets por script no Godot: `tools/godot/*.gd`.
 
+**Abertura realista (2026-12-30, branch `abertura-realista`)**: `scripts/story/` (Abertura, TutorialGuide, PaperPanel, DefesaMercado, Cinema),
+ligada pela flag `abertura_pendente` (menu → jogo novo). Personagens: `tools/blender/build_humanos.py` (precisa do MakeHuman em `MDW_MH`);
+animações: `build_animacoes.py` (`MDW_UAL`) → `ual.glb`; interior: `build_interior.py` (`--sem-luz` reexporta sem refazer a luz);
+rua: `build_cena_teste.py` (`--so=BK_X` refaz um lightmap). NÃO usar mais `tools/godot/build_caio.gd` nem `mdw_paint.py` (sobrescrevem o visual novo).
+Globais de shader: `mdw_lantern`, `mdw_lantern_dir`, `mdw_ambient`. HUD: `set_stage(0..3)`, `_apply_mode`. Teste da história: `tests/historia.tscn`.
+Celular de teste atual do proprietário: Galaxy A14 (4 GB).
+
 ## DIREÇÃO DE ARTE OFICIAL (obrigatória)
+
+- **Atualização 2026-12-30 (pedido do proprietário): "bem realista"** — semi-realista, texturas com relevo, luz natural. Vale sobre o "pintado à mão" abaixo.
 
 - **3D estilizado pintado à mão (hand-painted)**, cores quentes, sol tropical, cidade colonial nordestina
   **FICTÍCIA** abandonada (nada de nomes/brasões reais), vegetação tomando os prédios. Substitui pixelado/low-poly chapado.

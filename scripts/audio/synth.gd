@@ -199,3 +199,56 @@ static func music_loop(mood: String) -> AudioStreamWAV:
 		out[i] *= k
 		out[n - 1 - i] *= k
 	return to_stream(out, true)
+
+
+static func _buf(dur: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(int(dur * RATE))
+	return out
+
+
+## Dobradiça velha: tom áspero que treme e sobe.
+static func creak(dur: float) -> AudioStreamWAV:
+	var out := _buf(dur)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var ph := 0.0
+	var jit := 0.0
+	for i in out.size():
+		var t := float(i) / RATE
+		jit += 0.02 * (rng.randf_range(-1.0, 1.0) - jit)
+		ph += (210.0 + 190.0 * t / dur + 60.0 * sin(t * 31.0) + jit * 900.0) / RATE
+		var saw := fmod(ph, 1.0) * 2.0 - 1.0
+		var grit := 0.5 + 0.5 * signf(sin(t * TAU * (24.0 + 20.0 * t)))
+		out[i] = saw * grit * 0.3 * _env(t, dur, 0.04, 0.2)
+	return to_stream(out)
+
+
+## Faísca elétrica: estalos curtos.
+static func crackle(dur: float) -> AudioStreamWAV:
+	var out := _buf(dur)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 91
+	var e := 0.0
+	for i in out.size():
+		var t := float(i) / RATE
+		if rng.randf() < 0.004:
+			e = rng.randf_range(0.4, 1.0)
+		e *= 0.994
+		out[i] = (rng.randf_range(-1.0, 1.0) * 0.7 + 0.3 * signf(sin(t * TAU * 120.0))) * e * 0.7 * _env(t, dur, 0.002, 0.15)
+	return to_stream(out)
+
+
+## Rádio fora do ar: chiado com bipes do Orion por baixo.
+static func radio(dur: float) -> AudioStreamWAV:
+	var out := _buf(dur)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 13
+	var y := 0.0
+	for i in out.size():
+		var t := float(i) / RATE
+		y += 0.45 * (rng.randf_range(-1.0, 1.0) - y)
+		var gate := 0.35 + 0.65 * float(fmod(t * 3.7, 1.0) < 0.55)
+		var bip := sin(t * TAU * (720.0 + 240.0 * floorf(fmod(t * 6.0, 3.0)))) * float(fmod(t * 6.0, 1.0) < 0.35) * 0.12
+		out[i] = (y * 0.3 * gate + bip) * _env(t, dur, 0.05, 0.4)
+	return to_stream(out)

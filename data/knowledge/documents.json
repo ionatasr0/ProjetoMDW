@@ -258,5 +258,25 @@
     "flags": [
       "leu_caderno_eletricista"
     ]
+  },
+  "aviso_porta_mercado": {
+    "title": "Aviso pregado na porta",
+    "kind": "cartaz",
+    "text": "NÃO ABRA.\nPregamos por fora de propósito. Eles param quando não ouvem nada.\n\nSe precisar MESMO entrar: o pé de cabra do Seu Dário ficou na calçada, perto da placa verde.\n\nVá devagar. Vá quieto.",
+    "knowledge": {}
+  },
+  "bilhete_feirante": {
+    "title": "Bilhete do Seu Dário, banca 14",
+    "kind": "bilhete",
+    "text": "O gerador do fundo ainda presta. Só falta vela, fio e gasolina. O galão está do lado direito, perto dos caixotes.\n\nCuidado com a fiação: descascou toda. Isola antes de dar partida, senão quem apaga é você.\n\nE lembra do que eu te ensinei: chapa de metal, chão molhado e um fio na mão certa valem mais que dez pauladas.",
+    "knowledge": {
+      "eletronica": 1
+    }
+  },
+  "diario_zeladora": {
+    "title": "Diário de Dona Zefa, zeladora",
+    "kind": "diario",
+    "text": "Dia 3. Trinta e duas pessoas dormindo entre as bancas. As crianças acham que é festa.\n\nDia 9. O pessoal da rua parou de falar. Não é medo. Eles não conseguem.\n\nDia 11. Acendemos as luzes para o jantar e em meia hora estavam todos na porta. A LUZ CHAMA.\n\nDia 12. Apagamos tudo. Saímos pelos fundos, de dois em dois. Se alguém voltar um dia: acenda só se puder segurar a porta.",
+    "knowledge": {}
   }
 }

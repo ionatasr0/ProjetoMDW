@@ -1,7 +1,7 @@
 # ASSET_MANIFEST — My Days After World (MDW)
 
 Todos os assets abaixo são **originais**, criados para o MDW dentro deste repositório
-(nenhum asset de terceiros). Licença: mesma do projeto (proprietário: IN LABS).
+(exceto o que estiver na seção "Terceiros"). Licença: mesma do projeto (proprietário: IN LABS).
 Status: **provisório v0** = aceito para testes de desempenho/estilo, a ser substituído
 ou refinado por arte final pintada à mão.
 
@@ -79,3 +79,12 @@ godot --headless --path . --import
 
 | (código) scripts/world/char_anims.gd | Soco, Esquiva, Dano, Morte, Sprint por chaves sobre a pose do Idle do GLB | Original (IN LABS / Claude) | — |
 | (código) scripts/world/sector_builder.gd | Casario, chão e objetos do Bairro do Trapiche (TEMPORÁRIO), reaproveita as texturas pintadas de `cena_teste/` | Original (IN LABS / Claude) | — |
+
+## Terceiros (2026-12-30) — todos CC0
+- **MakeHuman** (malha base, alvos e pesos; https://github.com/makehumancommunity/makehuman, LICENSE.ASSETS.md CC0): corpo dentro de
+  `personagens/caio.glb` e `inimigos/{silente,corredor,brutamontes,saqueador}.glb`. Roupa, cabelo e texturas: originais.
+- **Universal Animation Library** (Quaternius, CC0; https://github.com/J-Ponzo/gltf-universal-animation-library): `assets/animations/ual.glb`.
+  Os movimentos `Inf*` são derivações originais.
+
+## Refeitos em 2026-12-30 (originais, por script)
+- `assets/textures/*` (`mdw_real.py`), `cena_teste/rua_colonial.glb` + lightmaps, `interiores/mercado_interior.glb` + lightmaps apagado/aceso.

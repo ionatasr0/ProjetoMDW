@@ -242,13 +242,15 @@ func _settings_buttons() -> void:
 
 func _credits() -> void:
 	_clear_buttons()
-	var l := _lbl("IN LABS — My Days After World\nDireção: jooj\nDesenvolvimento: jooj e Cláudio\nModelos, texturas e sons: originais, gerados por script", 18)
+	var l := _lbl("IN LABS — My Days After World\nDireção: jooj\nDesenvolvimento: jooj e Cláudio\nTexturas, cenário, roupas e sons: originais, gerados por script\nCorpo humano: MakeHuman (CC0)\nAnimações: Universal Animation Library, Quaternius (CC0)", 18)
 	_buttons.add_child(l)
 	_buttons.add_child(_btn("← Voltar", _main_buttons))
 
 
 func start_new_game(diff: String) -> void:
 	Game.new_game(diff)
+	Game.hour = 16.0
+	Game.set_flag("abertura_pendente")
 	SceneRouter.goto(GAME_SCENE, 0.5)
 
 

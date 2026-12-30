@@ -527,7 +527,7 @@ func test_missao_mercado() -> void:
 	await use.call(MissaoMercado.PICKUPS["pk_pe_cabra"]["pos"])
 	check(Game.inventory.has("pe_de_cabra"), "achou o pé de cabra")
 	await use.call(MissaoMercado.DOOR_OUT)
-	await get_tree().create_timer(1.3).timeout
+	await get_tree().create_timer(4.2).timeout
 	check(Game.get_flag("mercado_aberto") and Game.quests.objective_done("lab_mercado", 2), "porta forçada")
 	check(MissaoMercado.is_inside(player.global_position), "entrou no Mercado Público")
 	# 3. peças (dentro e fora) — salva no meio
@@ -552,7 +552,7 @@ func test_missao_mercado() -> void:
 	check(Game.get_flag("orion_ativo") and orion.awake, "Orion carregou na tomada e acordou")
 	# 6. quadro de força acende as luzes
 	await use.call(MissaoMercado._floor_of(MissaoMercado.PANEL_POS) + Vector3(0, 0, 0.7))
-	await get_tree().create_timer(3.0).timeout
+	await get_tree().create_timer(4.6).timeout
 	check(Game.get_flag("painel_analisado") and Game.get_flag("luzes_mercado"), "Orion religa as luzes")
 	var luz := scene.get_node("Cenario").find_child("LUZ_Mercado", true, false) as Node3D
 	check(luz != null and luz.visible, "malha das luzes do mercado visível")
@@ -880,7 +880,7 @@ func test_combate() -> void:
 	var player: PlayerController = scene.get_node("Jogador")
 	var combat: PlayerCombat = scene.get_node("Combate")
 	var spawner: EnemySpawner = scene.get_node("Inimigos")
-	eq(spawner.alive().size(), 6, "6 inimigos na rua")
+	eq(spawner.alive().size(), 7, "7 inimigos na rua")
 	var s1: Enemy = spawner.get_node("Inimigo_silente_oeste_1")
 	var s2: Enemy = spawner.get_node("Inimigo_silente_oeste_2")
 	check(s1.state in ["patrulha", "repouso"] and s2.state in ["patrulha", "repouso"], "estados iniciais calmos (%s, %s)" % [s1.state, s2.state])
@@ -973,7 +973,7 @@ func test_combate() -> void:
 	for i in 3:
 		await get_tree().physics_frame
 	var sp2: EnemySpawner = scene2.get_node("Inimigos")
-	eq(sp2.alive().size(), 5, "o silente morto não renasce")
+	eq(sp2.alive().size(), 6, "o silente morto não renasce")
 	scene2.queue_free()
 	await get_tree().process_frame
 	EnemySpawner.enabled = false
@@ -1477,7 +1477,7 @@ func test_combate4() -> void:
 	stam.call()
 	combat.attack()
 	await get_tree().process_frame
-	eq(player.anim.current_animation, "Soco", "golpe mostra a animação de soco")
+	eq(player.anim.current_animation, "Golpe", "golpe com arma mostra a animação de golpe")
 	# fila de toque: o toque durante o golpe sai sozinho depois
 	combat.attack()
 	check(not combat._buffer.is_empty(), "toque durante o golpe fica guardado")

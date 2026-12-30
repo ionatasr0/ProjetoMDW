@@ -169,7 +169,7 @@ func _start_melee(w: Dictionary, aim: Enemy, heavy: bool) -> int:
 	if aim:
 		_face(aim.global_position)
 	if player and player.has_method("play_action"):
-		player.call("play_action", "Soco", total, (1.0 if heavy else 1.6) / maxf(spd / 0.45, 0.6))
+		player.call("play_action", "Golpe" if str(w.get("id", "")) != "" else "Soco", total, (1.0 if heavy else 1.6) / maxf(spd / 0.45, 0.6))
 	_swing_anim(windup, heavy, dash_atk)
 	Events.player_attacked.emit(str(w.get("id", "")))
 	return 0
@@ -453,11 +453,6 @@ func _swing_anim(windup: float, heavy: bool, dash_atk: bool = false) -> void:
 	tw.tween_property(player.model, "position", fwd * (0.4 if heavy else 0.22), 0.08)
 	tw.tween_property(player.model, "position", Vector3.ZERO, 0.18)
 	player.dash(fwd, 7.5 if dash_atk else (3.5 if heavy else 2.2), 0.16 if dash_atk else 0.08, false)
-	if _hand:
-		var t2 := create_tween()
-		t2.tween_property(_hand_mesh, "rotation:x", 0.8, windup * 0.8)
-		t2.tween_property(_hand_mesh, "rotation:x", -1.7, 0.08)
-		t2.tween_property(_hand_mesh, "rotation:x", 0.0, 0.2)
 
 
 ## Sensação de impacto: tremor curto da câmera, vibração (opcional), número de dano (opcional), faíscas leves.
@@ -682,11 +677,31 @@ func _update_hand() -> void:
 	if id == "":
 		_hand_mesh.mesh = null
 		return
-	var bm := BoxMesh.new()
-	var length := clampf(float(w.get("range", 1.3)) * 0.38, 0.25, 0.8)
-	bm.size = Vector3(0.035, length, 0.035)
-	_hand_mesh.mesh = bm
-	_hand_mesh.position = Vector3(0, -0.28 - length * 0.4, 0.04)
+	var length := clampf(float(w.get("range", 1.3)) * 0.5, 0.35, 0.95)
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.017
+	cyl.bottom_radius = 0.02
+	cyl.height = length
+	cyl.radial_segments = 8
+	_hand_mesh.mesh = cyl
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(str(DB.item(id).get("color", "#666666")))
+	for c in _hand_mesh.get_children():
+		c.queue_free()
+	if id in ["martelo", "pe_de_cabra"]:      # cabeça/gancho na ponta
+		var hd := MeshInstance3D.new()
+		var hb := BoxMesh.new()
+		hb.size = Vector3(0.05, 0.06, 0.17) if id == "martelo" else Vector3(0.03, 0.025, 0.12)
+		hd.mesh = hb
+		hd.position = Vector3(0, length * 0.5, 0.05)
+		hd.material_override = Stylize.material_from(m, 0.2, 0.0)
+		_hand_mesh.add_child(hd)
+	# no punho fechado, ponta para a frente e um pouco para cima (medido na pose de descanso do esqueleto)
+	var sk := _hand.get_parent() as Skeleton3D
+	var bi := sk.find_bone("forearm_R") if sk else -1
+	if bi >= 0:
+		var dir := Vector3(0.05, 0.45, 1.0).normalized()
+		var bx := dir.cross(Vector3.BACK).normalized()
+		var grip := Transform3D(Basis(bx, dir, bx.cross(dir)), Vector3(-0.213, 0.775, 0.085) + dir * length * 0.32)
+		_hand_mesh.transform = sk.get_bone_global_rest(bi).affine_inverse() * grip
 	_hand_mesh.material_override = Stylize.material_from(m, 0.2, 0.0)
