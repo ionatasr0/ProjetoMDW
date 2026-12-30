@@ -191,6 +191,36 @@ func _build_ui() -> void:
 	ver.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	ver.position = Vector2(-280, -40)
 	ui.add_child(ver)
+	_crash_report()
+
+
+## Se o jogo fechou sozinho da última vez: mostra o fim da caixa-preta, com botão de copiar.
+func _crash_report() -> void:
+	if CaixaPreta.ultimo_relatorio == "":
+		return
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", CraftingPanel._sb(Color(0.07, 0.05, 0.045, 0.96), AMBER, 14))
+	pc.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	pc.offset_left = -680
+	pc.offset_right = -20
+	pc.grow_vertical = Control.GROW_DIRECTION_BOTH
+	ui.add_child(pc)
+	var vb := VBoxContainer.new()
+	pc.add_child(vb)
+	vb.add_child(_lbl("O jogo fechou sozinho da última vez", 24, AMBER))
+	var l := _lbl(CaixaPreta.ultimo_relatorio, 13)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 620
+	vb.add_child(l)
+	vb.add_child(_lbl("Modo seguro ligado nesta sessão.", 16, Color(0.7, 0.9, 0.6)))
+	var hb := HBoxContainer.new()
+	vb.add_child(hb)
+	var cp := _btn("Copiar relatório", func() -> void:
+		DisplayServer.clipboard_set(CaixaPreta.ultimo_relatorio))
+	var ok := _btn("Fechar", pc.queue_free)
+	for b: Button in [cp, ok]:
+		b.custom_minimum_size.x = 290
+		hb.add_child(b)
 
 
 func _clear_buttons() -> void:

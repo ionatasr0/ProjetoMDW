@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dipuyes6knbu5"
-path="res://.godot/imported/caio_caio_cor.jpg-dbfe1062eb48d48ab4d5c18ca0d7400d.ctex"
+path.s3tc="res://.godot/imported/caio_caio_cor.jpg-dbfe1062eb48d48ab4d5c18ca0d7400d.s3tc.ctex"
+path.etc2="res://.godot/imported/caio_caio_cor.jpg-dbfe1062eb48d48ab4d5c18ca0d7400d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5270df09e5d1245d32bcde620b568fa9"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/personagens/caio_caio_cor.jpg"
-dest_files=["res://.godot/imported/caio_caio_cor.jpg-dbfe1062eb48d48ab4d5c18ca0d7400d.ctex"]
+dest_files=["res://.godot/imported/caio_caio_cor.jpg-dbfe1062eb48d48ab4d5c18ca0d7400d.s3tc.ctex", "res://.godot/imported/caio_caio_cor.jpg-dbfe1062eb48d48ab4d5c18ca0d7400d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

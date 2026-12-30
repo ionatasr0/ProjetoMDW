@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c5wpjfdynirju"
-path="res://.godot/imported/gerador_listras_alerta.png-f458d7f21854255c78ee6f5dd09f38a3.ctex"
+path.s3tc="res://.godot/imported/gerador_listras_alerta.png-f458d7f21854255c78ee6f5dd09f38a3.s3tc.ctex"
+path.etc2="res://.godot/imported/gerador_listras_alerta.png-f458d7f21854255c78ee6f5dd09f38a3.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a4401c9b1c33dd789eecd7483a68b0fd"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props/gerador_listras_alerta.png"
-dest_files=["res://.godot/imported/gerador_listras_alerta.png-f458d7f21854255c78ee6f5dd09f38a3.ctex"]
+dest_files=["res://.godot/imported/gerador_listras_alerta.png-f458d7f21854255c78ee6f5dd09f38a3.s3tc.ctex", "res://.godot/imported/gerador_listras_alerta.png-f458d7f21854255c78ee6f5dd09f38a3.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

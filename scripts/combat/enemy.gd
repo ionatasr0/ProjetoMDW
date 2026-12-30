@@ -258,6 +258,7 @@ func add_posture(v: float) -> void:
 
 
 func _break_posture() -> void:
+	CaixaPreta.marca("  postura quebrada: %s" % type_id)
 	var t := CombatLogic.tune_in("posture", "broken_time", 2.6)
 	broken_t = t
 	stagger(t)
@@ -748,6 +749,7 @@ func _face(p: Vector3) -> void:
 
 func _attack() -> void:
 	_attack_cd = float(def.get("attack_cooldown", 1.5))
+	CaixaPreta.marca("%s ataca" % type_id)
 	if _anim and not flying and not bool(def.get("ranged", false)) and _anim.has_animation("Soco"):
 		_anim.play("Soco", 0.08)
 		_anim.speed_scale = 1.3
@@ -860,6 +862,7 @@ func is_staggered() -> bool:
 
 
 func _die() -> void:
+	CaixaPreta.marca("morreu %s" % type_id)
 	release_token()
 	_rush_t = 0.0
 	_set_state("morto")

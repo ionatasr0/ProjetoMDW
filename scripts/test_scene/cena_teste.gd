@@ -99,7 +99,11 @@ func _ready() -> void:
 	Stylize.apply_tree(mission, 0.25, 0.3)
 	var rs: float = float(Settings.get_value("render_scale")) if Settings else 0.75
 	perf.set_render_scale(rs)
-	get_viewport().msaa_3d = Viewport.MSAA_2X      # bordas limpas; barato em GPU de celular (por blocos)
+	# bordas suavizadas só no computador até medir no celular (memória e estabilidade no Galaxy A14)
+	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if OS.has_feature("mobile") else Viewport.MSAA_2X
+	if CaixaPreta.modo_seguro:
+		environment.glow_enabled = false
+	CaixaPreta.marca("cena pronta")
 	if Game.get_flag("abertura_pendente"):
 		_start_story()
 

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dq0bk64qkui42"
-path="res://.godot/imported/rua_colonial_reboco_amarelo.jpg-5c39aba6b18e51457cd3983b876b5247.ctex"
+path.s3tc="res://.godot/imported/rua_colonial_reboco_amarelo.jpg-5c39aba6b18e51457cd3983b876b5247.s3tc.ctex"
+path.etc2="res://.godot/imported/rua_colonial_reboco_amarelo.jpg-5c39aba6b18e51457cd3983b876b5247.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "ef17e5218a76a125b1796c80d7a43458"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/cena_teste/rua_colonial_reboco_amarelo.jpg"
-dest_files=["res://.godot/imported/rua_colonial_reboco_amarelo.jpg-5c39aba6b18e51457cd3983b876b5247.ctex"]
+dest_files=["res://.godot/imported/rua_colonial_reboco_amarelo.jpg-5c39aba6b18e51457cd3983b876b5247.s3tc.ctex", "res://.godot/imported/rua_colonial_reboco_amarelo.jpg-5c39aba6b18e51457cd3983b876b5247.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -201,6 +201,7 @@ func _resolve_melee(sw: Dictionary) -> int:
 	var w: Dictionary = sw["w"]
 	var heavy: bool = sw["heavy"]
 	var step: int = sw["step"]
+	CaixaPreta.marca("golpe acertando (pesado=%s passo=%d arma=%s)" % [heavy, step, w.get("id", "")])
 	AudioManager.play_sfx("hit")
 	Events.noise.emit(player.global_position, 9.0 if heavy else 7.0)
 	var hits := 0
@@ -254,6 +255,7 @@ func _resolve_melee(sw: Dictionary) -> int:
 		if execute:   # golpe de misericórdia (postura quebrada)
 			dmg *= CombatLogic.tune_in("posture", "execute_mult", 3.0)
 			special_event.emit("misericordia")
+		CaixaPreta.marca("  dano %.0f em %s (vida %.0f)" % [dmg, e.type_id, e.hp])
 		e.take_hit(dmg, p, kb, dmg * pmult)
 		if heavy or step == 3 or is_counter:
 			e.stagger(0.6 if heavy or is_counter else 0.35)
@@ -266,6 +268,7 @@ func _resolve_melee(sw: Dictionary) -> int:
 	if hits > 0:
 		_on_landed(hits)
 	attacked.emit(w, hits)
+	CaixaPreta.marca("golpe terminou (%d acertos)" % hits)
 	return hits
 
 
@@ -457,12 +460,15 @@ func _swing_anim(windup: float, heavy: bool, dash_atk: bool = false) -> void:
 
 ## Sensação de impacto: tremor curto da câmera, vibração (opcional), número de dano (opcional), faíscas leves.
 func _impact_fx(at: Vector3, dmg: float, strong: bool) -> void:
-	_hit_stop(0.07 if strong else 0.04)
+	if not CaixaPreta.modo_seguro:
+		_hit_stop(0.07 if strong else 0.04)
 	if player.camera and player.camera.has_method("shake"):
 		player.camera.call("shake", 0.18 if strong else 0.08)
-	if bool(Settings.get_value("vibration")):
+	if bool(Settings.get_value("vibration")) and not CaixaPreta.modo_seguro and not OS.has_feature("mobile"):   # desligada no celular até achar o crash do A14
+		CaixaPreta.marca("  vibrar")
 		Input.vibrate_handheld(60 if strong else 30)
-	if bool(Settings.get_value("damage_numbers")):
+	if bool(Settings.get_value("damage_numbers")) and not CaixaPreta.modo_seguro:
+		CaixaPreta.marca("  número de dano")
 		DamageNumber.spawn(get_tree().current_scene if get_tree().current_scene else player.get_parent(), at + Vector3(0, 2.0, 0), dmg, strong)
 
 
@@ -509,6 +515,7 @@ func dodge() -> bool:
 func on_hit(amount: float, from: Node3D) -> void:
 	if invulnerable_t > 0.0 or Game.is_dead():
 		return
+	CaixaPreta.marca("Caio apanha %.0f" % amount)
 	if blocking and from:
 		var to := from.global_position - player.global_position
 		to.y = 0.0
@@ -553,15 +560,32 @@ func _exit_tree() -> void:
 		Engine.time_scale = 1.0
 
 
+## O que as missões ativas pedem (e as ferramentas do Mercado) nunca se perde: esses itens não voltam para o mapa.
+func _mission_items() -> Dictionary:
+	var keep := {}
+	for pid: String in MissaoMercado.PICKUPS:
+		keep[str(MissaoMercado.PICKUPS[pid]["item"])] = true
+	for qid: String in Game.quests.active:
+		for o: Dictionary in Game.quests.def(qid).get("objectives", []):
+			if str(o.get("type", "")) in ["collect", "deliver"]:
+				keep[str(o.get("target", ""))] = true
+	return keep
+
+
 func _on_death() -> void:
 	deaths += 1
+	CaixaPreta.marca("Caio caiu")
 	Events.player_died.emit()
 	var pen := str(Game.difficulty.get("death_penalty", "drop_some"))
 	if pen != "none":
+		# tira o espaço da lista: deixar um {} vazio quebrava a mochila inteira (peso, contagem, coleta, tela)
+		var keep := _mission_items()
+		var left: Array = []
 		for i in Game.inventory.slots.size():
-			var sl: Variant = Game.inventory.slots[i]
-			if sl is Dictionary and str((sl as Dictionary).get("id", "")) != "" and (pen == "drop_all" or i % 2 == 1):
-				Game.inventory.slots[i] = {}
+			var sl: Dictionary = Game.inventory.slots[i]
+			if keep.has(str(sl.get("id", ""))) or not (pen == "drop_all" or i % 2 == 1):
+				left.append(sl)
+		Game.inventory.slots = left
 		Game.inventory.changed.emit()
 	Game.survival.health = Game.survival.max_health * 0.5
 	Game.advance_minutes(120.0)

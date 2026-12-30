@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3y3kxnrptt22"
-path="res://.godot/imported/rua_colonial_placa_mercado.jpg-c56058195da4c29e87f6fcb19e249ef6.ctex"
+path.s3tc="res://.godot/imported/rua_colonial_placa_mercado.jpg-c56058195da4c29e87f6fcb19e249ef6.s3tc.ctex"
+path.etc2="res://.godot/imported/rua_colonial_placa_mercado.jpg-c56058195da4c29e87f6fcb19e249ef6.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c69f76da757a6681eca0a73db6aa3ef8"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/cena_teste/rua_colonial_placa_mercado.jpg"
-dest_files=["res://.godot/imported/rua_colonial_placa_mercado.jpg-c56058195da4c29e87f6fcb19e249ef6.ctex"]
+dest_files=["res://.godot/imported/rua_colonial_placa_mercado.jpg-c56058195da4c29e87f6fcb19e249ef6.s3tc.ctex", "res://.godot/imported/rua_colonial_placa_mercado.jpg-c56058195da4c29e87f6fcb19e249ef6.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

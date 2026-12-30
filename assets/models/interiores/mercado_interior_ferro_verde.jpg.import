@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dm4v0educrpi5"
-path="res://.godot/imported/mercado_interior_ferro_verde.jpg-61baa3f39f83dbbcc81ccf91cd1a41ec.ctex"
+path.s3tc="res://.godot/imported/mercado_interior_ferro_verde.jpg-61baa3f39f83dbbcc81ccf91cd1a41ec.s3tc.ctex"
+path.etc2="res://.godot/imported/mercado_interior_ferro_verde.jpg-61baa3f39f83dbbcc81ccf91cd1a41ec.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "739904059ae86070166f75579185100d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/interiores/mercado_interior_ferro_verde.jpg"
-dest_files=["res://.godot/imported/mercado_interior_ferro_verde.jpg-61baa3f39f83dbbcc81ccf91cd1a41ec.ctex"]
+dest_files=["res://.godot/imported/mercado_interior_ferro_verde.jpg-61baa3f39f83dbbcc81ccf91cd1a41ec.s3tc.ctex", "res://.godot/imported/mercado_interior_ferro_verde.jpg-61baa3f39f83dbbcc81ccf91cd1a41ec.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

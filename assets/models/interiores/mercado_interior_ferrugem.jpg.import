@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ch5hgkas6ip5p"
-path="res://.godot/imported/mercado_interior_ferrugem.jpg-c870ebe3a43bdce99d7149c1bb2544ab.ctex"
+path.s3tc="res://.godot/imported/mercado_interior_ferrugem.jpg-c870ebe3a43bdce99d7149c1bb2544ab.s3tc.ctex"
+path.etc2="res://.godot/imported/mercado_interior_ferrugem.jpg-c870ebe3a43bdce99d7149c1bb2544ab.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "22859f45e0f82c5275b0a58400952ee0"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/interiores/mercado_interior_ferrugem.jpg"
-dest_files=["res://.godot/imported/mercado_interior_ferrugem.jpg-c870ebe3a43bdce99d7149c1bb2544ab.ctex"]
+dest_files=["res://.godot/imported/mercado_interior_ferrugem.jpg-c870ebe3a43bdce99d7149c1bb2544ab.s3tc.ctex", "res://.godot/imported/mercado_interior_ferrugem.jpg-c870ebe3a43bdce99d7149c1bb2544ab.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

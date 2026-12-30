@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://buh37mjfw7qbp"
-path="res://.godot/imported/rua_colonial_tinta_azul.jpg-6a221624a08fea9a9dfe4c00db782dd3.ctex"
+path.s3tc="res://.godot/imported/rua_colonial_tinta_azul.jpg-6a221624a08fea9a9dfe4c00db782dd3.s3tc.ctex"
+path.etc2="res://.godot/imported/rua_colonial_tinta_azul.jpg-6a221624a08fea9a9dfe4c00db782dd3.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f1bfb7c655603533297f26ac2b42b535"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/cena_teste/rua_colonial_tinta_azul.jpg"
-dest_files=["res://.godot/imported/rua_colonial_tinta_azul.jpg-6a221624a08fea9a9dfe4c00db782dd3.ctex"]
+dest_files=["res://.godot/imported/rua_colonial_tinta_azul.jpg-6a221624a08fea9a9dfe4c00db782dd3.s3tc.ctex", "res://.godot/imported/rua_colonial_tinta_azul.jpg-6a221624a08fea9a9dfe4c00db782dd3.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

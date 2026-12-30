@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://li8im75rnwgh"
-path="res://.godot/imported/rua_colonial_capim.png-8160bc278e8db273bc29597c55d2c57b.ctex"
+path.s3tc="res://.godot/imported/rua_colonial_capim.png-8160bc278e8db273bc29597c55d2c57b.s3tc.ctex"
+path.etc2="res://.godot/imported/rua_colonial_capim.png-8160bc278e8db273bc29597c55d2c57b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1bf61b0124108208aa74de37cd5ff4a1"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/cena_teste/rua_colonial_capim.png"
-dest_files=["res://.godot/imported/rua_colonial_capim.png-8160bc278e8db273bc29597c55d2c57b.ctex"]
+dest_files=["res://.godot/imported/rua_colonial_capim.png-8160bc278e8db273bc29597c55d2c57b.s3tc.ctex", "res://.godot/imported/rua_colonial_capim.png-8160bc278e8db273bc29597c55d2c57b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

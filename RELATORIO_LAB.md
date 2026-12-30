@@ -1,3 +1,29 @@
+# RELATÓRIO — Crash em combate no Galaxy A14 (2026-12-30)
+
+O proprietário relatou: o jogo fecha ao lutar (APK `0.2.0-abertura`, motor release). **Causa do fechamento NÃO confirmada**: não se
+reproduz no computador, nem no motor release (`tests/briga.tscn` empacotado).
+
+## Corrigido (confirmado por teste)
+- **Morte do Caio quebrava a mochila**: a penalidade deixava espaços `{}` na lista e todo acesso a `["id"]` falhava (milhares de erros
+  por minuto; coleta, peso e telas paravam). Agora os itens saem da lista.
+- **Peças da missão se perdiam na morte** e não voltavam ao mapa: `PlayerCombat._mission_items()` protege.
+- Recarga dos botões e minimapa desenhavam polígonos inválidos.
+- Memória de vídeo: 335 MB → 105 MB (texturas dos modelos com `compress/mode=2`, ETC2 no Android). Medido no computador.
+
+## Desligado no celular por precaução (suspeitos)
+- Vibração no golpe e MSAA.
+
+## Novo
+- `CaixaPreta` (autoload): registro em `user://caixa_preta.txt` gravado na hora; se a sessão cair, o menu mostra o fim, com botão de
+  copiar, e liga o modo seguro (sem número de dano, pausa no impacto e brilho). Nada sai do aparelho.
+- `tests/briga.tscn`: briga real, com morte garantida. Usar sempre que mexer em combate.
+
+## Testado: 690/0, história OK, 5 brigas no editor + 3 no motor release sem erro. APK 0.2.1 (debug, assinado v2) gerado.
+## NÃO testado: o APK no Galaxy A14.
+## Próxima ação: proprietário testa; se fechar, mandar o relatório da caixa-preta.
+
+---
+
 # RELATÓRIO — Abertura realista e completa (2026-12-30)
 
 Pedido do proprietário: "melhore ao máximo o jogo… bem realista e bem mais completa a parte inicial". Branch `abertura-realista`

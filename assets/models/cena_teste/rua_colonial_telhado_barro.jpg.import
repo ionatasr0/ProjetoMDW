@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://be0b8ekogmdp7"
-path="res://.godot/imported/rua_colonial_telhado_barro.jpg-57d1686e0b1be45bcd14f5a3d333ff1f.ctex"
+path.s3tc="res://.godot/imported/rua_colonial_telhado_barro.jpg-57d1686e0b1be45bcd14f5a3d333ff1f.s3tc.ctex"
+path.etc2="res://.godot/imported/rua_colonial_telhado_barro.jpg-57d1686e0b1be45bcd14f5a3d333ff1f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "3eeb2c455e4c3eceaa126b5b18c484d0"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/cena_teste/rua_colonial_telhado_barro.jpg"
-dest_files=["res://.godot/imported/rua_colonial_telhado_barro.jpg-57d1686e0b1be45bcd14f5a3d333ff1f.ctex"]
+dest_files=["res://.godot/imported/rua_colonial_telhado_barro.jpg-57d1686e0b1be45bcd14f5a3d333ff1f.s3tc.ctex", "res://.godot/imported/rua_colonial_telhado_barro.jpg-57d1686e0b1be45bcd14f5a3d333ff1f.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

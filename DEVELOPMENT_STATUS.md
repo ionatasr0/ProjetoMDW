@@ -153,3 +153,6 @@ fabricação, restauração de máquinas, missões, enigmas de circuito, assenta
 ## 2026-12-30 — Abertura realista e completa (branch `abertura-realista`)
 - Personagens humanos (MakeHuman CC0), animações CC0 refeitas, texturas semi-realistas, rua e Mercado reconstruídos com luz pré-calculada.
 - Cena inicial, tutorial, papéis, porta, lanterna, emboscada, defesa em 3 ondas. Testes 690/0 + história completa. Não medido no celular.
+
+## 2026-12-30 — Crash em combate (0.2.1)
+- Mochila corrompida na morte corrigida; peças da missão protegidas; vídeo 335→105 MB; `CaixaPreta` e modo seguro. Causa do fechamento no A14 ainda não confirmada.

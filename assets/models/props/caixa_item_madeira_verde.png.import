@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://duegf00asks1o"
-path="res://.godot/imported/caixa_item_madeira_verde.png-085663f8b02c1f2b4b23be9a7ac4c761.ctex"
+path.s3tc="res://.godot/imported/caixa_item_madeira_verde.png-085663f8b02c1f2b4b23be9a7ac4c761.s3tc.ctex"
+path.etc2="res://.godot/imported/caixa_item_madeira_verde.png-085663f8b02c1f2b4b23be9a7ac4c761.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "28f92212d2a9589ff8d4af8434271cb7"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props/caixa_item_madeira_verde.png"
-dest_files=["res://.godot/imported/caixa_item_madeira_verde.png-085663f8b02c1f2b4b23be9a7ac4c761.ctex"]
+dest_files=["res://.godot/imported/caixa_item_madeira_verde.png-085663f8b02c1f2b4b23be9a7ac4c761.s3tc.ctex", "res://.godot/imported/caixa_item_madeira_verde.png-085663f8b02c1f2b4b23be9a7ac4c761.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bimkuyyxghofl"
-path="res://.godot/imported/rua_colonial_concreto.jpg-3e1ccf3bc0f0b985da4345c13b20c44d.ctex"
+path.s3tc="res://.godot/imported/rua_colonial_concreto.jpg-3e1ccf3bc0f0b985da4345c13b20c44d.s3tc.ctex"
+path.etc2="res://.godot/imported/rua_colonial_concreto.jpg-3e1ccf3bc0f0b985da4345c13b20c44d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2c343fb104cb4af0e32a461f8981f87d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/cena_teste/rua_colonial_concreto.jpg"
-dest_files=["res://.godot/imported/rua_colonial_concreto.jpg-3e1ccf3bc0f0b985da4345c13b20c44d.ctex"]
+dest_files=["res://.godot/imported/rua_colonial_concreto.jpg-3e1ccf3bc0f0b985da4345c13b20c44d.s3tc.ctex", "res://.godot/imported/rua_colonial_concreto.jpg-3e1ccf3bc0f0b985da4345c13b20c44d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

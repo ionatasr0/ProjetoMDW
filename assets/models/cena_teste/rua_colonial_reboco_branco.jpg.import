@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ch5paq5xdbe5a"
-path="res://.godot/imported/rua_colonial_reboco_branco.jpg-4688d0c7104e7167f0dc7687cf4eb0c5.ctex"
+path.s3tc="res://.godot/imported/rua_colonial_reboco_branco.jpg-4688d0c7104e7167f0dc7687cf4eb0c5.s3tc.ctex"
+path.etc2="res://.godot/imported/rua_colonial_reboco_branco.jpg-4688d0c7104e7167f0dc7687cf4eb0c5.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f784cb532872f69ca04f567b0add9d15"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/cena_teste/rua_colonial_reboco_branco.jpg"
-dest_files=["res://.godot/imported/rua_colonial_reboco_branco.jpg-4688d0c7104e7167f0dc7687cf4eb0c5.ctex"]
+dest_files=["res://.godot/imported/rua_colonial_reboco_branco.jpg-4688d0c7104e7167f0dc7687cf4eb0c5.s3tc.ctex", "res://.godot/imported/rua_colonial_reboco_branco.jpg-4688d0c7104e7167f0dc7687cf4eb0c5.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -72,6 +72,8 @@ animações: `build_animacoes.py` (`MDW_UAL`) → `ual.glb`; interior: `build_in
 rua: `build_cena_teste.py` (`--so=BK_X` refaz um lightmap). NÃO usar mais `tools/godot/build_caio.gd` nem `mdw_paint.py` (sobrescrevem o visual novo).
 Globais de shader: `mdw_lantern`, `mdw_lantern_dir`, `mdw_ambient`. HUD: `set_stage(0..3)`, `_apply_mode`. Teste da história: `tests/historia.tscn`.
 Celular de teste atual do proprietário: Galaxy A14 (4 GB).
+`CaixaPreta.marca("...")` (autoload) registra o que o jogo fazia antes de cair; `tests/briga.tscn` = briga real com morte (rodar ao mexer em combate).
+Vibração e MSAA desligados no celular até a causa do crash do A14 ser confirmada.
 
 ## DIREÇÃO DE ARTE OFICIAL (obrigatória)
 

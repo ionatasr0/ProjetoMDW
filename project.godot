@@ -8,7 +8,7 @@ config_version=5
 
 config/name="My Days After World"
 config/description="RPG de ação, sobrevivência, conhecimento e reconstrução — IN LABS"
-config/version="0.1.0"
+config/version="0.2.1"
 run/main_scene="res://scenes/menus/menu_inicial.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 boot_splash/bg_color=Color(0.07, 0.075, 0.08, 1)
@@ -21,6 +21,7 @@ run/low_processor_mode=false
 Events="*res://scripts/core/events.gd"
 DB="*res://scripts/core/database.gd"
 Settings="*res://scripts/core/settings.gd"
+CaixaPreta="*res://scripts/core/caixa_preta.gd"
 InputSetup="*res://scripts/core/input_setup.gd"
 AudioManager="*res://scripts/audio/audio_manager.gd"
 Game="*res://scripts/core/game.gd"

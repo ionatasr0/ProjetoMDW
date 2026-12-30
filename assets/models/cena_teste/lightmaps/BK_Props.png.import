@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dsd5uvdgvoxs7"
-path="res://.godot/imported/BK_Props.png-c0d762558f27b72dc548cfb3bbcaeaae.ctex"
+path.s3tc="res://.godot/imported/BK_Props.png-c0d762558f27b72dc548cfb3bbcaeaae.s3tc.ctex"
+path.etc2="res://.godot/imported/BK_Props.png-c0d762558f27b72dc548cfb3bbcaeaae.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/cena_teste/lightmaps/BK_Props.png"
-dest_files=["res://.godot/imported/BK_Props.png-c0d762558f27b72dc548cfb3bbcaeaae.ctex"]
+dest_files=["res://.godot/imported/BK_Props.png-c0d762558f27b72dc548cfb3bbcaeaae.s3tc.ctex", "res://.godot/imported/BK_Props.png-c0d762558f27b72dc548cfb3bbcaeaae.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

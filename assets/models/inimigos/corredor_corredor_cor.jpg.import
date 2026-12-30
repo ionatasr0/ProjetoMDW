@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dye80ofxvsdmx"
-path="res://.godot/imported/corredor_corredor_cor.jpg-1935f60fb5fbaf8c627e3e3cda1d283d.ctex"
+path.s3tc="res://.godot/imported/corredor_corredor_cor.jpg-1935f60fb5fbaf8c627e3e3cda1d283d.s3tc.ctex"
+path.etc2="res://.godot/imported/corredor_corredor_cor.jpg-1935f60fb5fbaf8c627e3e3cda1d283d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "10c49734c6418047b284b082bc6b64ba"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/inimigos/corredor_corredor_cor.jpg"
-dest_files=["res://.godot/imported/corredor_corredor_cor.jpg-1935f60fb5fbaf8c627e3e3cda1d283d.ctex"]
+dest_files=["res://.godot/imported/corredor_corredor_cor.jpg-1935f60fb5fbaf8c627e3e3cda1d283d.s3tc.ctex", "res://.godot/imported/corredor_corredor_cor.jpg-1935f60fb5fbaf8c627e3e3cda1d283d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

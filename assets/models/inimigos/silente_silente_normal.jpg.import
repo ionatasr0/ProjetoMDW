@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bqxovsxdfajg"
-path="res://.godot/imported/silente_silente_normal.jpg-b32ebcb5db2107baf9c891554836697a.ctex"
+path.s3tc="res://.godot/imported/silente_silente_normal.jpg-b32ebcb5db2107baf9c891554836697a.s3tc.ctex"
+path.etc2="res://.godot/imported/silente_silente_normal.jpg-b32ebcb5db2107baf9c891554836697a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0d85a2716aebff5e45ea1ca610f31cc1"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/inimigos/silente_silente_normal.jpg"
-dest_files=["res://.godot/imported/silente_silente_normal.jpg-b32ebcb5db2107baf9c891554836697a.ctex"]
+dest_files=["res://.godot/imported/silente_silente_normal.jpg-b32ebcb5db2107baf9c891554836697a.s3tc.ctex", "res://.godot/imported/silente_silente_normal.jpg-b32ebcb5db2107baf9c891554836697a.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

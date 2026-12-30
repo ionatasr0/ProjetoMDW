@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ddak0mc8sb8fo"
-path="res://.godot/imported/mercado_interior_reboco_branco.jpg-e033e03bfb9f77e7232c25f695013024.ctex"
+path.s3tc="res://.godot/imported/mercado_interior_reboco_branco.jpg-e033e03bfb9f77e7232c25f695013024.s3tc.ctex"
+path.etc2="res://.godot/imported/mercado_interior_reboco_branco.jpg-e033e03bfb9f77e7232c25f695013024.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f784cb532872f69ca04f567b0add9d15"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/interiores/mercado_interior_reboco_branco.jpg"
-dest_files=["res://.godot/imported/mercado_interior_reboco_branco.jpg-e033e03bfb9f77e7232c25f695013024.ctex"]
+dest_files=["res://.godot/imported/mercado_interior_reboco_branco.jpg-e033e03bfb9f77e7232c25f695013024.s3tc.ctex", "res://.godot/imported/mercado_interior_reboco_branco.jpg-e033e03bfb9f77e7232c25f695013024.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

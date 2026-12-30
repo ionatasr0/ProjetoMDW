@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c10i3uw6a00jo"
-path="res://.godot/imported/brutamontes_brutamontes_cor.jpg-1b142ae8696d1576ddc51b89b736d43b.ctex"
+path.s3tc="res://.godot/imported/brutamontes_brutamontes_cor.jpg-1b142ae8696d1576ddc51b89b736d43b.s3tc.ctex"
+path.etc2="res://.godot/imported/brutamontes_brutamontes_cor.jpg-1b142ae8696d1576ddc51b89b736d43b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b5d1cf8fb91ad8920e29a1b5e26073c3"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/inimigos/brutamontes_brutamontes_cor.jpg"
-dest_files=["res://.godot/imported/brutamontes_brutamontes_cor.jpg-1b142ae8696d1576ddc51b89b736d43b.ctex"]
+dest_files=["res://.godot/imported/brutamontes_brutamontes_cor.jpg-1b142ae8696d1576ddc51b89b736d43b.s3tc.ctex", "res://.godot/imported/brutamontes_brutamontes_cor.jpg-1b142ae8696d1576ddc51b89b736d43b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

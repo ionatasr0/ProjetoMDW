@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cqwo5sqbjqmy5"
-path="res://.godot/imported/rua_colonial_calcada.jpg-5391fc9556d7e3b1f236a4382f15aa68.ctex"
+path.s3tc="res://.godot/imported/rua_colonial_calcada.jpg-5391fc9556d7e3b1f236a4382f15aa68.s3tc.ctex"
+path.etc2="res://.godot/imported/rua_colonial_calcada.jpg-5391fc9556d7e3b1f236a4382f15aa68.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7e3d9706a0ffcff96b97d0e0fda6286b"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/cena_teste/rua_colonial_calcada.jpg"
-dest_files=["res://.godot/imported/rua_colonial_calcada.jpg-5391fc9556d7e3b1f236a4382f15aa68.ctex"]
+dest_files=["res://.godot/imported/rua_colonial_calcada.jpg-5391fc9556d7e3b1f236a4382f15aa68.s3tc.ctex", "res://.godot/imported/rua_colonial_calcada.jpg-5391fc9556d7e3b1f236a4382f15aa68.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

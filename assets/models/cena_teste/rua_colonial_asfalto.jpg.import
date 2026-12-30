@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://twy5cd7ctyvx"
-path="res://.godot/imported/rua_colonial_asfalto.jpg-d3c1dc3cd47378fda64981eb4f3bb312.ctex"
+path.s3tc="res://.godot/imported/rua_colonial_asfalto.jpg-d3c1dc3cd47378fda64981eb4f3bb312.s3tc.ctex"
+path.etc2="res://.godot/imported/rua_colonial_asfalto.jpg-d3c1dc3cd47378fda64981eb4f3bb312.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5aebb369cf501f33c4ba8b68d899a4a4"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/cena_teste/rua_colonial_asfalto.jpg"
-dest_files=["res://.godot/imported/rua_colonial_asfalto.jpg-d3c1dc3cd47378fda64981eb4f3bb312.ctex"]
+dest_files=["res://.godot/imported/rua_colonial_asfalto.jpg-d3c1dc3cd47378fda64981eb4f3bb312.s3tc.ctex", "res://.godot/imported/rua_colonial_asfalto.jpg-d3c1dc3cd47378fda64981eb4f3bb312.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

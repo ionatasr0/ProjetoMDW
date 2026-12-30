@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0aoajfpt6dy5"
-path="res://.godot/imported/mercado_interior_madeira_velha.jpg-555e6826c6fa0aeb4ab27ce7d4384f73.ctex"
+path.s3tc="res://.godot/imported/mercado_interior_madeira_velha.jpg-555e6826c6fa0aeb4ab27ce7d4384f73.s3tc.ctex"
+path.etc2="res://.godot/imported/mercado_interior_madeira_velha.jpg-555e6826c6fa0aeb4ab27ce7d4384f73.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a84e80bf2da4f06fd3914f457b38684d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/interiores/mercado_interior_madeira_velha.jpg"
-dest_files=["res://.godot/imported/mercado_interior_madeira_velha.jpg-555e6826c6fa0aeb4ab27ce7d4384f73.ctex"]
+dest_files=["res://.godot/imported/mercado_interior_madeira_velha.jpg-555e6826c6fa0aeb4ab27ce7d4384f73.s3tc.ctex", "res://.godot/imported/mercado_interior_madeira_velha.jpg-555e6826c6fa0aeb4ab27ce7d4384f73.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -33,7 +33,7 @@ const DEFAULTS := {
 	"touch_layout": {},
 	"camera_sensitivity": 1.0,
 	"show_diagnostics": false,
-	"vibration": true,
+	"vibration": false,
 	"subtitles": true,
 	"text_scale": 1.0,
 	"high_contrast": false,

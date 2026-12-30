@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dehuripx21asa"
-path="res://.godot/imported/rua_colonial_terra_seca.jpg-ec0d94f574dfcaec9af6c68064e5f666.ctex"
+path.s3tc="res://.godot/imported/rua_colonial_terra_seca.jpg-ec0d94f574dfcaec9af6c68064e5f666.s3tc.ctex"
+path.etc2="res://.godot/imported/rua_colonial_terra_seca.jpg-ec0d94f574dfcaec9af6c68064e5f666.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b3b3ebc9efb46d7804eb773c2ded131a"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/cena_teste/rua_colonial_terra_seca.jpg"
-dest_files=["res://.godot/imported/rua_colonial_terra_seca.jpg-ec0d94f574dfcaec9af6c68064e5f666.ctex"]
+dest_files=["res://.godot/imported/rua_colonial_terra_seca.jpg-ec0d94f574dfcaec9af6c68064e5f666.s3tc.ctex", "res://.godot/imported/rua_colonial_terra_seca.jpg-ec0d94f574dfcaec9af6c68064e5f666.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://5a620ipws2ph"
-path="res://.godot/imported/rua_colonial_madeira_azul.jpg-93ccbf10022854413842f5e1fca01ede.ctex"
+path.s3tc="res://.godot/imported/rua_colonial_madeira_azul.jpg-93ccbf10022854413842f5e1fca01ede.s3tc.ctex"
+path.etc2="res://.godot/imported/rua_colonial_madeira_azul.jpg-93ccbf10022854413842f5e1fca01ede.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4864b85a5e0be5f48137a20443211155"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/cena_teste/rua_colonial_madeira_azul.jpg"
-dest_files=["res://.godot/imported/rua_colonial_madeira_azul.jpg-93ccbf10022854413842f5e1fca01ede.ctex"]
+dest_files=["res://.godot/imported/rua_colonial_madeira_azul.jpg-93ccbf10022854413842f5e1fca01ede.s3tc.ctex", "res://.godot/imported/rua_colonial_madeira_azul.jpg-93ccbf10022854413842f5e1fca01ede.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -1060,15 +1060,10 @@ class RoundButton extends Control:
 			_draw_icon(c, r * 0.55, Color(accent, a))
 			draw_string(f, Vector2(0, c.y + r * 0.8), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(accent, a))
 		if fill < 0.999:
-			var pts := PackedVector2Array([c])
-			var a0 := -PI * 0.5 + TAU * fill
-			for i in 33:
-				pts.append(c + Vector2.from_angle(a0 + (TAU * (1.0 - fill)) * i / 32.0) * (r - 1))
-			if pts.size() >= 3 and fill > 0.001:
-				draw_colored_polygon(pts, Color(0.0, 0.0, 0.0, 0.55))
-			elif fill <= 0.001:
-				draw_circle(c, r - 1, Color(0.0, 0.0, 0.0, 0.55))
-			draw_arc(c, r + 1, -PI * 0.5, -PI * 0.5 + TAU * fill, 48, Color(accent, 1.0), 5.0, true)
+			var half := (r - 1.0) * 0.5
+			draw_arc(c, half, -PI * 0.5 + TAU * maxf(fill, 0.0), PI * 1.5, 40, Color(0.0, 0.0, 0.0, 0.55), r - 1.0)
+			if fill > 0.005:
+				draw_arc(c, r + 1, -PI * 0.5, -PI * 0.5 + TAU * fill, 48, Color(accent, 1.0), 5.0, true)
 		if glow:
 			draw_arc(c, r + 5, 0, TAU, 48, Color(accent, 0.55 + 0.35 * sin(Time.get_ticks_msec() * 0.008)), 5.0, true)
 			queue_redraw()
@@ -1190,7 +1185,8 @@ class Minimap extends Control:
 			else:   # recorta no círculo do minimapa
 				for poly: PackedVector2Array in Geometry2D.intersect_polygons(pts, _circle(c, r - 2)):
 					if poly.size() >= 3:
-						draw_colored_polygon(poly, f["color"])
+						if poly.size() >= 3 and not Geometry2D.triangulate_polygon(poly).is_empty():   # lasca na borda do mapa
+							draw_colored_polygon(poly, f["color"])
 		# inimigos perto: vermelho se já viram o Caio, cinza se ainda não
 		for n: Node in get_tree().get_nodes_in_group(Enemy.GROUP):
 			var e := n as Enemy
@@ -1231,7 +1227,7 @@ class PortraitView extends Control:
 		svc.add_child(vp)
 		var model: Node3D = (load(PlayerController.MODEL_SCENE) as PackedScene).instantiate()
 		vp.add_child(model)
-		vp.msaa_3d = Viewport.MSAA_4X
+		vp.msaa_3d = Viewport.MSAA_DISABLED if OS.has_feature("mobile") else Viewport.MSAA_4X
 		var cam := Camera3D.new()
 		cam.fov = 22
 		vp.add_child(cam)

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvmdvx2ph7cs7"
-path="res://.godot/imported/rua_colonial_ferro_verde.jpg-0bbc0db1a9ec2a2248ab6cd014b3db68.ctex"
+path.s3tc="res://.godot/imported/rua_colonial_ferro_verde.jpg-0bbc0db1a9ec2a2248ab6cd014b3db68.s3tc.ctex"
+path.etc2="res://.godot/imported/rua_colonial_ferro_verde.jpg-0bbc0db1a9ec2a2248ab6cd014b3db68.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "739904059ae86070166f75579185100d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/cena_teste/rua_colonial_ferro_verde.jpg"
-dest_files=["res://.godot/imported/rua_colonial_ferro_verde.jpg-0bbc0db1a9ec2a2248ab6cd014b3db68.ctex"]
+dest_files=["res://.godot/imported/rua_colonial_ferro_verde.jpg-0bbc0db1a9ec2a2248ab6cd014b3db68.s3tc.ctex", "res://.godot/imported/rua_colonial_ferro_verde.jpg-0bbc0db1a9ec2a2248ab6cd014b3db68.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
